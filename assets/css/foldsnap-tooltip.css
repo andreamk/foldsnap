@@ -1,0 +1,34 @@
+:root {
+	--foldsnap-font-family:
+		-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans,
+		Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+	--foldsnap-font-size: 13px;
+	--foldsnap-description-font-size: 12px;
+	--foldsnap-text-color: #1e1e1e;
+}
+
+.foldsnap-tooltip {
+	z-index: 160200;
+	font-family: var(--foldsnap-font-family);
+	font-size: var(--foldsnap-font-size);
+	font-weight: 400;
+	line-height: 1.4;
+	color: var(--foldsnap-text-color);
+}
+
+.foldsnap-tooltip .components-popover__content,
+.foldsnap-folder-context-menu .components-popover__content {
+	min-width: 240px;
+	max-width: min(300px, calc(100vw - 24px));
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+	background: #fff;
+	color: var(--foldsnap-text-color);
+	box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+.foldsnap-tooltip__body {
+	padding: 12px 14px;
+	font-size: var(--foldsnap-font-size);
+	line-height: 1.4;
+}

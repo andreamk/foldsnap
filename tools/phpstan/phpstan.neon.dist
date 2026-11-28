@@ -1,0 +1,21 @@
+parameters:
+    level: max
+    phpVersion: 80500 # Development and analysis target; compatibility is checked separately.
+    treatPhpDocTypesAsCertain: false
+    checkUninitializedProperties: true
+    reportUnmatchedIgnoredErrors: true
+    bootstrapFiles:
+        - constants.php
+    scanFiles:
+        - ../extra-composer/code-analysis/vendor/wp-cli/wp-cli/php/utils.php
+    paths:
+        - ../..
+    excludePaths:
+        analyseAndScan:
+            - ../../assets/ (?)
+            - ../../vendor/ (?)
+            - ../../tests/ (?)
+            - ../../tools/extra-composer/
+            - ../../tools/tmp/
+            - ../../tools/phpstan/
+            - ../../node_modules/ (?)

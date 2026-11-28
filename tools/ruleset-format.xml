@@ -1,0 +1,29 @@
+<?xml version="1.0"?>
+<ruleset name="FoldSnapFormatting">
+    <description>PHP formatting only; semantic and contract checks run on pull requests.</description>
+    <arg name="extensions" value="php"/>
+
+    <exclude-pattern>/.git/*</exclude-pattern>
+    <exclude-pattern>*/node_modules/*</exclude-pattern>
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>/tools/phpstan/*</exclude-pattern>
+    <exclude-pattern>/tools/tmp/*</exclude-pattern>
+    <exclude-pattern>/assets/*</exclude-pattern>
+
+    <rule ref="PSR12">
+        <exclude name="PSR1.Files.SideEffects"/>
+        <exclude name="PSR1.Methods.CamelCapsMethodName"/>
+        <exclude name="PSR12.Properties.ConstantVisibility.NotFound"/>
+    </rule>
+    <rule ref="Generic.Files.LineEndings">
+        <properties>
+            <property name="eolChar" value="\n"/>
+        </properties>
+    </rule>
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="160"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+</ruleset>

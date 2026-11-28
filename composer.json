@@ -1,0 +1,80 @@
+{
+	"name": "amk/foldsnap",
+	"description": "WordPress plugin that adds folder management capabilities to the admin media library.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"autoload": {
+		"psr-4": {
+			"FoldSnap\\": "src/"
+		}
+	},
+	"autoload-dev": {
+		"psr-4": {
+			"FoldSnap\\Tests\\": "tests/"
+		}
+	},
+	"config": {
+		"process-timeout": 0,
+		"platform": {
+			"php": "8.1"
+		}
+	},
+	"minimum-stability": "stable",
+	"require": {
+		"php": ">=8.1"
+	},
+	"scripts": {
+		"phpcs": "./tools/extra-composer/code-analysis/vendor/bin/phpcs --parallel=4 --standard=./tools/ruleset.xml --cache=./tools/tmp/phpcs -s ",
+		"phpcbf": "./tools/extra-composer/code-analysis/vendor/bin/phpcbf --parallel=4 --standard=./tools/ruleset.xml --runtime-set ignore_errors_on_exit 1 --runtime-set ignore_warnings_on_exit 1 -w ",
+		"plugin-check": "./tools/extra-composer/code-analysis/vendor/bin/phpcs --parallel=4 --standard=./tools/ruleset_plugin_check.xml --cache=./tools/tmp/phpcs_plugin -s ",
+		"phpstan": "./tools/extra-composer/code-analysis/vendor/bin/phpstan analyse -c tools/phpstan/phpstan.neon.dist --memory-limit=1G",
+		"rector": "./tools/extra-composer/code-analysis/vendor/bin/rector process --config tools/rector/config.php",
+		"rector-check": "@rector --dry-run",
+		"phpunit-install": "php ./tools/phpunit-install.php",
+		"phpunit": [
+			"Composer\\Config::disableProcessTimeout",
+			"./tools/extra-composer/phpunit/vendor/bin/phpunit --testdox --configuration tools/phpunit.xml.dist"
+		],
+		"phpunit:multisite": "WP_MULTISITE=1 ./tools/extra-composer/phpunit/vendor/bin/phpunit --configuration tools/phpunit.xml.dist --group multisite --fail-on-skipped",
+		"deploy": "php ./tools/deploy.php",
+		"makepot": "bash tools/generate-pot.sh --skip-audit",
+		"makepot-audit": "bash tools/generate-pot.sh",
+		"npm-build": "npm run build",
+		"npm-lint": "npm run lint",
+		"npm-lint-fix": "npm run lint:fix",
+		"npm-test": "npm test",
+		"fullcheck": [
+			"@validate-manifests",
+			"@npm-format-check",
+			"@npm-lint",
+			"@npm-stylelint",
+			"@npm-build",
+			"@npm-test",
+			"@phpcs .",
+			"@plugin-check .",
+			"@phpstan",
+			"@shellcheck",
+			"@phpunit",
+			"@phpunit:multisite",
+			"@distribution-check"
+		],
+		"validate-manifests": [
+			"@composer validate --strict",
+			"@composer validate --strict --working-dir=tools/extra-composer/code-analysis",
+			"@composer validate --strict --working-dir=tools/extra-composer/phpunit"
+		],
+		"shellcheck": "shellcheck tools/*.sh",
+		"npm-stylelint": "npm run lint:css",
+		"distribution-check": "bash tools/check-distribution.sh",
+		"fix": [
+			"@npm-lint-fix",
+			"@phpcbf ."
+		],
+		"phpcs:format": "./tools/extra-composer/code-analysis/vendor/bin/phpcs --standard=tools/ruleset-format.xml -s",
+		"npm-format-check": "npm run format:check",
+		"format-check": [
+			"@phpcs:format .",
+			"@npm-format-check"
+		]
+	}
+}

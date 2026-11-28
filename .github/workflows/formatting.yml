@@ -1,0 +1,63 @@
+name: Formatting
+on: [push, workflow_dispatch]
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    formatting:
+        name: PHP, JavaScript and CSS formatting
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  fetch-depth: 0
+            - name: Select checks for changed files
+              id: changes
+              env:
+                  BEFORE_SHA: ${{ github.event.before }}
+              run: python3 .github/scripts/ci_changes.py
+            - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+              if: steps.changes.outputs.format_php == 'true'
+              with:
+                  coverage: none
+                  php-version: '8.5'
+            - uses: actions/setup-node@v7
+              if: steps.changes.outputs.format_js == 'true'
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Get Composer cache directory
+              if: steps.changes.outputs.format_php == 'true'
+              id: composer-cache-dir
+              run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+            - name: Cache Composer downloads
+              if: steps.changes.outputs.format_php == 'true'
+              uses: actions/cache@v6
+              with:
+                  path: ${{ steps.composer-cache-dir.outputs.dir }}
+                  key: ${{ runner.os }}-php8.5-composer-code-analysis-${{ hashFiles('tools/extra-composer/code-analysis/composer.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-php8.5-composer-code-analysis-
+                      ${{ runner.os }}-php8.5-composer-
+
+            - name: Check PHP formatting
+              if: steps.changes.outputs.format_php == 'true'
+              run: |
+                  composer install --working-dir=tools/extra-composer/code-analysis --prefer-dist --no-progress
+                  composer phpcs:format .
+
+            - name: Check JavaScript and CSS formatting
+              if: steps.changes.outputs.format_js == 'true'
+              run: |
+                  npm ci --ignore-scripts
+                  npm run format:check

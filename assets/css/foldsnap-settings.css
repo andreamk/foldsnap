@@ -1,0 +1,81 @@
+.foldsnap-wrap > h1 {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	font-size: 32px;
+	line-height: 1.2;
+	font-weight: 600;
+}
+.foldsnap-wrap > h1::before {
+	content: "";
+	width: 48px;
+	height: 48px;
+	flex-shrink: 0;
+	background: url("../images/foldsnap-admin.svg") center / contain no-repeat;
+}
+.foldsnap-settings {
+	max-width: 920px;
+	margin-top: 16px;
+}
+.foldsnap-settings__section,
+.foldsnap-settings__summary {
+	padding: 16px 20px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	margin-bottom: 16px;
+}
+.foldsnap-settings__summary {
+	background: #f6f7f7;
+	justify-content: space-between;
+}
+.foldsnap-settings__summary,
+.foldsnap-settings__summary dl,
+.foldsnap-settings__controls,
+.foldsnap-settings__controls > span {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 12px;
+}
+.foldsnap-settings__summary dl {
+	margin: 0;
+	gap: 12px 32px;
+}
+.foldsnap-settings__summary dt {
+	color: #50575e;
+}
+.foldsnap-settings__summary dd {
+	margin: 2px 0 0;
+	font-weight: 600;
+}
+.foldsnap-settings__section h2 {
+	margin-top: 0;
+}
+.foldsnap-settings__section h3 {
+	margin-top: 24px;
+}
+.foldsnap-settings__section .submit {
+	padding: 0;
+	margin-bottom: 0;
+}
+.foldsnap-settings__controls > span {
+	gap: 6px;
+}
+.foldsnap-settings [hidden] {
+	display: none;
+}
+.foldsnap-settings__status {
+	margin-inline-start: 8px;
+}
+.foldsnap-settings__source {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 12px 16px 4px 0;
+}
+.foldsnap-settings__source input {
+	margin: 0;
+}
+.foldsnap-settings__source:has(:disabled) {
+	color: #646970;
+}

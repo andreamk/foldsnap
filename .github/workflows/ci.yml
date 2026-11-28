@@ -1,0 +1,274 @@
+name: CI
+on:
+    pull_request:
+    push:
+        branches: [develop, main]
+    workflow_dispatch:
+
+permissions:
+    contents: read
+
+concurrency:
+    group: ${{ github.workflow }}-${{ github.ref }}
+    cancel-in-progress: true
+
+jobs:
+    changes:
+        name: Select checks
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        outputs:
+            php: ${{ steps.changes.outputs.php }}
+            js: ${{ steps.changes.outputs.js }}
+            distribution: ${{ steps.changes.outputs.distribution }}
+            phpunit: ${{ steps.changes.outputs.phpunit }}
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+                  fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 0 }}
+            - name: Select checks for changed files
+              id: changes
+              env:
+                  BEFORE_SHA: ${{ github.event.before }}
+              run: python3 .github/scripts/ci_changes.py
+
+    php-analysis:
+        needs: changes
+        if: needs.changes.outputs.php == 'true'
+        name: PHPStan and PHPCS
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+              with:
+                  coverage: none
+                  php-version: '8.5'
+
+            - name: Validate Composer manifests and lockfiles
+              run: composer validate-manifests
+
+            - name: Get Composer cache directory
+              id: composer-cache-dir
+              run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+            - name: Cache Composer downloads
+              uses: actions/cache@v6
+              with:
+                  path: ${{ steps.composer-cache-dir.outputs.dir }}
+                  key: ${{ runner.os }}-php8.5-composer-code-analysis-${{ hashFiles('tools/extra-composer/code-analysis/composer.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-php8.5-composer-code-analysis-
+                      ${{ runner.os }}-php8.5-composer-
+
+            - name: Install dependencies
+              run: composer install --working-dir=./tools/extra-composer/code-analysis --prefer-dist --no-progress
+
+            - name: Cache PHPCS results
+              uses: actions/cache@v6
+              with:
+                  path: tools/tmp
+                  key: ${{ runner.os }}-phpcs-${{ github.sha }}
+                  restore-keys: |
+                      ${{ runner.os }}-phpcs-
+
+            - name: PSR12 Code Standards
+              run: composer run-script phpcs .
+
+            - name: WordPress Plugin Compliance
+              run: composer run-script plugin-check .
+
+            - name: Cache PHPStan results
+              uses: actions/cache@v6
+              with:
+                  path: /tmp/phpstan
+                  key: ${{ runner.os }}-phpstan-${{ github.sha }}
+                  restore-keys: |
+                      ${{ runner.os }}-phpstan-
+
+            - name: PHPStan Static Analysis
+              run: composer run-script phpstan
+
+            - name: Install ShellCheck
+              run: |
+                  if ! command -v shellcheck >/dev/null; then
+                      sudo apt-get update && sudo apt-get install -y shellcheck
+                  fi
+
+            - name: Shell analysis
+              run: composer shellcheck
+
+    javascript-analysis:
+        needs: changes
+        if: needs.changes.outputs.js == 'true' || needs.changes.outputs.phpunit == 'true' || needs.changes.outputs.distribution == 'true'
+        name: ESLint, Stylelint, Jest and build
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - uses: actions/setup-node@v7
+              with:
+                  node-version-file: .nvmrc
+                  cache: npm
+
+            - name: Install dependencies
+              run: npm ci
+
+            - name: ESLint
+              if: needs.changes.outputs.js == 'true'
+              run: npm run lint
+
+            - name: CSS analysis
+              if: needs.changes.outputs.js == 'true'
+              run: npm run lint:css
+
+            - name: Build
+              if: needs.changes.outputs.phpunit == 'true' || needs.changes.outputs.distribution == 'true'
+              run: npm run build
+
+            - name: Jest Unit Tests
+              if: needs.changes.outputs.js == 'true'
+              run: npm test
+
+            - name: Share built assets with PHPUnit
+              if: needs.changes.outputs.phpunit == 'true'
+              uses: actions/upload-artifact@v7
+              with:
+                  name: foldsnap-assets
+                  path: assets/js/
+                  if-no-files-found: error
+                  overwrite: true
+                  retention-days: 14
+
+            - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+              if: needs.changes.outputs.distribution == 'true'
+              with:
+                  coverage: none
+                  php-version: '8.5'
+
+            - name: Distribution integrity
+              if: needs.changes.outputs.distribution == 'true'
+              run: composer distribution-check
+
+    phpunit:
+        needs: [changes, javascript-analysis]
+        if: needs.changes.outputs.phpunit == 'true'
+        runs-on: ubuntu-latest
+        timeout-minutes: 20
+
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - php-versions: '8.5'
+                      wordpress: latest
+                    - php-versions: '8.1'
+                      wordpress: '7.1.4'
+        name: PHPUnit PHP ${{ matrix.php-versions }} / WordPress ${{ matrix.wordpress }}
+
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
+            - name: Restore built frontend assets
+              uses: actions/download-artifact@v8
+              with:
+                  name: foldsnap-assets
+                  path: assets/js/
+
+            - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+              with:
+                  coverage: none
+                  php-version: ${{ matrix.php-versions }}
+            - uses: shogo82148/actions-setup-mysql@13a38f2af408e58a0c80168fc620a63a15357339 # v1.56.2
+              with:
+                  mysql-version: '8.4'
+                  root-password: 'root'
+
+            - name: Validate composer.json
+              run: composer validate --strict
+
+            - name: Get Composer cache directory
+              id: composer-cache-dir
+              run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+            - name: Cache Composer downloads
+              uses: actions/cache@v6
+              with:
+                  path: ${{ steps.composer-cache-dir.outputs.dir }}
+                  key: ${{ runner.os }}-php${{ matrix.php-versions }}-composer-phpunit-${{ hashFiles('tools/extra-composer/phpunit/composer.lock') }}
+                  restore-keys: |
+                      ${{ runner.os }}-php${{ matrix.php-versions }}-composer-phpunit-
+                      ${{ runner.os }}-php${{ matrix.php-versions }}-composer-
+
+            - name: Install PHPUnit dependencies
+              run: composer install --working-dir=./tools/extra-composer/phpunit --prefer-dist --no-progress
+
+            - name: Resolve WordPress version
+              id: wp-version
+              env:
+                  REQUESTED_WORDPRESS: ${{ matrix.wordpress }}
+              run: |
+                  VERSION="$REQUESTED_WORDPRESS"
+                  if [ "$VERSION" = latest ]; then
+                      # PHP variables must reach the PHP interpreter unchanged.
+                      # shellcheck disable=SC2016
+                      VERSION=$(curl --fail --silent --show-error --retry 3 https://api.wordpress.org/core/version-check/1.7/ | php -r '
+                          $response = json_decode(stream_get_contents(STDIN), true, 512, JSON_THROW_ON_ERROR);
+                          $version = $response["offers"][0]["version"] ?? "";
+                          if (!is_string($version) || !preg_match("/^\\d+\\.\\d+(?:\\.\\d+)?$/", $version)) {
+                              fwrite(STDERR, "Cannot resolve latest WordPress version\n");
+                              exit(1);
+                          }
+                          echo $version;
+                      ')
+                  fi
+                  echo "Resolved WordPress version: $VERSION"
+                  echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+
+            - name: Cache WordPress core & test suite
+              id: wp-cache
+              uses: actions/cache@v6
+              with:
+                  path: |
+                      /tmp/foldsnap-phpunit/.foldsnap-phpunit-environment
+                      /tmp/foldsnap-phpunit/wordpress
+                      /tmp/foldsnap-phpunit/wordpress-tests-lib/includes
+                      /tmp/foldsnap-phpunit/wordpress-tests-lib/data
+                  key: ${{ runner.os }}-wp-tests-v3-${{ steps.wp-version.outputs.version }}-${{ hashFiles('tools/phpunit-install-config-github.json', 'tools/phpunit-install.php', 'tools/install-wp-tests.sh') }}
+
+            - name: Install SVN
+              if: steps.wp-cache.outputs.cache-hit != 'true'
+              run: sudo apt-get update && sudo apt-get install -y subversion
+
+            - name: Check versions
+              run: |
+                  curl --version;
+                  mysqladmin --version;
+                  php --version;
+
+            - name: Install WordPress test environment
+              env:
+                  TEST_WORDPRESS_VERSION: ${{ steps.wp-version.outputs.version }}
+              run: |
+                  # PHP variables must reach the PHP interpreter unchanged.
+                  # shellcheck disable=SC2016
+                  php -r '
+                      $config = json_decode(file_get_contents("tools/phpunit-install-config-github.json"), true, 512, JSON_THROW_ON_ERROR);
+                      $config["wpVersion"] = getenv("TEST_WORDPRESS_VERSION");
+                      file_put_contents("tools/phpunit-install-config.json", json_encode($config, JSON_PRETTY_PRINT | JSON_THROW_ON_ERROR));
+                  '
+                  composer phpunit-install -- --keep-cache
+
+            - name: Run PHPUnit tests
+              run: composer phpunit
+
+            - name: Run multisite controller tests
+              run: composer phpunit:multisite
