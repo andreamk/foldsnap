@@ -18,7 +18,6 @@ use FoldSnap\Controllers\REST\RestFoldersController;
 use FoldSnap\Core\Controllers\AbstractController;
 use FoldSnap\Core\Views\Assets;
 use FoldSnap\Services\AttachmentLifecycleService;
-use FoldSnap\Services\MediaZipImportService;
 use FoldSnap\Services\TaxonomyService;
 use FoldSnap\Services\UserPreferencesService;
 use FoldSnap\Utils\SanitizeInput;
@@ -118,7 +117,7 @@ final class MediaLibraryController extends AbstractController
 
         if ($folderId < 0) {
             $preferences = (new UserPreferencesService())->getAll(get_current_user_id());
-            if ('1' === SanitizeInput::str(INPUT_GET, 'foldsnap_all_media') || true === $preferences['allMedia']) {
+            if (SanitizeInput::toBool(INPUT_GET, 'foldsnap_all_media') || $preferences['allMedia']) {
                 return;
             }
             $folderId = is_int($preferences['selectedFolderId']) ? $preferences['selectedFolderId'] : 0;
@@ -207,13 +206,14 @@ final class MediaLibraryController extends AbstractController
             'userId'              => get_current_user_id(),
             'mediaLibraryUrl'     => admin_url('upload.php'),
             'mediaMode'           => $isMediaLibrary ? self::getMediaMode() : 'grid',
+            'allMediaFromUrl'     => SanitizeInput::toBool(INPUT_GET, 'foldsnap_all_media'),
             'logoUrl'             => FOLDSNAP_LOGO_URL,
             'version'             => FOLDSNAP_VERSION,
             'isMediaLibrary'      => $isMediaLibrary,
             'isUploadPage'        => $isUploadPage,
             'modalEnabled'        => !$isMediaLibrary && !$isUploadPage,
             'uploadFolderNonce'   => wp_create_nonce(AttachmentLifecycleService::UPLOAD_NONCE_ACTION),
-            'zipImportMaxSize'    => class_exists(ZipArchive::class) ? min(MediaZipImportService::MAX_BYTES, wp_max_upload_size()) : 0,
+            'zipImportMaxSize'    => class_exists(ZipArchive::class) ? wp_max_upload_size() : 0,
             'folderDownloadUrl'   => admin_url('admin-post.php?action=' . FolderDownloadController::ACTION),
             'folderDownloadNonce' => wp_create_nonce(FolderDownloadController::NONCE_ACTION),
             'preferences'         => (new UserPreferencesService())->getAll(get_current_user_id()),

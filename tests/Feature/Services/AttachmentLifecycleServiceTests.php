@@ -74,7 +74,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_metadata_generated_increments_root_counters(): void
+    public function test_upload_root_counters(): void
     {
         $att = $this->createAttachmentWithFile(1234);
 
@@ -90,7 +90,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_regeneration_does_not_increment(): void
+    public function test_regeneration_counters(): void
     {
         $att = $this->createAttachmentWithFile(999);
         (new \FoldSnap\Services\AttachmentStorageService())->refreshStoredMetrics($att);
@@ -107,7 +107,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_unassigned_attachment_decrements_only_root(): void
+    public function test_unassigned_deletion(): void
     {
         $this->counters->setRoot(5000, 3, 3, 5000);
 
@@ -126,7 +126,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_assigned_attachment_decrements_chain_and_root(): void
+    public function test_assigned_deletion(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());
@@ -156,7 +156,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_upload_is_assigned_to_requested_folder(): void
+    public function test_upload_destination(): void
     {
         $folder = $this->repository->create('Uploads');
         $att    = $this->createAttachmentWithFile(2048);
@@ -184,7 +184,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_upload_with_invalid_nonce_stays_in_root(): void
+    public function test_invalid_upload_nonce(): void
     {
         $folder = $this->repository->create('Uploads');
         $att    = $this->createAttachmentWithFile(100);
@@ -206,7 +206,7 @@ class AttachmentLifecycleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_multiple_additions_batched(): void
+    public function test_batched_uploads(): void
     {
         $a = $this->createAttachmentWithFile(100);
         $b = $this->createAttachmentWithFile(200);

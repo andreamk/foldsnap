@@ -46,6 +46,7 @@ class PageAction
     }
 
     /**
+     * Return the identifier used to select this page action.
      *
      * @return string
      */
@@ -132,6 +133,8 @@ class PageAction
     }
 
     /**
+     * Check whether the page and path fall within this action's scope.
+     *
      * @param string       $page WordPress page slug.
      * @param list<string> $path Resolved navigation path.
      *
@@ -143,6 +146,8 @@ class PageAction
     }
 
     /**
+     * Match an action key against its page and navigation path.
+     *
      * @param string       $page   WordPress page slug.
      * @param list<string> $path   Resolved navigation path.
      * @param string       $action Action key.
@@ -165,7 +170,7 @@ class PageAction
      */
     protected function verifyNonce(): int|false
     {
-        $nonce = SanitizeInput::str(SanitizeInput::INPUT_REQUEST, '_wpnonce');
+        $nonce = SanitizeInput::nonce(SanitizeInput::INPUT_REQUEST, '_wpnonce');
         return wp_verify_nonce($nonce, $this->getNonceKey());
     }
 

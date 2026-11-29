@@ -15,6 +15,8 @@ use stdClass;
 final class ApiSchemas
 {
     /**
+     * Describe an object with a fixed set of accepted properties.
+     *
      * @param array<string,array<string,mixed>> $properties Object fields.
      * @param list<string>                      $required   Required field names.
      *
@@ -36,6 +38,8 @@ final class ApiSchemas
     }
 
     /**
+     * Describe an integer ID with a minimum allowed value.
+     *
      * @param int $minimum Smallest accepted ID.
      *
      * @return array<string,mixed>
@@ -49,6 +53,8 @@ final class ApiSchemas
     }
 
     /**
+     * Describe the page number and page size accepted by list commands.
+     *
      * @param int $default Default page size.
      *
      * @return array<string,array<string,mixed>>
@@ -71,6 +77,8 @@ final class ApiSchemas
     }
 
     /**
+     * Describe a page of results and its pagination metadata.
+     *
      * @param array<string,mixed> $item Item schema.
      *
      * @return array<string,mixed>
@@ -90,6 +98,8 @@ final class ApiSchemas
     }
 
     /**
+     * Describe the fields of a folder snapshot.
+     *
      * @param array<string,array<string,mixed>> $additional Additional snapshot fields.
      *
      * @return array<string,mixed> Complete folder snapshot.
@@ -123,13 +133,21 @@ final class ApiSchemas
         return self::object($fields, array_keys($fields));
     }
 
-    /** @return array<string,mixed> Public breadcrumb entry. */
+    /**
+     * Describe one folder in a public breadcrumb path.
+     *
+     * @return array<string,mixed> Public breadcrumb entry.
+     */
     public static function breadcrumb(): array
     {
         return self::object(['id' => self::id(), 'name' => ['type' => 'string'], 'is_root' => ['type' => 'boolean']], ['id', 'name', 'is_root']);
     }
 
-    /** @return array<string,mixed> Transfer metadata, with no server filesystem paths. */
+    /**
+     * Describe the file and URL returned to a download client.
+     *
+     * @return array<string,mixed> Transfer metadata, with no server filesystem paths.
+     */
     public static function download(): array
     {
         return self::object([
@@ -144,7 +162,11 @@ final class ApiSchemas
         ], ['filename', 'mime_type', 'size']);
     }
 
-    /** @return array<string,mixed> Public attachment metadata. */
+    /**
+     * Describe the attachment metadata exposed to integration clients.
+     *
+     * @return array<string,mixed> Public attachment metadata.
+     */
     public static function media(): array
     {
         $fields = [];

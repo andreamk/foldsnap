@@ -16,12 +16,14 @@ use WP_UnitTestCase;
 class MailPoetSupportTests extends WP_UnitTestCase
 {
     /**
+     * MailPoet permits FoldSnap assets while keeping its other plugin exclusions.
+     *
      * @runInSeparateProcess
      * @preserveGlobalState  disabled
      *
      * @return void
      */
-    public function test_active_product_preserves_assets_without_allowing_other_plugins(): void
+    public function test_mailpoet_asset_allowlist(): void
     {
         $support = new MailPoetSupport();
         $hooks   = [

@@ -60,7 +60,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_deploy_rejects_repository_destination_before_deletion(): void
+    public function test_repository_destination(): void
     {
         [
             $status,
@@ -77,7 +77,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_deploy_rejects_output_inside_source(): void
+    public function test_nested_destination(): void
     {
         [
             $status,
@@ -92,7 +92,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_deploy_preserves_unmarked_destination(): void
+    public function test_unowned_destination(): void
     {
         mkdir($this->workspace . '/staging/foldsnap', 0700, true);
         file_put_contents($this->workspace . '/staging/foldsnap/keep.txt', 'unrelated');
@@ -110,7 +110,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_deploy_rejects_destination_symlink(): void
+    public function test_symlink_destination(): void
     {
         mkdir($this->workspace . '/staging');
         symlink($this->workspace . '/foldsnap', $this->workspace . '/staging/foldsnap');
@@ -128,7 +128,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_deploy_packages_runtime_and_replaces_owned_output(): void
+    public function test_distribution_contents(): void
     {
         $this->prepareDistribution();
         [
@@ -171,8 +171,12 @@ class ToolsScriptsTests extends TestCase
         $archive->close();
     }
 
-    /** @return void */
-    public function test_deploy_rejects_missing_frontend_entry_points_before_staging(): void
+    /**
+     * Missing frontend entry points stop deployment before staging.
+     *
+     * @return void
+     */
+    public function test_missing_entry_points(): void
     {
         $this->prepareDistribution();
         unlink($this->workspace . '/foldsnap/assets/js/foldsnap-settings.asset.php');
@@ -191,7 +195,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_deploy_rejects_credential_in_runtime_file(): void
+    public function test_credential_scan(): void
     {
         $this->prepareDistribution();
         file_put_contents($this->workspace . '/foldsnap/src/Runtime.php', 'ghp_' . str_repeat('a', 36));
@@ -209,7 +213,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_installer_propagates_failure_without_exposing_password(): void
+    public function test_installer_failure(): void
     {
         $this->prepareInstaller(23);
         [
@@ -226,7 +230,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_installer_returns_success(): void
+    public function test_installer_success(): void
     {
         $this->prepareInstaller(0);
         [
@@ -242,7 +246,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_installer_rejects_unowned_wordpress_directory(): void
+    public function test_unowned_installation(): void
     {
         $this->prepareInstaller(0);
         unlink($this->workspace . '/cache/.foldsnap-phpunit-environment');
@@ -266,7 +270,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_installer_cleanup_preserves_symlink_targets(): void
+    public function test_symlink_cleanup(): void
     {
         $this->prepareInstaller(0);
         mkdir($this->workspace . '/cache/wordpress/nested', 0700, true);
@@ -291,7 +295,7 @@ class ToolsScriptsTests extends TestCase
      *
      * @return void
      */
-    public function test_release_rejects_develop_before_publication(): void
+    public function test_release_branch(): void
     {
         $source = $this->workspace . '/foldsnap';
         copy(dirname(__DIR__, 3) . '/tools/release.php', $source . '/tools/release.php');
@@ -310,8 +314,12 @@ class ToolsScriptsTests extends TestCase
         $this->assertFileDoesNotExist($source . '/.git/refs/tags/v1.2.3');
     }
 
-    /** @return void */
-    public function test_release_preparation_round_trips_the_wordpress_changelog(): void
+    /**
+     * Release preparation preserves the WordPress changelog entries.
+     *
+     * @return void
+     */
+    public function test_changelog_roundtrip(): void
     {
         $this->prepareDistribution();
         $source = $this->prepareReleaseDriver();
@@ -363,8 +371,12 @@ class ToolsScriptsTests extends TestCase
         $this->assertSame("* First change.\n* Second change.\n", file_get_contents($this->workspace . '/published-notes'));
     }
 
-    /** @return void */
-    public function test_release_rejects_a_remote_tag_at_a_different_commit(): void
+    /**
+     * A release cannot reuse a remote tag pointing to a different commit.
+     *
+     * @return void
+     */
+    public function test_conflicting_release_tag(): void
     {
         $source = $this->prepareReleaseDriver();
         $this->prepareReleaseGit();
@@ -390,8 +402,12 @@ class ToolsScriptsTests extends TestCase
         $this->assertFileDoesNotExist($source . '/tools/tmp/foldsnap-1.2.3.zip');
     }
 
-    /** @return void */
-    public function test_failed_pot_extraction_preserves_the_existing_template(): void
+    /**
+     * An extraction failure preserves the existing translation template.
+     *
+     * @return void
+     */
+    public function test_failed_pot_extraction(): void
     {
         $source = $this->workspace . '/foldsnap';
         $bin    = $this->workspace . '/bin';

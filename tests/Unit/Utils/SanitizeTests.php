@@ -20,7 +20,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_removes_control_characters(): void
+    public function test_string_control_characters(): void
     {
         $input    = "hello\x00\x01\x02\x03world";
         $expected = 'helloworld';
@@ -33,7 +33,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_preserves_newlines_by_default(): void
+    public function test_default_newlines(): void
     {
         $input = "line1\nline2\rline3";
 
@@ -45,7 +45,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_strips_newlines_with_flag(): void
+    public function test_stripped_newlines(): void
     {
         $input    = "line1\nline2\rline3\r\n";
         $expected = 'line1line2line3';
@@ -58,7 +58,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_strips_all_whitespace_with_flag(): void
+    public function test_stripped_whitespace(): void
     {
         $input    = "hello world\ttab\nnew";
         $expected = 'helloworldtabnew';
@@ -71,7 +71,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_trims_with_flag(): void
+    public function test_trimmed_string(): void
     {
         $input    = '  hello world  ';
         $expected = 'hello world';
@@ -84,7 +84,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_trim_also_strips_newlines(): void
+    public function test_trimmed_newlines(): void
     {
         $input    = "\n  hello\nworld  \n";
         $expected = 'helloworld';
@@ -97,7 +97,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_html_escape_with_flag(): void
+    public function test_escaped_html(): void
     {
         $input    = '<script>alert("xss")</script>';
         $expected = '&lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt;';
@@ -115,14 +115,18 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_combined_flags(int $flags, string $expected): void
+    public function test_combined_string_flags(int $flags, string $expected): void
     {
         $input = "  <b>hello\n world</b>  ";
 
         $this->assertSame($expected, Sanitize::str($input, $flags));
     }
 
-    /** @return array<string,array{int-mask-of<Sanitize::STRIP_*>,string}> */
+    /**
+     * Provide string inputs and expected results for combined sanitization flags.
+     *
+     * @return array<string,array{int-mask-of<Sanitize::STRIP_*>,string}>
+     */
     public static function combinedFlagsProvider(): array
     {
         return [
@@ -150,7 +154,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_preserves_tab_and_space_without_flags(): void
+    public function test_default_whitespace(): void
     {
         $input = "hello\tworld test";
 
@@ -162,7 +166,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_removes_delete_character(): void
+    public function test_delete_character(): void
     {
         $input    = "hello\x7Fworld";
         $expected = 'helloworld';
@@ -175,7 +179,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_removes_c1_control_characters(): void
+    public function test_c1_controls(): void
     {
         $input    = "hello\xC2\x80\xC2\x9Fworld";
         $expected = 'helloworld';
@@ -188,7 +192,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_str_returns_empty_string_for_empty_input(): void
+    public function test_empty_string(): void
     {
         $this->assertSame('', Sanitize::str(''));
     }
@@ -198,7 +202,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictStr_keeps_only_alphanumeric_and_spaces(): void
+    public function test_strict_alphabet(): void
     {
         $input    = 'Hello World 123!@#';
         $expected = 'Hello World 123';
@@ -211,7 +215,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictStr_with_extra_accepted_chars(): void
+    public function test_extra_string_characters(): void
     {
         $input    = 'file-name_v2.txt';
         $expected = 'file-name_v2.txt';
@@ -224,7 +228,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictStr_removes_all_special_characters(): void
+    public function test_strict_special_characters(): void
     {
         $input    = '!@#$%^&*()';
         $expected = '';
@@ -237,7 +241,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictStr_returns_empty_for_empty_input(): void
+    public function test_empty_strict_string(): void
     {
         $this->assertSame('', Sanitize::strictStr(''));
     }
@@ -247,7 +251,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictArray_sanitizes_each_element(): void
+    public function test_array_sanitization(): void
     {
         $input    = [
             'hello!',
@@ -268,7 +272,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictArray_with_extra_accepted_chars(): void
+    public function test_extra_array_characters(): void
     {
         $input    = [
             'file-1.txt',
@@ -287,7 +291,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictArray_flattens_nested_arrays(): void
+    public function test_nested_arrays(): void
     {
         $input    = [
             'key' => [
@@ -305,7 +309,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictArray_preserves_keys(): void
+    public function test_array_keys(): void
     {
         $input    = [
             'name' => 'test!',
@@ -324,7 +328,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictArray_handles_non_scalar_values(): void
+    public function test_non_scalar_elements(): void
     {
         $input    = ['key' => null];
         $expected = ['key' => ''];
@@ -337,7 +341,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_strictArray_returns_empty_for_empty_input(): void
+    public function test_empty_array(): void
     {
         $this->assertSame([], Sanitize::strictArray([]));
     }
@@ -347,7 +351,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_converts_valid_integer_string(): void
+    public function test_integer_string(): void
     {
         $this->assertSame(42, Sanitize::toInt('42'));
     }
@@ -357,7 +361,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_returns_default_for_non_numeric_string(): void
+    public function test_non_numeric_integer(): void
     {
         $this->assertSame(0, Sanitize::toInt('abc'));
     }
@@ -367,7 +371,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_returns_custom_default_for_invalid_input(): void
+    public function test_custom_integer_default(): void
     {
         $this->assertSame(-1, Sanitize::toInt('abc', -1));
     }
@@ -377,7 +381,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_handles_negative_numbers(): void
+    public function test_negative_integer(): void
     {
         $this->assertSame(-5, Sanitize::toInt('-5'));
     }
@@ -387,7 +391,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_truncates_positive_float_string(): void
+    public function test_positive_decimal(): void
     {
         $this->assertSame(3, Sanitize::toInt('3.14'));
         $this->assertSame(3, Sanitize::toInt('3.99'));
@@ -398,7 +402,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_truncates_negative_float_string(): void
+    public function test_negative_decimal(): void
     {
         $this->assertSame(-3, Sanitize::toInt('-3.5'));
         $this->assertSame(-3, Sanitize::toInt('-3.99'));
@@ -409,7 +413,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_returns_default_for_non_scalar_input(): void
+    public function test_non_scalar_integer(): void
     {
         $this->assertSame(0, Sanitize::toInt([1, 2]));
         $this->assertSame(0, Sanitize::toInt(null));
@@ -421,7 +425,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_handles_zero(): void
+    public function test_zero_integer(): void
     {
         $this->assertSame(0, Sanitize::toInt('0'));
     }
@@ -431,7 +435,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toInt_returns_default_for_empty_string(): void
+    public function test_empty_integer(): void
     {
         $this->assertSame(0, Sanitize::toInt(''));
     }
@@ -441,7 +445,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_converts_valid_float_string(): void
+    public function test_float_string(): void
     {
         $this->assertSame(3.14, Sanitize::toFloat('3.14'));
     }
@@ -451,7 +455,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_converts_integer_string(): void
+    public function test_integer_as_float(): void
     {
         $this->assertSame(42.0, Sanitize::toFloat('42'));
     }
@@ -461,7 +465,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_returns_default_for_non_numeric_string(): void
+    public function test_non_numeric_float(): void
     {
         $this->assertSame(0.0, Sanitize::toFloat('abc'));
     }
@@ -471,7 +475,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_returns_custom_default_for_invalid_input(): void
+    public function test_custom_float_default(): void
     {
         $this->assertSame(-1.5, Sanitize::toFloat('abc', -1.5));
     }
@@ -481,7 +485,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_handles_negative_numbers(): void
+    public function test_negative_float(): void
     {
         $this->assertSame(-2.5, Sanitize::toFloat('-2.5'));
     }
@@ -491,7 +495,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_returns_default_for_empty_string(): void
+    public function test_empty_float(): void
     {
         $this->assertSame(0.0, Sanitize::toFloat(''));
     }
@@ -501,7 +505,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toFloat_returns_default_for_non_scalar_input(): void
+    public function test_non_scalar_float(): void
     {
         $this->assertSame(0.0, Sanitize::toFloat([1.0, 2.0]));
         $this->assertSame(0.0, Sanitize::toFloat(null));
@@ -512,7 +516,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toBool_returns_true_for_true_values(): void
+    public function test_true_values(): void
     {
         $this->assertTrue(Sanitize::toBool('true'));
         $this->assertTrue(Sanitize::toBool('1'));
@@ -525,7 +529,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toBool_returns_false_for_false_values(): void
+    public function test_false_values(): void
     {
         $this->assertFalse(Sanitize::toBool('false'));
         $this->assertFalse(Sanitize::toBool('0'));
@@ -538,7 +542,7 @@ class SanitizeTests extends TestCase
      *
      * @return void
      */
-    public function test_toBool_returns_false_for_arbitrary_strings(): void
+    public function test_unrecognized_boolean(): void
     {
         $this->assertFalse(Sanitize::toBool('hello'));
         $this->assertFalse(Sanitize::toBool(''));

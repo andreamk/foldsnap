@@ -68,8 +68,12 @@ class RestFoldersControllerTests extends WP_UnitTestCase
     // Auth
     // -------------------------------------------------------------------------
 
-    /** @return void */
-    public function test_internal_rest_discovery_requires_media_library_access(): void
+    /**
+     * REST discovery hides internal folder routes from users without media library access.
+     *
+     * @return void
+     */
+    public function test_discovery_permissions(): void
     {
         $subscriber = self::factory()->user->create(['role' => 'subscriber']);
         foreach ([0, $subscriber] as $userId) {
@@ -88,8 +92,12 @@ class RestFoldersControllerTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_authorized_rest_discovery_and_routes_remain_available(): void
+    /**
+     * Users with media library access can discover and call the folder routes.
+     *
+     * @return void
+     */
+    public function test_authorized_discovery(): void
     {
         $admin = get_current_user_id();
         wp_set_current_user(0);
@@ -113,7 +121,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_unauthorized_user_cannot_access_folders(): void
+    public function test_anonymous_access(): void
     {
         wp_set_current_user(0);
 
@@ -127,7 +135,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_subscriber_cannot_access_folders(): void
+    public function test_subscriber_access(): void
     {
         $subscriberId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($subscriberId);
@@ -142,7 +150,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_download_summary_requires_upload_permission(): void
+    public function test_summary_permissions(): void
     {
         $folder     = $this->repository->create('Preview access');
         $subscriber = self::factory()->user->create(['role' => 'subscriber']);
@@ -160,7 +168,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_download_summary_rejects_invalid_selections(): void
+    public function test_invalid_summary_selection(): void
     {
         foreach ([0, 999999] as $folderId) {
             $request  = new WP_REST_Request('GET', '/foldsnap/v1/folders/' . $folderId . '/download-summary');
@@ -185,7 +193,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_default_returns_children_mode(): void
+    public function test_default_folder_view(): void
     {
         $this->repository->create('Alpha');
         $this->repository->create('Bravo');
@@ -206,7 +214,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_reports_only_confirmed_missing_parents(): void
+    public function test_missing_parent_ids(): void
     {
         $empty = $this->repository->create('Empty')->getId();
         $gone  = $this->repository->create('Deleted')->getId();
@@ -229,7 +237,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_envelope_includes_root_folder(): void
+    public function test_root_envelope(): void
     {
         $this->repository->create('Alpha');
 
@@ -249,7 +257,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_does_not_nest_children(): void
+    public function test_flat_children(): void
     {
         $parent = $this->repository->create('Parent');
         $this->repository->create('Child', $parent->getId());
@@ -269,7 +277,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_decorates_each_folder(): void
+    public function test_folder_decoration(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());
@@ -291,7 +299,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_filters_by_parent_ids(): void
+    public function test_parent_filter(): void
     {
         $parent = $this->repository->create('Parent');
         $this->repository->create('A', $parent->getId());
@@ -343,7 +351,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_search_returns_results(): void
+    public function test_folder_search(): void
     {
         $parent = $this->repository->create('Photos');
         $this->repository->create('Photos 2024', $parent->getId());
@@ -387,7 +395,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_destination_search_orders_by_depth_before_pagination(): void
+    public function test_destination_search_order(): void
     {
         $parent = $this->repository->create('Parent');
         $nested = $this->repository->create('Match A nested', $parent->getId());
@@ -418,7 +426,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folders_search_no_matches(): void
+    public function test_empty_search(): void
     {
         $this->repository->create('Photos');
 
@@ -442,7 +450,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folder_path_returns_chain(): void
+    public function test_folder_path(): void
     {
         $top   = $this->repository->create('Top');
         $child = $this->repository->create('Child', $top->getId());
@@ -466,7 +474,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folder_path_for_root(): void
+    public function test_root_path(): void
     {
         $request  = new WP_REST_Request('GET', '/foldsnap/v1/folders/0/path');
         $response = $this->dispatchRequest($request);
@@ -482,7 +490,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_folder_path_missing_returns_empty(): void
+    public function test_missing_folder_path(): void
     {
         $request  = new WP_REST_Request('GET', '/foldsnap/v1/folders/999999/path');
         $response = $this->dispatchRequest($request);
@@ -501,7 +509,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_folder_returns_mutation_envelope(): void
+    public function test_creation_envelope(): void
     {
         $request = new WP_REST_Request('POST', '/foldsnap/v1/folders');
         $request->set_param('name', 'My Folder');
@@ -526,7 +534,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_folder_under_parent_marks_affected(): void
+    public function test_new_child_invalidation(): void
     {
         $parent = $this->repository->create('Parent');
 
@@ -548,7 +556,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_folder_requires_name(): void
+    public function test_required_folder_name(): void
     {
         $request  = new WP_REST_Request('POST', '/foldsnap/v1/folders');
         $response = $this->dispatchRequest($request);
@@ -556,8 +564,12 @@ class RestFoldersControllerTests extends WP_UnitTestCase
         $this->assertSame(400, $response->get_status());
     }
 
-    /** @return void */
-    public function test_create_with_invalid_color_returns_400_without_creating_a_folder(): void
+    /**
+     * An invalid color prevents folder creation.
+     *
+     * @return void
+     */
+    public function test_invalid_creation_color(): void
     {
         $request = new WP_REST_Request('POST', '/foldsnap/v1/folders');
         $request->set_param('name', 'Rejected');
@@ -579,7 +591,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_folder_changes_name(): void
+    public function test_folder_rename(): void
     {
         $folder = $this->repository->create('Old');
 
@@ -593,8 +605,12 @@ class RestFoldersControllerTests extends WP_UnitTestCase
         $this->assertSame('New', $data['folder']['name']);
     }
 
-    /** @return void */
-    public function test_update_with_invalid_color_returns_400_without_renaming_the_folder(): void
+    /**
+     * An invalid color prevents an update from changing the folder name.
+     *
+     * @return void
+     */
+    public function test_invalid_update_color(): void
     {
         $folder = $this->repository->create('Original', 0, '#abc');
 
@@ -616,7 +632,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_reorder_folder_inserts_after_the_target(): void
+    public function test_sibling_reordering(): void
     {
         $first  = $this->repository->create('First', 0, '', 0);
         $second = $this->repository->create('Second', 0, '', 1);
@@ -648,7 +664,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_folder_reparent_marks_both_parents_affected(): void
+    public function test_reparent_invalidation(): void
     {
         $oldParent = $this->repository->create('Old Parent');
         $newParent = $this->repository->create('New Parent');
@@ -675,7 +691,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_folder_reparent_paths_include_old_chain(): void
+    public function test_reparent_paths(): void
     {
         // Use depth-2 ancestry on the OLD side so a chain that drops a level
         // (oldParent missing while grandparent stays) would fail this test.
@@ -724,7 +740,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_search_aggregates_root_once_for_multiple_results(): void
+    public function test_root_search_totals(): void
     {
         $parent = $this->repository->create('Search match parent');
         $child  = $this->repository->create('Search match child', $parent->getId());
@@ -764,11 +780,109 @@ class RestFoldersControllerTests extends WP_UnitTestCase
     }
 
     /**
+     * Folder routes expose only the attachments the caller can read.
+     *
+     * @return void
+     */
+    public function test_media_read_permissions(): void
+    {
+        $folder      = $this->repository->create('Shared');
+        $allowed     = $this->createAttachmentWithSize(5);
+        $private     = $this->createAttachmentWithSize(11);
+        $privatePost = self::factory()->post->create(['post_status' => 'private']);
+        wp_update_post(['ID' => $private, 'post_parent' => $privatePost, 'post_author' => get_current_user_id()]);
+        $this->assignments->assign($folder->getId(), [$allowed, $private]);
+        wp_set_current_user(self::factory()->user->create(['role' => 'author']));
+        $this->assertTrue(current_user_can('upload_files'));
+        $this->assertFalse(current_user_can('read_post', $private));
+
+        $base    = '/foldsnap/v1/';
+        $summary = $this->dispatchRequest(new WP_REST_Request('GET', $base . 'folders/' . $folder->getId() . '/download-summary'));
+        $this->assertSame(200, $summary->get_status());
+        $this->assertSame(['file_count' => 1, 'total_size' => 5, 'skipped_count' => 0], $summary->get_data());
+
+        $hidden  = $this->dispatchRequest(new WP_REST_Request('GET', $base . 'media/' . $private . '/folder-path'));
+        $missing = $this->dispatchRequest(new WP_REST_Request('GET', $base . 'media/9999999/folder-path'));
+        $this->assertSame(404, $hidden->get_status());
+        $this->assertSame($missing->get_data(), $hidden->get_data());
+        $visible = $this->dispatchRequest(new WP_REST_Request('GET', $base . 'media/' . $allowed . '/folder-path'));
+        $this->assertSame($folder->getId(), $visible->get_data()['path'][1]['id']);
+
+        $list = new WP_REST_Request('GET', $base . 'media');
+        $list->set_param('folder_id', $folder->getId());
+        $this->assertSame([$allowed], array_column($this->dispatchRequest($list)->get_data()['media'], 'id'));
+    }
+
+    /**
+     * Batch operations check every affected attachment before changing folder assignments.
+     *
+     * @return void
+     */
+    public function test_batch_edit_permissions(): void
+    {
+        $folder  = $this->repository->create('Parent');
+        $child   = $this->repository->create('Child', $folder->getId());
+        $allowed = $this->createAttachmentWithSize(5);
+        $denied  = $this->createAttachmentWithSize(11);
+        $author  = self::factory()->user->create(['role' => 'author']);
+        wp_update_post(['ID' => $allowed, 'post_author' => $author]);
+        wp_update_post(['ID' => $denied, 'post_author' => get_current_user_id()]);
+        $this->assignments->assign($child->getId(), [$allowed, $denied]);
+        wp_set_current_user($author);
+        $this->assertTrue(current_user_can('edit_post', $allowed));
+        $this->assertFalse(current_user_can('edit_post', $denied));
+        $base = '/foldsnap/v1/folders/';
+        foreach (['POST' => $folder, 'DELETE' => $child] as $method => $target) {
+            $request = new WP_REST_Request($method, $base . $target->getId() . '/media');
+            $request->set_param('media_ids', [$allowed, $denied]);
+            $this->assertSame(403, $this->dispatchRequest($request)->get_status());
+            $this->assertSame([$child->getId()], wp_get_object_terms($allowed, TaxonomyService::TAXONOMY_NAME, ['fields' => 'ids']));
+        }
+        foreach (['root', 'delete'] as $mode) {
+            $request = new WP_REST_Request('DELETE', $base . $folder->getId());
+            $request->set_param('media_action', $mode);
+            $this->assertSame(403, $this->dispatchRequest($request)->get_status());
+            foreach ([$allowed, $denied] as $id) {
+                $this->assertNotNull(get_post($id));
+                $this->assertSame([$child->getId()], wp_get_object_terms($id, TaxonomyService::TAXONOMY_NAME, ['fields' => 'ids']));
+            }
+            $this->assertNotNull($this->repository->getById($folder->getId()));
+        }
+        $move = new WP_REST_Request('POST', $base . $folder->getId() . '/media');
+        $move->set_param('media_ids', [$allowed]);
+        $this->assertSame(200, $this->dispatchRequest($move)->get_status());
+        $this->assertSame([$folder->getId()], wp_get_object_terms($allowed, TaxonomyService::TAXONOMY_NAME, ['fields' => 'ids']));
+    }
+
+    /**
+     * Folder deletion checks edit access even for attachments outside the active media list.
+     *
+     * @return void
+     */
+    public function test_inactive_attachment_permissions(): void
+    {
+        $folder = $this->repository->create('Private media');
+        $id     = $this->createAttachmentWithSize(3);
+        $this->assignments->assign($folder->getId(), [$id]);
+        wp_update_post(['ID' => $id, 'post_status' => 'private', 'post_author' => get_current_user_id()]);
+        $admin = get_current_user_id();
+        wp_set_current_user(self::factory()->user->create(['role' => 'author']));
+        $request = new WP_REST_Request('DELETE', '/foldsnap/v1/folders/' . $folder->getId());
+        $request->set_param('media_action', 'delete');
+        $this->assertSame(403, $this->dispatchRequest($request)->get_status());
+        $this->assertSame([$folder->getId()], wp_get_object_terms($id, TaxonomyService::TAXONOMY_NAME, ['fields' => 'ids']));
+        wp_set_current_user($admin);
+        $this->assertSame(200, $this->dispatchRequest($request)->get_status());
+        $this->assertSame('private', get_post_field('post_status', $id, 'raw'));
+        $this->assertSame([], wp_get_object_terms($id, TaxonomyService::TAXONOMY_NAME, ['fields' => 'ids']));
+    }
+
+    /**
      * Non-deletable media survive without a folder; other media and folders are deleted.
      *
      * @return void
      */
-    public function test_permanent_delete_skips_media_without_permission(): void
+    public function test_permanent_delete_permissions(): void
     {
         $parent  = $this->repository->create('Protected parent');
         $child   = $this->repository->create('Protected child', $parent->getId());
@@ -812,7 +926,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_permanent_delete_continues_after_media_veto(bool $vetoLast): void
+    public function test_permanent_delete_veto(bool $vetoLast): void
     {
         $parent = $this->repository->create('Veto parent');
         $child  = $this->repository->create('Veto child', $parent->getId());
@@ -856,6 +970,8 @@ class RestFoldersControllerTests extends WP_UnitTestCase
     }
 
     /**
+     * Provide scenarios in which attachment deletion is vetoed.
+     *
      * @return array<string,array{bool}> Failure before and after another deletion.
      */
     public static function deletionVetoCases(): array
@@ -871,7 +987,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_folder_returns_envelope(): void
+    public function test_deletion_envelope(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());
@@ -900,7 +1016,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_root_folder_no_affected_parents(): void
+    public function test_root_deletion(): void
     {
         $folder = $this->repository->create('Root');
 
@@ -917,7 +1033,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_missing_folder_returns_error(): void
+    public function test_missing_folder_deletion(): void
     {
         $response = $this->dispatchRequest(new WP_REST_Request('DELETE', '/foldsnap/v1/folders/999999'));
 
@@ -933,7 +1049,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_media_returns_envelope_with_destination_chain(): void
+    public function test_assignment_envelope(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());
@@ -968,7 +1084,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_media_includes_origin_chain_when_reassigning(): void
+    public function test_reassignment_paths(): void
     {
         $originParent = $this->repository->create('OriginParent');
         $origin       = $this->repository->create('Origin', $originParent->getId());
@@ -1016,7 +1132,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_media_requires_media_ids(): void
+    public function test_required_media_ids(): void
     {
         $folder = $this->repository->create('Folder');
 
@@ -1031,7 +1147,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_remove_media_returns_envelope(): void
+    public function test_removal_envelope(): void
     {
         $folder = $this->repository->create('Folder');
         $att    = $this->createAttachmentWithSize(500);
@@ -1058,7 +1174,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_returns_assigned(): void
+    public function test_assigned_media(): void
     {
         $folder = $this->repository->create('Photos');
         $att    = $this->factory()->attachment->create();
@@ -1081,7 +1197,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_folder_zero_returns_unassigned(): void
+    public function test_unassigned_media(): void
     {
         $folder   = $this->repository->create('Photos');
         $assigned = $this->factory()->attachment->create();
@@ -1103,7 +1219,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_requires_folder_id(): void
+    public function test_required_folder_filter(): void
     {
         $response = $this->dispatchRequest(new WP_REST_Request('GET', '/foldsnap/v1/media'));
 
@@ -1115,7 +1231,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_returns_empty_for_empty_folder(): void
+    public function test_empty_folder_media(): void
     {
         $folder = $this->repository->create('Empty');
 
@@ -1135,7 +1251,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_folder_path_returns_assigned_path(): void
+    public function test_attachment_path(): void
     {
         $parent     = $this->repository->create('Photos');
         $child      = $this->repository->create('Trips', $parent->getId());
@@ -1160,7 +1276,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_folder_path_returns_root_for_unassigned(): void
+    public function test_unassigned_attachment_path(): void
     {
         $attachment = $this->factory()->attachment->create();
 
@@ -1183,7 +1299,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_media_folder_path_rejects_unknown_attachment(): void
+    public function test_unknown_attachment_path(): void
     {
         $response = $this->dispatchRequest(
             new WP_REST_Request('GET', '/foldsnap/v1/media/999999/folder-path')
@@ -1198,7 +1314,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_recalculate_endpoint_runs_to_completion(): void
+    public function test_recount_completion(): void
     {
         $request = new WP_REST_Request('POST', '/foldsnap/v1/folders/recalculate');
         $request->set_param('limit', 10);
@@ -1219,7 +1335,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_recalculate_endpoint_reset_clears_pending_stack(): void
+    public function test_recount_reset(): void
     {
         // Pre-populate the pending stack and the "already initialized" flag
         // as if a previous run had been interrupted halfway.
@@ -1253,7 +1369,7 @@ class RestFoldersControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_recalculate_endpoint_forbidden_for_subscriber(): void
+    public function test_recount_permissions(): void
     {
         $subscriberId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($subscriberId);
@@ -1297,8 +1413,12 @@ class RestFoldersControllerTests extends WP_UnitTestCase
 
         return $attachmentId;
     }
-    /** @return void */
-    public function test_unexpected_type_error_returns_generic_rest_error(): void
+    /**
+     * Unexpected handler errors return a generic REST response.
+     *
+     * @return void
+     */
+    public function test_unexpected_rest_error(): void
     {
         $folder = $this->repository->create('Error boundary');
         $fail   = static function (): void {

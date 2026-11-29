@@ -32,10 +32,18 @@ use WP_Error;
  */
 abstract class AbstractApiGroup
 {
-    /** @return string Public group name. */
+    /**
+     * Return the public name used to discover this API group.
+     *
+     * @return string Public group name.
+     */
     abstract public function getName(): string;
 
-    /** @return array<string,ApiCommand> Exposed methods and their contracts. */
+    /**
+     * Describe the commands exposed by this group.
+     *
+     * @return array<string,ApiCommand> Exposed methods and their contracts.
+     */
     abstract public function getCommands(): array;
 
     /**

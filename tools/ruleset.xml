@@ -63,6 +63,7 @@
     </rule>
 
     <rule ref="PEAR.Commenting.FunctionComment"/>
+    <rule ref="./phpcs/FoldSnap/Sniffs/Commenting/FunctionDescriptionSniff.php"/>
 
     <!-- Require native parameter and return types while preserving PHPDoc annotations. -->
     <rule ref="SlevomatCodingStandard.TypeHints.ParameterTypeHint">

@@ -82,7 +82,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_enqueueAssets_does_nothing_on_non_upload_screens(): void
+    public function test_unrelated_screen_assets(): void
     {
         set_current_screen('dashboard');
 
@@ -97,7 +97,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_native_media_enqueue_loads_folders_on_general_settings(): void
+    public function test_settings_media_assets(): void
     {
         set_current_screen('options-general');
         wp_enqueue_media();
@@ -119,7 +119,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_native_media_hosts_receive_modal_assets(string $screenId): void
+    public function test_native_media_assets(string $screenId): void
     {
         set_current_screen($screenId);
         wp_enqueue_media();
@@ -135,7 +135,11 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
         $this->assertStringContainsString('"isUploadPage":false', $bootData);
     }
 
-    /** @return array<string,array{string}> */
+    /**
+     * List admin screens that use the native WordPress media modal.
+     *
+     * @return array<string,array{string}>
+     */
     public static function nativeMediaScreens(): array
     {
         return [
@@ -148,8 +152,12 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
         ];
     }
 
-    /** @return void */
-    public function test_native_media_does_not_load_folder_assets_without_upload_permission(): void
+    /**
+     * Native media screens load folder assets only for users with upload access.
+     *
+     * @return void
+     */
+    public function test_media_asset_permissions(): void
     {
         wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
         set_current_screen('options-general');
@@ -165,7 +173,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_enqueueAssets_enqueues_script_on_upload_screen(): void
+    public function test_upload_scripts(): void
     {
         set_current_screen('upload');
 
@@ -196,7 +204,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_enqueueAssets_enqueues_on_post_edit_screen(): void
+    public function test_editor_scripts(): void
     {
         set_current_screen('post');
 
@@ -214,7 +222,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_enqueueAssets_enqueues_dragdrop_script_on_upload_screen(): void
+    public function test_upload_dragdrop(): void
     {
         set_current_screen('upload');
 
@@ -230,7 +238,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_enqueueAssets_enqueues_styles_on_upload_screen(): void
+    public function test_upload_styles(): void
     {
         set_current_screen('upload');
 
@@ -249,7 +257,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMediaMode_returns_grid_by_default(): void
+    public function test_default_media_mode(): void
     {
         $this->assertSame('grid', MediaLibraryController::getMediaMode());
     }
@@ -259,7 +267,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMediaMode_returns_url_mode_when_list(): void
+    public function test_list_mode_override(): void
     {
         $_GET['mode'] = 'list';
         $this->assertSame('list', MediaLibraryController::getMediaMode());
@@ -270,7 +278,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMediaMode_returns_url_mode_when_grid(): void
+    public function test_grid_mode_override(): void
     {
         $_GET['mode'] = 'grid';
         $this->assertSame('grid', MediaLibraryController::getMediaMode());
@@ -281,7 +289,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMediaMode_ignores_invalid_url_mode(): void
+    public function test_invalid_media_mode(): void
     {
         $_GET['mode'] = 'invalid';
         $this->assertSame('grid', MediaLibraryController::getMediaMode());
@@ -292,7 +300,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMediaMode_falls_back_to_user_option(): void
+    public function test_saved_media_mode(): void
     {
         update_user_option(get_current_user_id(), 'media_library_mode', 'list');
         $this->assertSame('list', MediaLibraryController::getMediaMode());
@@ -303,7 +311,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMediaMode_url_overrides_user_option(): void
+    public function test_media_mode_precedence(): void
     {
         update_user_option(get_current_user_id(), 'media_library_mode', 'list');
         $_GET['mode'] = 'grid';
@@ -317,7 +325,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterAttachmentsByFolder_no_change_without_folder(): void
+    public function test_unfiltered_grid(): void
     {
         $query  = ['post_type' => 'attachment'];
         $result = $this->controller->filterAttachmentsByFolder($query);
@@ -330,7 +338,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterAttachmentsByFolder_adds_tax_query_for_root(): void
+    public function test_grid_root_filter(): void
     {
         // SanitizeInput::INPUT_REQUEST reads from array_merge($_GET, $_POST)
         $_GET['query'] = ['foldsnap_folder_id' => '0'];
@@ -347,7 +355,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterAttachmentsByFolder_adds_tax_query_for_folder(): void
+    public function test_grid_folder_filter(): void
     {
         $_GET['query'] = ['foldsnap_folder_id' => '5'];
 
@@ -366,7 +374,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterListModeByFolder_skips_grid_mode(): void
+    public function test_list_filter_in_grid(): void
     {
         $_GET['mode']               = 'grid';
         $_GET['foldsnap_folder_id'] = '3';
@@ -386,7 +394,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterListModeByFolder_skips_non_attachment_query(): void
+    public function test_non_attachment_list(): void
     {
         $_GET['mode']               = 'list';
         $_GET['foldsnap_folder_id'] = '3';
@@ -406,7 +414,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterListModeByFolder_sets_tax_query_for_folder(): void
+    public function test_folder_list_filter(): void
     {
         $_GET['mode']               = 'list';
         $_GET['foldsnap_folder_id'] = '5';
@@ -435,7 +443,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterListModeByFolder_sets_tax_query_for_root(): void
+    public function test_root_list_filter(): void
     {
         $_GET['mode']               = 'list';
         $_GET['foldsnap_folder_id'] = '0';
@@ -461,7 +469,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_filterListModeByFolder_restores_saved_filter_and_all_media(): void
+    public function test_saved_list_selection(): void
     {
         $folderId    = self::factory()->term->create(['taxonomy' => TaxonomyService::TAXONOMY_NAME]);
         $preferences = new UserPreferencesService();
@@ -477,7 +485,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
             $this->assertSame(TaxonomyService::buildFolderTaxQuery($folderId), $wp_the_query->get('tax_query'));
 
             $wp_the_query->set('tax_query', []);
-            $_GET['foldsnap_all_media'] = '1';
+            $_GET['foldsnap_all_media'] = 'true';
             $this->controller->filterListModeByFolder($wp_the_query);
             $this->assertEmpty($wp_the_query->get('tax_query'));
 
@@ -505,7 +513,7 @@ class MediaLibraryControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_enqueueAssets_supports_standalone_uploader(): void
+    public function test_standalone_uploader(): void
     {
         set_current_screen('media');
         $this->controller->enqueueAssets();

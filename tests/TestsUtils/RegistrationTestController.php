@@ -21,7 +21,11 @@ final class RegistrationTestController extends AbstractController
     {
     }
 
-    /** @return void */
+    /**
+     * Install a filter that makes controller registration observable.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
         add_filter('foldsnap_test_controller_value', static fn(int $value): int => $value + 1);

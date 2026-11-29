@@ -54,7 +54,7 @@ class SubMenuItemTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_returns_true_when_capability_is_true(): void
+    public function test_unrestricted_item(): void
     {
         $item = new SubMenuItem('slug', 'Label', '', true);
 
@@ -66,7 +66,7 @@ class SubMenuItemTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_returns_true_for_admin_with_manage_options(): void
+    public function test_administrator_access(): void
     {
         $userId = self::factory()->user->create(['role' => 'administrator']);
         wp_set_current_user($userId);
@@ -81,7 +81,7 @@ class SubMenuItemTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_returns_false_for_subscriber_with_manage_options(): void
+    public function test_subscriber_access(): void
     {
         $userId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($userId);
@@ -96,7 +96,7 @@ class SubMenuItemTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_returns_false_for_non_string_non_bool_capability(): void
+    public function test_invalid_capability(): void
     {
         $item = new SubMenuItem('slug', 'Label', '', false);
 

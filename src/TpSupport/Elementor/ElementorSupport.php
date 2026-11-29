@@ -15,19 +15,31 @@ use FoldSnap\Core\TpSupport\AbstractTpSupport;
 
 final class ElementorSupport extends AbstractTpSupport
 {
-    /** @return bool */
+    /**
+     * Check whether Elementor is loaded.
+     *
+     * @return bool
+     */
     public function isAvailable(): bool
     {
         return defined('ELEMENTOR_VERSION');
     }
 
-    /** @return void */
+    /**
+     * Attach FoldSnap media support to the Elementor editor.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
         add_action('elementor/editor/after_enqueue_scripts', [$this, 'enqueueAssets']);
     }
 
-    /** @return void */
+    /**
+     * Load FoldSnap assets for the Elementor media picker.
+     *
+     * @return void
+     */
     public function enqueueAssets(): void
     {
         if ($this->isAvailable() && doing_action('elementor/editor/after_enqueue_scripts')) {

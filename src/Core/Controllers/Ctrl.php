@@ -168,6 +168,8 @@ final class Ctrl extends AbstractSingleton
     }
 
     /**
+     * Check that each navigation segment is safe to use in a page URL.
+     *
      * @param list<string> $path Navigation slugs.
      *
      * @return bool
@@ -211,6 +213,8 @@ final class Ctrl extends AbstractSingleton
     }
 
     /**
+     * Build an identifier from the page slug and its navigation path.
+     *
      * @param string       $page Page slug.
      * @param list<string> $path Navigation slugs.
      *
@@ -221,7 +225,11 @@ final class Ctrl extends AbstractSingleton
         return self::MAIN_MENU_SLUG . '_id_' . implode('_', [$page, ...$path]);
     }
 
-    /** @return string */
+    /**
+     * Resolve the identifier for the current admin page.
+     *
+     * @return string
+     */
     public static function getUniqueIdOfCurrentPage(): string
     {
         $controller = self::getPageControlleBySlug(self::getPage());
@@ -229,6 +237,8 @@ final class Ctrl extends AbstractSingleton
     }
 
     /**
+     * Build a link to the current page and its active navigation path.
+     *
      * @param array<string,mixed> $extraData Additional query parameters.
      *
      * @return string
@@ -353,7 +363,11 @@ final class Ctrl extends AbstractSingleton
         }
     }
 
-    /** @return void */
+    /**
+     * Register the controllers that expose FoldSnap REST routes.
+     *
+     * @return void
+     */
     public function registerRestControllers(): void
     {
         $controllers = [
@@ -369,6 +383,8 @@ final class Ctrl extends AbstractSingleton
     }
 
     /**
+     * Load media-library hooks for supported WordPress screens.
+     *
      * @param WP_Screen $screen Current administration screen.
      *
      * @return void
@@ -397,6 +413,8 @@ final class Ctrl extends AbstractSingleton
     }
 
     /**
+     * Register media filtering when WordPress first queries attachments.
+     *
      * @param array<string,mixed> $query Native attachment query arguments.
      *
      * @return array<string,mixed>
@@ -408,6 +426,8 @@ final class Ctrl extends AbstractSingleton
     }
 
     /**
+     * Enable attachment details when WordPress requests the edit fields.
+     *
      * @param array<string,array<string,mixed>> $fields Native attachment fields.
      *
      * @return array<string,array<string,mixed>>
@@ -418,13 +438,21 @@ final class Ctrl extends AbstractSingleton
         return $fields;
     }
 
-    /** @return void */
+    /**
+     * Register the controller for the attachment edit screen.
+     *
+     * @return void
+     */
     public function registerAttachmentController(): void
     {
         AttachmentEditController::getInstance()->register();
     }
 
-    /** @return void */
+    /**
+     * Register the handler for folder archive downloads.
+     *
+     * @return void
+     */
     public function registerDownloadController(): void
     {
         FolderDownloadController::getInstance()->register();

@@ -31,6 +31,8 @@ final class RestTpImportController extends AbstractRestController
     }
 
     /**
+     * Register the endpoint for importing folders from another plugin.
+     *
      * @return void
      */
     public function registerRoutes(): void
@@ -76,6 +78,8 @@ final class RestTpImportController extends AbstractRestController
     }
 
     /**
+     * Import the next batch of folders and media assignments.
+     *
      * @param WP_REST_Request $request Source selection and continuation identity.
      *
      * @return WP_REST_Response|WP_Error

@@ -50,6 +50,8 @@ class CountersRecalculator
     public const DEFAULT_LIMIT = 100;
 
     /**
+     * Connect the counter rebuild to its folder and storage services.
+     *
      * @param FolderCounterService $counters Root counter writer (handles cache invalidation).
      */
     public function __construct(
@@ -171,7 +173,7 @@ class CountersRecalculator
      */
     private function backfillStorageMetrics(int $limit): array
     {
-        if ('1' === get_option(self::OPT_STORAGE_INITIALIZED, '')) {
+        if (Sanitize::toBool(get_option(self::OPT_STORAGE_INITIALIZED))) {
             return [
                 'processed' => 0,
                 'remaining' => 0,

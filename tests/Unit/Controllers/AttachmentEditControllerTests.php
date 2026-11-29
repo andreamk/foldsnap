@@ -54,7 +54,7 @@ class AttachmentEditControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_renderFolderPath_renders_assigned_breadcrumb(): void
+    public function test_folder_breadcrumb(): void
     {
         $parent = $this->repository->create('Photos');
         $child  = $this->repository->create('Trips', $parent->getId());
@@ -82,7 +82,7 @@ class AttachmentEditControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_addStorageDetails_renders_manifest_and_complete_metrics(): void
+    public function test_storage_details(): void
     {
 
         $postId = self::factory()->attachment->create();
@@ -111,7 +111,7 @@ class AttachmentEditControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_renderFolderPath_renders_root_for_unassigned_attachment(): void
+    public function test_root_breadcrumb(): void
     {
         $postId = self::factory()->attachment->create();
         $post   = get_post($postId);

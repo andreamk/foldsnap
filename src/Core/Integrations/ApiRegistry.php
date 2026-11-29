@@ -23,13 +23,19 @@ final class ApiRegistry
     private ?array $groups = null;
 
     /**
+     * Set the default groups offered to integration callers.
+     *
      * @param list<AbstractApiGroup> $defaults Built-in functional groups.
      */
     public function __construct(private readonly array $defaults)
     {
     }
 
-    /** @return array<string,AbstractApiGroup> Registered groups, collected once. */
+    /**
+     * Collect and cache the API groups registered for this site.
+     *
+     * @return array<string,AbstractApiGroup> Registered groups, collected once.
+     */
     public function all(): array
     {
         if (null !== $this->groups) {
@@ -58,6 +64,8 @@ final class ApiRegistry
     }
 
     /**
+     * Resolve a registered API group by name.
+     *
      * @param string $name Public group name.
      *
      * @return AbstractApiGroup
@@ -183,6 +191,8 @@ final class ApiRegistry
     }
 
     /**
+     * Check whether a group or command name is a lowercase slug.
+     *
      * @param string $name Public identifier.
      *
      * @return bool

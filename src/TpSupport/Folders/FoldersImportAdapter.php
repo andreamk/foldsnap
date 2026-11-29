@@ -20,6 +20,8 @@ final class FoldersImportAdapter extends AbstractTpImportAdapter
     private const TAXONOMY = 'media_folder';
 
     /**
+     * Return the import source key for Folders.
+     *
      * @return string
      */
     public function getKey(): string
@@ -28,6 +30,8 @@ final class FoldersImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Return the name shown for Folders in the import settings.
+     *
      * @return string
      */
     public function getLabel(): string
@@ -36,6 +40,8 @@ final class FoldersImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Identify the database columns needed to read Folders folders and assignments.
+     *
      * @return array<string,list<string>>
      */
     protected function getRequiredColumns(): array
@@ -82,6 +88,8 @@ final class FoldersImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Read the folder hierarchy from Folders.
+     *
      * @return iterable<SourceFolder>
      */
     public function getFolders(): iterable
@@ -108,6 +116,8 @@ final class FoldersImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Read the next page of attachment IDs assigned to a Folders folder.
+     *
      * @param int $sourceFolderId Source term ID, not term-taxonomy ID.
      * @param int $afterId        Exclusive attachment ID cursor.
      * @param int $limit          Maximum page size.

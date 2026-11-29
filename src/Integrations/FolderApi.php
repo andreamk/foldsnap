@@ -20,11 +20,14 @@ use FoldSnap\Services\FolderRepository;
 use FoldSnap\Services\Integrations\DownloadService;
 use FoldSnap\Services\TaxonomyService;
 use InvalidArgumentException;
+use WP_Error;
 
 /** @phpstan-import-type ApiCommand from AbstractApiGroup */
 final class FolderApi extends AbstractApiGroup
 {
     /**
+     * Set up folder operations, deletion and archive delivery for integration callers.
+     *
      * @param FolderRepository      $folders   Folder persistence.
      * @param FolderDeletionService $deletion  Recursive deletion.
      * @param FolderArchiveService  $archives  Archive generation.
@@ -38,13 +41,21 @@ final class FolderApi extends AbstractApiGroup
     ) {
     }
 
-    /** @return string */
+    /**
+     * Identify the folder command group in the registry.
+     *
+     * @return string
+     */
     public function getName(): string
     {
         return 'folder';
     }
 
-    /** @return array<string,ApiCommand> */
+    /**
+     * Describe the inputs, outputs and permissions of the folder commands.
+     *
+     * @return array<string,ApiCommand>
+     */
     public function getCommands(): array
     {
         $id      = ['folder_id' => ApiSchemas::id()];
@@ -230,30 +241,34 @@ final class FolderApi extends AbstractApiGroup
                 'destructive'            => true,
                 'idempotent'             => true,
                 'permission_description' => __(
-                    'With media_action=delete, delete_post is checked for each attachment. Media the caller cannot delete are preserved in Root.',
+                    'Requires edit_post for every affected attachment. Permanent deletion also requires delete_post for each file deleted.',
                     'foldsnap'
                 ),
             ],
             'download-summary' => [
-                'method'      => 'downloadSummary',
-                'description' => __('Preview the readable files and bytes in a folder archive.', 'foldsnap'),
-                'input'       => ApiSchemas::object($archive, ['folder_id']),
-                'output'      => $summary,
-                'positional'  => ['folder_id'],
-                'readonly'    => true,
+                'permission_description' => __('Only attachments the caller can read are included.', 'foldsnap'),
+                'method'                 => 'downloadSummary',
+                'description'            => __('Preview the readable files and bytes in a folder archive.', 'foldsnap'),
+                'input'                  => ApiSchemas::object($archive, ['folder_id']),
+                'output'                 => $summary,
+                'positional'             => ['folder_id'],
+                'readonly'               => true,
             ],
             'download'         => [
-                'method'      => 'download',
-                'description' => __('Build a folder ZIP and return a temporary authenticated download URL.', 'foldsnap'),
-                'input'       => ApiSchemas::object($archive, ['folder_id']),
-                'cli_input'   => ApiSchemas::object($archive + ['output' => $text + ['minLength' => 1]], ['folder_id', 'output']),
-                'output'      => ApiSchemas::download(),
-                'positional'  => ['folder_id'],
+                'permission_description' => __('Only attachments the caller can read are included.', 'foldsnap'),
+                'method'                 => 'download',
+                'description'            => __('Build a folder ZIP and return a temporary authenticated download URL.', 'foldsnap'),
+                'input'                  => ApiSchemas::object($archive, ['folder_id']),
+                'cli_input'              => ApiSchemas::object($archive + ['output' => $text + ['minLength' => 1]], ['folder_id', 'output']),
+                'output'                 => ApiSchemas::download(),
+                'positional'             => ['folder_id'],
             ],
         ];
     }
 
     /**
+     * Describe a folder and its position in the hierarchy.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -274,6 +289,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Return one page of children under the selected parent.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -295,6 +312,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Find folders by name and return the requested page.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -319,6 +338,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Traverse the selected subtree within the requested depth and node limits.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -366,6 +387,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Create a folder under the requested parent.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -380,6 +403,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Change a folder's name or color.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -398,6 +423,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Move a folder to a different parent.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -408,6 +435,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Position a folder relative to a sibling.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -422,6 +451,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Preview the contents affected by folder deletion.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -432,35 +463,44 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Delete the selected subtree using the requested media policy.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
-     * @return array<string,mixed>
+     * @return array<string,mixed>|WP_Error
      */
-    public function delete(array $input, bool $cli = false): array
+    public function delete(array $input, bool $cli = false): array|WP_Error
     {
         $id = Sanitize::toInt($input['folder_id'] ?? null);
         if (null === $this->folders->getById($id)) {
             return ['deleted_ids' => []];
         }
-        return ['deleted_ids' => $this->deletion->delete($id, Sanitize::str($input['media_action'] ?? null), !$cli)];
+        $deleted = $this->deletion->delete($id, Sanitize::str($input['media_action'] ?? null), !$cli);
+        return is_wp_error($deleted) ? $deleted : ['deleted_ids' => $deleted];
     }
 
     /**
+     * Preview the files and bytes included in a folder archive.
+     *
      * @param array<string,mixed> $input Input values.
+     * @param bool                $cli   Trusted shell context.
      *
      * @return array<string,mixed>
      */
-    public function downloadSummary(array $input): array
+    public function downloadSummary(array $input, bool $cli = false): array
     {
         return $this->archives->getDownloadSummary(
             Sanitize::toInt($input['folder_id'] ?? null),
             Sanitize::str($input['mode'] ?? null),
-            Sanitize::toBool($input['include_subfolders'] ?? null)
+            Sanitize::toBool($input['include_subfolders'] ?? null),
+            !$cli
         );
     }
 
     /**
+     * Prepare a folder archive for the requesting client.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
@@ -471,14 +511,16 @@ final class FolderApi extends AbstractApiGroup
         $archive = $this->archives->createArchive(
             Sanitize::toInt($input['folder_id'] ?? null),
             Sanitize::str($input['mode'] ?? null),
-            Sanitize::toBool($input['include_subfolders'] ?? null)
+            Sanitize::toBool($input['include_subfolders'] ?? null),
+            !$cli
         );
         return $this->downloads->deliver(
             $archive['path'],
             $archive['download_name'],
             'application/zip',
             true,
-            $cli ? Sanitize::str($input['output'] ?? null) : null
+            $cli ? Sanitize::str($input['output'] ?? null) : null,
+            archiveMediaIds: $archive['media_ids']
         ) + [
             'file_count'    => $archive['file_count'],
             'skipped_count' => $archive['skipped_count'],
@@ -486,6 +528,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Resolve the requested folder or report a missing ID.
+     *
      * @param int $id Folder ID.
      *
      * @return FolderModel
@@ -496,6 +540,8 @@ final class FolderApi extends AbstractApiGroup
     }
 
     /**
+     * Build the breadcrumb for the requested folder.
+     *
      * @param int              $id   Folder ID.
      * @param FolderModel|null $root Root shared by a collection read.
      *

@@ -63,13 +63,14 @@ class MediaZipImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_import_preserves_hierarchy_and_reports_skipped_files(): void
+    public function test_archive_hierarchy(): void
     {
         $destination = $this->folders->create('Upload destination');
         $album       = $this->folders->create('Album', $destination->getId());
-        $archive     = new ZipArchive();
+        update_option(MediaZipImportService::FILE_LIMIT_OPTION, 4);
+        $archive = new ZipArchive();
         $this->assertTrue($archive->open($this->archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
-        $fixture = dirname(__DIR__, 2) . '/fixtures/foldsnap-variants.png';
+        $fixture = dirname(__DIR__, 2) . '/assets/foldsnap-variants.png';
         $this->assertTrue($archive->addFromString('unreadable.png', 'This is not an image.'));
         $this->assertTrue($archive->addFile($fixture, 'cover.png'));
         $this->assertTrue($archive->addFile($fixture, 'Album/Photos/photo.png'));
@@ -111,7 +112,7 @@ class MediaZipImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_unsafe_path_rejects_the_archive_before_writing_folders(): void
+    public function test_unsafe_archive_path(): void
     {
         $destination = $this->folders->create('Upload destination');
         $archive     = new ZipArchive();
@@ -130,26 +131,107 @@ class MediaZipImportServiceTests extends WP_UnitTestCase
     }
 
     /**
-     * Reject more than 100 entries even when all files share one folder.
+     * Import an image larger than the upload limit when the ZIP fits.
      *
      * @return void
      */
-    public function test_entry_limit_rejects_archive_before_writing_folders(): void
+    public function test_unpacked_file_size(): void
     {
         $destination = $this->folders->create('Upload destination');
         $archive     = new ZipArchive();
         $this->assertTrue($archive->open($this->archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
-        for ($index = 0; $index <= 100; ++$index) {
-            $this->assertTrue($archive->addFromString("Album/file-$index.txt", 'Document'));
+        $fixture = dirname(__DIR__, 2) . '/assets/foldsnap-variants.png';
+        $this->assertTrue($archive->addFile($fixture, 'photo.png'));
+        $this->assertTrue($archive->close());
+        $uploadLimit = filesize($fixture) - 1;
+        $this->assertLessThan($uploadLimit, filesize($this->archivePath));
+
+        $limit = static fn (): int => $uploadLimit;
+        add_filter('upload_size_limit', $limit);
+        try {
+            $result = $this->importer->import($this->archivePath, $destination->getId());
+            $this->assertSame(1, $result['imported']);
+            $this->assertSame([], $result['skipped']);
+        } finally {
+            remove_filter('upload_size_limit', $limit);
+            foreach (get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'author' => get_current_user_id()]) as $attachment) {
+                wp_delete_attachment($attachment->ID, true);
+            }
+        }
+    }
+
+    /**
+     * File limits are checked before creating folders or attachments.
+     *
+     * @dataProvider fileLimits
+     *
+     * @param int|null $configured Site override, or null for the default.
+     * @param int      $limit      Expected file allowance.
+     *
+     * @return void
+     */
+    public function test_archive_file_limit(?int $configured, int $limit): void
+    {
+        if (null !== $configured) {
+            update_option(MediaZipImportService::FILE_LIMIT_OPTION, $configured);
+        }
+        $destination = $this->folders->create('Upload destination');
+        $archive     = new ZipArchive();
+        $this->assertTrue($archive->open($this->archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        for ($index = 0; $index <= $limit; ++$index) {
+            $archive->addFromString("Album/file-$index.txt", 'Document');
         }
         $this->assertTrue($archive->close());
 
         try {
             $this->expectException(InvalidArgumentException::class);
-            $this->expectExceptionMessage('at most 100 entries');
+            $this->expectExceptionMessage("at most $limit file");
             $this->importer->import($this->archivePath, $destination->getId());
         } finally {
             $this->assertSame([], $this->folders->getByParents([$destination->getId()])[$destination->getId()]);
         }
+    }
+
+    /**
+     * Provide the default file limit and site overrides above and below it.
+     *
+     * @return array<string,array{?int,int}>
+     */
+    public static function fileLimits(): array
+    {
+        return [
+            'default' => [
+                null,
+                200,
+            ],
+            'lower'   => [
+                1,
+                1,
+            ],
+            'higher'  => [
+                650,
+                650,
+            ],
+        ];
+    }
+
+    /**
+     * Verify that increasing the file allowance still rejects a ZIP with too many folders.
+     *
+     * @return void
+     */
+    public function test_archive_folder_limit(): void
+    {
+        update_option(MediaZipImportService::FILE_LIMIT_OPTION, 1000000);
+        $this->assertSame(1000000, MediaZipImportService::getFileLimit());
+        $archive = new ZipArchive();
+        $this->assertTrue($archive->open($this->archivePath, ZipArchive::CREATE | ZipArchive::OVERWRITE));
+        for ($index = 0; $index <= 100; ++$index) {
+            $archive->addEmptyDir("Album-$index");
+        }
+        $this->assertTrue($archive->close());
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('too many folders');
+        $this->importer->import($this->archivePath, 0);
     }
 }

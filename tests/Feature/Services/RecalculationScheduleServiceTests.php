@@ -53,7 +53,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_daily_schedule_uses_site_wall_time(): void
+    public function test_daily_wall_time(): void
     {
         $this->service->save('daily', '15:45', 1);
         $event = wp_get_scheduled_event(CountersRecalculator::RECURRING_CRON_ACTION);
@@ -70,7 +70,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_saving_an_unchanged_schedule_keeps_an_overdue_event(): void
+    public function test_overdue_event(): void
     {
         $this->service->save('weekly', '06:20', 5);
         wp_clear_scheduled_hook(CountersRecalculator::RECURRING_CRON_ACTION);
@@ -87,7 +87,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_weekly_schedule_uses_selected_weekday(): void
+    public function test_weekly_schedule(): void
     {
         $this->service->save('weekly', '06:20', 5);
         $event = wp_get_scheduled_event(CountersRecalculator::RECURRING_CRON_ACTION);
@@ -101,7 +101,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_disabling_schedule_preserves_pending_chunk(): void
+    public function test_disabled_schedule(): void
     {
         $this->service->save('daily', '15:45', 1);
         wp_schedule_single_event(time() + 30, CountersRecalculator::CRON_ACTION);
@@ -118,7 +118,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_legacy_recurring_event_is_replaced(): void
+    public function test_legacy_schedule(): void
     {
         wp_schedule_event(time() + DAY_IN_SECONDS, 'weekly', CountersRecalculator::RECURRING_CRON_ACTION);
         $this->service->ensureScheduled();
@@ -134,7 +134,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_schedule_tracks_settings_and_timezone_changes(): void
+    public function test_schedule_changes(): void
     {
         $this->service->save('daily', '15:45', 1);
         $this->service->save('weekly', '06:20', 5);
@@ -152,7 +152,7 @@ class RecalculationScheduleServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_recurring_callback_schedules_next_occurrence(): void
+    public function test_recurring_event(): void
     {
         $this->service->save('daily', '15:45', 1);
         wp_clear_scheduled_hook(CountersRecalculator::RECURRING_CRON_ACTION);

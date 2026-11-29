@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace FoldSnap\Services\TpImport;
 
+use FoldSnap\Services\AttachmentPermissions;
 use FoldSnap\Core\TpSupport\AbstractTpImportAdapter;
 use FoldSnap\Core\TpSupport\TpSupportRegistry;
 use FoldSnap\Services\FolderCounterService;
@@ -27,6 +28,8 @@ final class TpImportService
     private const PAGE_SIZE = 200;
 
     /**
+     * Register distinct source adapters for folder imports.
+     *
      * @param FolderResolver                $resolver    Destination folder resolution.
      * @param MediaFolderAssignmentService  $assignments Destination assignment and counters.
      * @param list<AbstractTpImportAdapter> $adapters    Supported source readers.
@@ -160,6 +163,8 @@ final class TpImportService
     }
 
     /**
+     * Resolve an available import adapter by source key.
+     *
      * @param string $source Requested source key.
      *
      * @return AbstractTpImportAdapter
@@ -210,6 +215,8 @@ final class TpImportService
     }
 
     /**
+     * Process a page of attachment assignments for one source folder.
+     *
      * @param list<int> $ids          Ordered source attachment IDs.
      * @param int       $targetFolder Destination folder ID.
      * @param int       $afterId      Previous exclusive cursor.
@@ -239,7 +246,12 @@ final class TpImportService
             }
             $result['after_id'] = $id;
             $post               = get_post($id);
-            if (!$post instanceof WP_Post || 'attachment' !== $post->post_type || 'trash' === $post->post_status || !current_user_can('edit_post', $id)) {
+            if (
+                !$post instanceof WP_Post ||
+                'attachment' !== $post->post_type ||
+                'trash' === $post->post_status ||
+                !AttachmentPermissions::canEdit($id)
+            ) {
                 ++$result['skipped'];
                 continue;
             }
@@ -277,6 +289,8 @@ final class TpImportService
     }
 
     /**
+     * Release the database lock held by an import chunk.
+     *
      * @param string $lock Acquired connection-scoped lock name.
      *
      * @return void

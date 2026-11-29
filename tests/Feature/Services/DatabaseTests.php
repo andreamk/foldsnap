@@ -78,7 +78,7 @@ class DatabaseTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_relationship_repair_preserves_live_media_other_folders_and_taxonomies(): void
+    public function test_relationship_repair_scope(): void
     {
         global $wpdb;
         register_taxonomy('foldsnap_test_foreign', 'attachment');
@@ -123,7 +123,7 @@ class DatabaseTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_relationship_repair_query_count_does_not_grow_with_batch_size(): void
+    public function test_repair_query_count(): void
     {
         global $wpdb;
         $expected = [];
@@ -165,7 +165,7 @@ class DatabaseTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_relationship_repair_handles_distinct_term_and_taxonomy_ids(): void
+    public function test_distinct_taxonomy_ids(): void
     {
         global $wpdb;
         $reserved   = $this->createTerm('Vacant');
@@ -209,7 +209,7 @@ class DatabaseTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_relationship_repair_with_empty_scope_preserves_orphans(): void
+    public function test_empty_repair_scope(): void
     {
         global $wpdb;
         $folder = $this->createTerm('Untouched');
@@ -226,7 +226,7 @@ class DatabaseTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_counter_metadata_deduplication_is_scoped_to_batch_and_keys(): void
+    public function test_counter_meta_deduplication(): void
     {
         foreach (['post', 'term'] as $type) {
             $first  = 'post' === $type ? self::factory()->attachment->create() : $this->createTerm('First');

@@ -15,6 +15,7 @@ use FoldSnap\Services\AttachmentStorageService;
 use FoldSnap\Services\FolderCounterService;
 use FoldSnap\Services\FolderRepository;
 use FoldSnap\Services\TaxonomyService;
+use FoldSnap\Utils\Sanitize;
 use WP_Post;
 
 final class AttachmentEditController extends AbstractController
@@ -152,15 +153,12 @@ final class AttachmentEditController extends AbstractController
             return;
         }
 
-        $folderId = 0;
         $termIds  = wp_get_object_terms(
             $post->ID,
             TaxonomyService::TAXONOMY_NAME,
             ['fields' => 'ids']
         );
-        if (is_array($termIds) && isset($termIds[0]) && is_numeric($termIds[0])) {
-            $folderId = (int) $termIds[0];
-        }
+        $folderId = is_array($termIds) ? Sanitize::toInt($termIds[0] ?? null) : 0;
 
         $path = $this->repository->getPath($folderId);
         if (empty($path)) {

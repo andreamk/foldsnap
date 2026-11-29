@@ -68,7 +68,7 @@ class CountersRecalculatorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_run_on_empty_tree_completes(): void
+    public function test_empty_recount(): void
     {
         $result = $this->recalculator->processChunk();
 
@@ -83,7 +83,7 @@ class CountersRecalculatorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_full_pass_writes_correct_totals(): void
+    public function test_recount_totals(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());
@@ -131,7 +131,7 @@ class CountersRecalculatorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_unhooked_deletion_removes_orphans_and_restores_all_counters(): void
+    public function test_orphan_repair(): void
     {
         global $wpdb;
         $parent  = $this->repository->create('Parent');
@@ -220,7 +220,7 @@ class CountersRecalculatorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_first_pass_backfills_attachment_filesizes(): void
+    public function test_filesize_backfill(): void
     {
         $attachmentId = $this->createAttachmentWithSize(321);
         $this->assertSame('', get_post_meta($attachmentId, Database::ATTACHMENT_FILESIZE_META, true));
@@ -241,7 +241,7 @@ class CountersRecalculatorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_first_chunk_normalizes_meta_for_existing_terms(): void
+    public function test_legacy_folder_metadata(): void
     {
         // Insert a term via raw WP API — no meta initialization.
         $result = wp_insert_term('Legacy', TaxonomyService::TAXONOMY_NAME);

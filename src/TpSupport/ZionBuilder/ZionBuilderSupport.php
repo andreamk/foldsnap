@@ -15,19 +15,31 @@ use FoldSnap\Core\TpSupport\AbstractTpSupport;
 
 final class ZionBuilderSupport extends AbstractTpSupport
 {
-    /** @return bool */
+    /**
+     * Check whether Zion Builder is loaded.
+     *
+     * @return bool
+     */
     public function isAvailable(): bool
     {
         return class_exists('ZionBuilder\\Plugin');
     }
 
-    /** @return void */
+    /**
+     * Attach FoldSnap media support to the Zion Builder editor.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
         add_action('zionbuilder/editor/after_scripts', [$this, 'enqueueAssets']);
     }
 
-    /** @return void */
+    /**
+     * Load FoldSnap assets for the Zion Builder media picker.
+     *
+     * @return void
+     */
     public function enqueueAssets(): void
     {
         if ($this->isAvailable() && doing_action('zionbuilder/editor/after_scripts')) {

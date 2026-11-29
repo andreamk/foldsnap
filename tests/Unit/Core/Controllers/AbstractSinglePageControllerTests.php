@@ -17,8 +17,12 @@ use WP_UnitTestCase;
 
 class AbstractSinglePageControllerTests extends WP_UnitTestCase
 {
-    /** @return void */
-    public function test_denied_access_returns_http_403(): void
+    /**
+     * A caller without page access receives a forbidden response.
+     *
+     * @return void
+     */
+    public function test_denied_page(): void
     {
         wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
         add_filter('wp_die_handler', static function (): callable {
@@ -33,8 +37,12 @@ class AbstractSinglePageControllerTests extends WP_UnitTestCase
         ReflectionTestHelper::invokeMethod(HiddenTestPageController::getInstance(), 'capabilityCheck');
     }
 
-    /** @return void */
-    public function test_hidden_page_sets_its_filtered_admin_title_on_load(): void
+    /**
+     * A hidden admin page uses its filtered title when it loads.
+     *
+     * @return void
+     */
+    public function test_hidden_page_title(): void
     {
         wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));
         add_filter('foldsnap_page_title_foldsnap-test-hidden', static fn(): string => 'Filtered hidden page');

@@ -60,7 +60,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_setGlobalValue_and_getGlobalValue(): void
+    public function test_global_value_roundtrip(): void
     {
         $this->view->setGlobalValue('key', 'value');
 
@@ -72,7 +72,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getGlobalValue_returns_default_when_not_set(): void
+    public function test_missing_global_value(): void
     {
         $this->assertNull($this->view->getGlobalValue('missing'));
         $this->assertSame('fallback', $this->view->getGlobalValue('missing', 'fallback'));
@@ -97,7 +97,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_unsetGlobalValue_removes_key(): void
+    public function test_unset_global_value(): void
     {
         $this->view->setGlobalValue('key', 'val');
         $this->view->unsetGlobalValue('key');
@@ -110,7 +110,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_unsetGlobalValue_does_nothing_for_missing_key(): void
+    public function test_missing_global_removal(): void
     {
         $this->view->unsetGlobalValue('nonexistent');
 
@@ -220,7 +220,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_render_returns_template_content_when_echo_false(): void
+    public function test_captured_template(): void
     {
         $tplDir  = FOLDSNAP_PATH . '/views/';
         $tplFile = $tplDir . '_test_unit.php';
@@ -245,7 +245,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_render_strips_spaces_between_tags_when_enabled(): void
+    public function test_compact_rendering(): void
     {
         $tplDir  = FOLDSNAP_PATH . '/views/';
         $tplFile = $tplDir . '_test_strip.php';
@@ -271,7 +271,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_template_reads_args_through_singleton_without_injected_view(): void
+    public function test_template_arguments(): void
     {
         $tplDir  = FOLDSNAP_PATH . '/views/';
         $tplFile = $tplDir . '_test_args.php';
@@ -301,7 +301,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_render_shows_error_for_missing_template(): void
+    public function test_missing_template(): void
     {
         $result = $this->view->render('nonexistent_template_xyz', [], false);
 
@@ -313,7 +313,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueInt_returns_default_without_render_context(): void
+    public function test_integer_default(): void
     {
         $this->assertSame(0, $this->view->getDataValueInt('missing'));
         $this->assertSame(42, $this->view->getDataValueInt('missing', 42));
@@ -324,7 +324,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueString_returns_default_without_render_context(): void
+    public function test_string_default(): void
     {
         $this->assertSame('', $this->view->getDataValueString('missing'));
         $this->assertSame('def', $this->view->getDataValueString('missing', 'def'));
@@ -335,7 +335,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueBool_returns_default_without_render_context(): void
+    public function test_boolean_default(): void
     {
         $this->assertFalse($this->view->getDataValueBool('missing'));
         $this->assertTrue($this->view->getDataValueBool('missing', true));
@@ -346,7 +346,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueArray_returns_default_without_render_context(): void
+    public function test_array_default(): void
     {
         $this->assertSame([], $this->view->getDataValueArray('missing'));
     }
@@ -356,7 +356,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueFloat_returns_default_without_render_context(): void
+    public function test_float_default(): void
     {
         $this->assertSame(0.0, $this->view->getDataValueFloat('missing'));
     }
@@ -366,7 +366,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_dataValueExists_returns_false_without_render_context(): void
+    public function test_missing_context(): void
     {
         $this->assertFalse($this->view->dataValueExists('anything'));
     }
@@ -376,7 +376,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueIntRequired_throws_when_missing(): void
+    public function test_required_integer(): void
     {
         $this->expectException(\Exception::class);
 
@@ -388,7 +388,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueStringRequired_throws_when_missing(): void
+    public function test_required_string(): void
     {
         $this->expectException(\Exception::class);
 
@@ -400,7 +400,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueBoolRequired_throws_when_missing(): void
+    public function test_required_boolean(): void
     {
         $this->expectException(\Exception::class);
 
@@ -412,7 +412,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueArrayRequired_throws_when_missing(): void
+    public function test_required_array(): void
     {
         $this->expectException(\Exception::class);
 
@@ -424,7 +424,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueFloatRequired_throws_when_missing(): void
+    public function test_required_float(): void
     {
         $this->expectException(\Exception::class);
 
@@ -436,7 +436,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getDataValueObjRequired_throws_when_missing(): void
+    public function test_required_object(): void
     {
         $this->expectException(\Exception::class);
 
@@ -448,7 +448,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_actionExists_returns_false_without_render_context(): void
+    public function test_action_without_context(): void
     {
         $this->assertFalse($this->view->actionExists('any_action'));
     }
@@ -458,7 +458,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getAction_throws_when_not_in_render(): void
+    public function test_action_outside_render(): void
     {
         $this->expectException(\Exception::class);
 
@@ -470,7 +470,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_renderJson_returns_json_encoded_template(): void
+    public function test_json_rendering(): void
     {
         $tplDir  = FOLDSNAP_PATH . '/views/';
         $tplFile = $tplDir . '_test_json.php';
@@ -497,7 +497,7 @@ class ViewTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_renderEscAttr_returns_escaped_template(): void
+    public function test_escaped_rendering(): void
     {
         $tplDir  = FOLDSNAP_PATH . '/views/';
         $tplFile = $tplDir . '_test_escattr.php';

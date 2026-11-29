@@ -15,20 +15,32 @@ use FoldSnap\Core\TpSupport\AbstractTpSupport;
 
 final class SeedProdSupport extends AbstractTpSupport
 {
-    /** @return bool */
+    /**
+     * Check whether SeedProd Lite is loaded.
+     *
+     * @return bool
+     */
     public function isAvailable(): bool
     {
         return defined('SEEDPROD_BUILD') && 'lite' === SEEDPROD_BUILD;
     }
 
-    /** @return void */
+    /**
+     * Attach FoldSnap media support to the SeedProd Lite editor.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
         // SeedProd removes other assets at admin_enqueue_scripts/PHP_INT_MAX.
         add_action('admin_print_styles', [$this, 'enqueueAssets'], 5);
     }
 
-    /** @return void */
+    /**
+     * Load FoldSnap assets for the SeedProd Lite media picker.
+     *
+     * @return void
+     */
     public function enqueueAssets(): void
     {
         $screen = get_current_screen();

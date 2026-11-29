@@ -46,6 +46,8 @@ final class FolderModel
     public const NO_PARENT = -1;
 
     /**
+     * Create a folder snapshot from its identity, hierarchy and counters.
+     *
      * @param int    $id                 Term ID (0 for Root)
      * @param string $name               Folder name
      * @param string $slug               Folder slug

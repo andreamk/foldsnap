@@ -61,7 +61,7 @@ final class FolderDownloadController extends AbstractController
             );
         }
 
-        $nonce = SanitizeInput::str(INPUT_GET, '_wpnonce');
+        $nonce = SanitizeInput::nonce(INPUT_GET, '_wpnonce');
         if (! wp_verify_nonce($nonce, self::NONCE_ACTION)) {
             wp_die(
                 esc_html__('The folder download link has expired. Reload the page and try again.', 'foldsnap'),

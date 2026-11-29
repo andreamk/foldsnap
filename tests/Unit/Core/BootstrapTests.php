@@ -27,7 +27,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_network_deactivation_clears_counter_crons_on_affected_sites(): void
+    public function test_network_deactivation(): void
     {
         if (!is_multisite()) {
             $this->markTestSkipped('Requires multisite.');
@@ -88,7 +88,7 @@ class BootstrapTests extends WP_UnitTestCase
      * @group  multisite
      * @return void
      */
-    public function test_combined_deactivation_clears_counter_crons_on_current_site(): void
+    public function test_combined_deactivation(): void
     {
         if (!is_multisite()) {
             $this->markTestSkipped('Requires multisite.');
@@ -111,7 +111,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_site_deactivation_preserves_other_sites_counter_crons(): void
+    public function test_site_deactivation(): void
     {
         if (!is_multisite()) {
             $this->markTestSkipped('Requires multisite.');
@@ -167,7 +167,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_init_registers_onInit_on_init_hook(): void
+    public function test_initialization_hook(): void
     {
         $this->assertGreaterThan(
             0,
@@ -180,7 +180,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_onInit_registers_taxonomy(): void
+    public function test_taxonomy_registration(): void
     {
         Bootstrap::onInit();
 
@@ -192,7 +192,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_bootstrap_registers_manager_menu_hook(): void
+    public function test_menu_registration(): void
     {
         set_current_screen('dashboard');
 
@@ -208,7 +208,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_bootstrap_defers_rest_controllers_to_manager(): void
+    public function test_deferred_rest_routes(): void
     {
         Bootstrap::onInit();
 
@@ -224,7 +224,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_bootstrap_defers_folder_download_to_manager(): void
+    public function test_deferred_download_handler(): void
     {
         Bootstrap::onInit();
 
@@ -239,7 +239,7 @@ class BootstrapTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensureRecurringRecalculate_schedules_weekly_event(): void
+    public function test_weekly_recount(): void
     {
         Bootstrap::ensureRecurringRecalculate();
         $first = wp_next_scheduled(CountersRecalculator::RECURRING_CRON_ACTION);

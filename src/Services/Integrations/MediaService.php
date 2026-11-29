@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace FoldSnap\Services\Integrations;
 
+use FoldSnap\Services\AttachmentPermissions;
 use FoldSnap\Models\FolderModel;
 use FoldSnap\Services\AttachmentStorageService;
 use FoldSnap\Services\FolderRepository;
@@ -22,6 +23,8 @@ use WP_Query;
 final class MediaService
 {
     /**
+     * Set up folder and file lookups for attachment queries.
+     *
      * @param FolderRepository         $folders Folder queries.
      * @param AttachmentStorageService $storage Physical-file metadata.
      */
@@ -30,20 +33,28 @@ final class MediaService
     }
 
     /**
-     * @param int $id Attachment ID.
+     * Resolve an attachment, optionally requiring the current user to be able to read it.
+     *
+     * @param int  $id          Attachment ID.
+     * @param bool $requireRead Check visibility for a user-facing ability.
      *
      * @return WP_Post
      */
-    public function requireAttachment(int $id): WP_Post
+    public function requireAttachment(int $id, bool $requireRead = false): WP_Post
     {
         $post = get_post($id);
-        if (!$post instanceof WP_Post || 'attachment' !== $post->post_type || 'trash' === $post->post_status) {
+        if (
+            !$post instanceof WP_Post || 'attachment' !== $post->post_type || 'trash' === $post->post_status
+            || ($requireRead && !AttachmentPermissions::canRead($id))
+        ) {
             throw new InvalidArgumentException(esc_html__('Attachment not found.', 'foldsnap'));
         }
         return $post;
     }
 
     /**
+     * Return an attachment snapshot with its folder and storage information.
+     *
      * @param int $id Attachment ID.
      *
      * @return array<string,mixed>
@@ -55,6 +66,8 @@ final class MediaService
     }
 
     /**
+     * Build the attachment snapshot, reusing folder paths within this read.
+     *
      * @param int                                                      $id    Attachment ID.
      * @param array<int,array<array{id:int,name:string,is_root:bool}>> $paths Paths shared only within this read.
      * @param FolderModel|null                                         $root  Shared Root snapshot.
@@ -104,6 +117,8 @@ final class MediaService
     }
 
     /**
+     * Query a page of attachments matching the supplied folder and filters.
+     *
      * @param int|null $folderId  Null for all media, zero for unassigned media.
      * @param bool     $recursive Include descendant folders.
      * @param string   $search    Search text.
@@ -146,11 +161,12 @@ final class MediaService
         $items = [];
         $paths = [];
         $root  = null;
-        foreach ($query->posts ?? [] as $post) {
-            if ($post instanceof WP_Post && ($cli || current_user_can('read_post', $post->ID))) {
-                $root  ??= $this->folders->getById(FolderModel::ROOT_ID);
-                $items[] = $this->buildInfo($post->ID, $paths, $root);
-            }
+        /** @var int[] $ids */
+        $ids     = array_column($query->posts ?? [], 'ID');
+        $visible = $cli ? $ids : array_filter($ids, AttachmentPermissions::canRead(...));
+        foreach ($visible as $id) {
+            $root  ??= $this->folders->getById(FolderModel::ROOT_ID);
+            $items[] = $this->buildInfo($id, $paths, $root);
         }
         return [
             'items'       => $items,
@@ -162,6 +178,8 @@ final class MediaService
     }
 
     /**
+     * Resolve a readable file from the attachment's storage manifest.
+     *
      * @param int    $id  Attachment ID.
      * @param string $key File key from the public media info.
      *

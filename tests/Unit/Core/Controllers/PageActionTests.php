@@ -73,7 +73,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getNonceKey_includes_slugs_and_action(): void
+    public function test_scoped_nonce_key(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['settings']);
 
@@ -85,7 +85,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getNonceKey_replaces_special_chars(): void
+    public function test_normalized_nonce_key(): void
     {
         $action = new PageAction('do-save', fn() => [], 'fold.snap');
 
@@ -100,7 +100,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getNonce_returns_non_empty_string(): void
+    public function test_action_nonce(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap');
 
@@ -115,7 +115,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getBaseUrl_contains_page_slug(): void
+    public function test_base_page_url(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['tab1']);
 
@@ -131,7 +131,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getBaseUrl_includes_path(): void
+    public function test_nested_base_url(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['detail']);
 
@@ -145,7 +145,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getUrl_contains_action_and_nonce(): void
+    public function test_signed_action_url(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap');
 
@@ -160,7 +160,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getUrl_includes_extra_data(): void
+    public function test_extra_url_data(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap');
 
@@ -174,7 +174,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isPageOfCurrentAction_matches_when_slugs_match(): void
+    public function test_matching_page(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['settings']);
 
@@ -186,7 +186,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isPageOfCurrentAction_returns_false_when_slugs_differ(): void
+    public function test_mismatched_page(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['settings']);
 
@@ -198,7 +198,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isCurrentAction_returns_true_for_matching_action_and_slugs(): void
+    public function test_matching_action(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['settings']);
 
@@ -210,7 +210,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isCurrentAction_returns_false_for_different_action_key(): void
+    public function test_mismatched_action(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap');
 
@@ -222,7 +222,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isCurrentAction_checks_path(): void
+    public function test_scoped_action(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', ['detail']);
 
@@ -235,7 +235,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isCurrentAction_ignores_path_when_not_set(): void
+    public function test_unscoped_action(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap');
 
@@ -247,7 +247,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_returns_true_when_capability_is_true(): void
+    public function test_unrestricted_action(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', [], true);
 
@@ -259,7 +259,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_checks_capability_string(): void
+    public function test_required_capability(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap', [], 'manage_options');
 
@@ -271,7 +271,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_userCan_returns_false_for_insufficient_capability(): void
+    public function test_denied_action(): void
     {
         $userId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($userId);
@@ -286,7 +286,7 @@ class PageActionTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getActionNonceFileds_contains_nonce_and_action_input(): void
+    public function test_nonce_fields(): void
     {
         $action = new PageAction('save', fn() => [], 'foldsnap');
 
@@ -296,8 +296,12 @@ class PageActionTests extends WP_UnitTestCase
         $this->assertStringContainsString('name="action"', $html);
         $this->assertStringContainsString('value="save"', $html);
     }
-    /** @return void */
-    public function test_deep_action_keeps_its_scope_and_requires_its_own_nonce(): void
+    /**
+     * A nested page action requires a nonce scoped to its own navigation path.
+     *
+     * @return void
+     */
+    public function test_nested_action_nonce(): void
     {
         $path   = [
             'settings',

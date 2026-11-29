@@ -102,7 +102,7 @@ An attachment can belong to one folder at a time. You can use the same image in 
 
 = What are the ZIP import limits? =
 
-ZIP import requires the PHP ZIP extension. FoldSnap accepts up to 100 ZIP entries, counting files and directory entries. The folder tree can contain up to 100 folders and reach 20 levels deep. Both the ZIP and its unpacked contents must fit within 100 MiB. The site's upload limit also applies. FoldSnap reuses folders with matching names under the same parent. Importing the same files again creates new attachments.
+ZIP import requires the PHP ZIP extension. The default is 200 files per ZIP. Administrators can raise the limit in **Media > FoldSnap > Global Settings** to import more files at once. Large imports may time out depending on your server. Folders do not count toward the file limit. Each imported ZIP can contain up to 100 folders nested up to 20 levels deep. The ZIP file must fit within your site's WordPress upload limit. FoldSnap reuses folders with matching names under the same parent. Importing the same files again creates new attachments.
 
 = What happens if I delete a folder? =
 

@@ -21,6 +21,7 @@ use FoldSnap\Services\Integrations\DownloadService;
 use FoldSnap\Services\MediaFolderAssignmentService;
 use FoldSnap\Services\RecalculationScheduleService;
 use FoldSnap\Services\TaxonomyService;
+use FoldSnap\Utils\Sanitize;
 
 final class Bootstrap
 {
@@ -63,9 +64,9 @@ final class Bootstrap
         // recalculate if it has never run on this site (needed even on a
         // fresh install whose Media Library is already populated).
         // Subsequent chunks self-reschedule until done.
-        $initialized        = get_option(CountersRecalculator::OPT_INITIALIZED, '');
-        $storageInitialized = get_option(CountersRecalculator::OPT_STORAGE_INITIALIZED, '');
-        if ('1' !== $initialized || '1' !== $storageInitialized) {
+        $initialized        = Sanitize::toBool(get_option(CountersRecalculator::OPT_INITIALIZED));
+        $storageInitialized = Sanitize::toBool(get_option(CountersRecalculator::OPT_STORAGE_INITIALIZED));
+        if (!$initialized || !$storageInitialized) {
             if (! wp_next_scheduled(CountersRecalculator::CRON_ACTION)) {
                 wp_schedule_single_event(time() + 5, CountersRecalculator::CRON_ACTION);
             }
@@ -169,7 +170,11 @@ final class Bootstrap
         }
     }
 
-    /** @return void */
+    /**
+     * Clear this site's counter schedules and pending downloads.
+     *
+     * @return void
+     */
     private static function cleanDeactivatedSite(): void
     {
         wp_clear_scheduled_hook(CountersRecalculator::CRON_ACTION);

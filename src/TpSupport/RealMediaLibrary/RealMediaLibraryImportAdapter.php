@@ -18,6 +18,8 @@ use wpdb;
 final class RealMediaLibraryImportAdapter extends AbstractTpImportAdapter
 {
     /**
+     * Return the import source key for Real Media Library.
+     *
      * @return string
      */
     public function getKey(): string
@@ -26,6 +28,8 @@ final class RealMediaLibraryImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Return the name shown for Real Media Library in the import settings.
+     *
      * @return string
      */
     public function getLabel(): string
@@ -34,6 +38,8 @@ final class RealMediaLibraryImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Explain how shortcuts, collections and galleries are imported.
+     *
      * @return string
      */
     public function getImportNotes(): string
@@ -43,6 +49,8 @@ final class RealMediaLibraryImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Identify the database columns needed to read Real Media Library folders and assignments.
+     *
      * @return array<string,list<string>>
      */
     protected function getRequiredColumns(): array

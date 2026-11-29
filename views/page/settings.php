@@ -100,6 +100,20 @@ $foldsnapDays          = [
                     </td>
                 </tr>
                 <tr>
+                    <th scope="row"><label for="foldsnap-zip-file-limit"><?php esc_html_e('Maximum files per ZIP import', 'foldsnap'); ?></label></th>
+                    <td>
+                        <input type="number" min="1" step="1" required id="foldsnap-zip-file-limit"
+                            name="<?php echo esc_attr(MainPageController::FIELD_ZIP_FILE_LIMIT); ?>"
+                            value="<?php echo esc_attr($foldsnapView->getDataValueStringRequired('zipFileLimit')); ?>"
+                            aria-describedby="foldsnap-zip-file-limit-description">
+                        <p class="description" id="foldsnap-zip-file-limit-description">
+                            <?php
+                            esc_html_e('Increase this limit to import more files at once. Large imports may time out depending on your server.', 'foldsnap');
+                            ?>
+                        </p>
+                    </td>
+                </tr>
+                <tr>
                     <th scope="row"><label for="foldsnap-abilities-mode"><?php esc_html_e('Abilities', 'foldsnap'); ?></label></th>
                     <td>
                         <select id="foldsnap-abilities-mode" name="<?php echo esc_attr(MainPageController::FIELD_ABILITIES_MODE); ?>"
@@ -140,12 +154,12 @@ $foldsnapDays          = [
 
         <h3><?php esc_html_e('Import from other plugins', 'foldsnap'); ?></h3>
         <p>
-            <?php esc_html_e('Import folder organization from this site. Files and URLs stay unchanged.', 'foldsnap'); ?>
-            <?php esc_html_e('Existing folders are reused and existing FoldSnap media assignments are preserved.', 'foldsnap'); ?>
+            <?php esc_html_e('Choose a plugin to import its folder structure and place media in the corresponding FoldSnap folders.', 'foldsnap'); ?>
+            <?php esc_html_e('FoldSnap reuses matching folders and skips media that already have a FoldSnap folder.', 'foldsnap'); ?>
         </p>
         <p class="description">
-            <?php esc_html_e('Repeat an import to add missing folders and assignments, including after an interrupted run.', 'foldsnap'); ?>
-            <?php esc_html_e('Keep the source organization unchanged while importing.', 'foldsnap'); ?>
+            <?php esc_html_e('You can resume an interrupted import. Your files and their URLs stay the same.', 'foldsnap'); ?>
+            <?php esc_html_e('Wait until the import finishes before reorganizing folders or media in the source plugin.', 'foldsnap'); ?>
         </p>
         <?php
         /** @var array<string,array{label:string,notes:string,available:bool}> $foldsnapSources */
@@ -184,7 +198,7 @@ $foldsnapDays          = [
         <p>
             <button type="button" class="button" id="foldsnap-import-btn"
                 data-run-id="<?php echo esc_attr($foldsnapRunId); ?>" <?php disabled(!isset($foldsnapAvailable[$foldsnapSelected])); ?>>
-                <?php echo '' === $foldsnapRunId ? esc_html__('Import organization', 'foldsnap') : esc_html__('Resume import', 'foldsnap'); ?>
+                <?php echo '' === $foldsnapRunId ? esc_html__('Import folders', 'foldsnap') : esc_html__('Resume import', 'foldsnap'); ?>
             </button>
         </p>
         <p id="foldsnap-import-status" role="status"></p>

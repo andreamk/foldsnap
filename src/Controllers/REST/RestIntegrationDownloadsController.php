@@ -20,12 +20,20 @@ use WP_REST_Server;
 
 final class RestIntegrationDownloadsController
 {
-    /** @param DownloadService $downloads User-bound download storage. */
+    /**
+     * Use the download service to resolve and serve integration tokens.
+     *
+     * @param DownloadService $downloads User-bound download storage.
+     */
     public function __construct(private readonly DownloadService $downloads)
     {
     }
 
-    /** @return void */
+    /**
+     * Expose the authenticated download route when abilities are enabled.
+     *
+     * @return void
+     */
     public function register(): void
     {
         if (!AbilityPermission::isEnabled()) {
@@ -52,6 +60,8 @@ final class RestIntegrationDownloadsController
     }
 
     /**
+     * Check that the caller can redeem the download token.
+     *
      * @param WP_REST_Request<array{token:string}> $request Request.
      *
      * @return bool|WP_Error
@@ -63,6 +73,8 @@ final class RestIntegrationDownloadsController
     }
 
     /**
+     * Serve the file associated with an authorized token.
+     *
      * @param WP_REST_Request<array{token:string}> $request Request.
      *
      * @return WP_REST_Response|WP_Error

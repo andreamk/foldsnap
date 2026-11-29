@@ -197,31 +197,12 @@ class UserPreferencesService
     {
         switch ($spec['type']) {
             case 'bool':
-                if (null === $value) {
-                    return [
-                        false,
-                        null,
-                    ];
-                }
-                $coerced = filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-                if (null === $coerced) {
-                    return [
-                        false,
-                        null,
-                    ];
-                }
                 return [
                     true,
-                    $coerced,
+                    Sanitize::toBool($value),
                 ];
 
             case 'int':
-                if (! is_numeric($value)) {
-                    return [
-                        false,
-                        null,
-                    ];
-                }
                 $int = Sanitize::toInt($value);
                 if (isset($spec['min']) && $int < $spec['min']) {
                     $int = $spec['min'];
@@ -243,10 +224,7 @@ class UserPreferencesService
                 }
                 $ints = [];
                 foreach ($value as $entry) {
-                    if (! is_numeric($entry)) {
-                        continue;
-                    }
-                    $int = Sanitize::toInt($entry);
+                    $int = Sanitize::toInt($entry, -1);
                     // Negative IDs cannot reference a real folder (Root is 0).
                     if ($int < 0) {
                         continue;

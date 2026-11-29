@@ -20,7 +20,7 @@ class SanitizeHexColorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_hex_color_accepts_six_digit_color(): void
+    public function test_six_digit_color(): void
     {
         $this->assertSame('#ff0000', Sanitize::hexColor('#ff0000'));
         $this->assertSame('#00FF00', Sanitize::hexColor('#00FF00'));
@@ -32,7 +32,7 @@ class SanitizeHexColorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_hex_color_accepts_three_digit_color(): void
+    public function test_three_digit_color(): void
     {
         $this->assertSame('#fff', Sanitize::hexColor('#fff'));
         $this->assertSame('#ABC', Sanitize::hexColor('#ABC'));
@@ -44,7 +44,7 @@ class SanitizeHexColorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_hex_color_returns_default_for_missing_hash(): void
+    public function test_missing_color_prefix(): void
     {
         $this->assertSame('', Sanitize::hexColor('ff0000'));
         $this->assertSame('#123', Sanitize::hexColor('ff0000', '#123'));
@@ -59,13 +59,17 @@ class SanitizeHexColorTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_hex_color_returns_default_for_invalid_input(mixed $color): void
+    public function test_invalid_color(mixed $color): void
     {
         $this->assertSame('', Sanitize::hexColor($color));
         $this->assertSame('#123456', Sanitize::hexColor($color, '#123456'));
     }
 
-    /** @return array<string,array{mixed}> */
+    /**
+     * Provide malformed color values for the sanitizer.
+     *
+     * @return array<string,array{mixed}>
+     */
     public static function invalidColorProvider(): array
     {
         return [

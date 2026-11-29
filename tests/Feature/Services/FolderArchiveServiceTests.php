@@ -40,6 +40,7 @@ class FolderArchiveServiceTests extends WP_UnitTestCase
     {
         parent::setUp();
         TaxonomyService::register();
+        wp_set_current_user(self::factory()->user->create(['role' => 'author']));
         $counters                 = new FolderCounterService();
         $this->repository         = new FolderRepository($counters);
         $this->assignments        = new MediaFolderAssignmentService($this->repository, $counters);
@@ -80,6 +81,7 @@ class FolderArchiveServiceTests extends WP_UnitTestCase
             rmdir($this->temporaryDirectory);
         }
 
+        wp_set_current_user(0);
         parent::tearDown();
     }
 
@@ -88,7 +90,7 @@ class FolderArchiveServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_preview_batches_cold_attachment_metadata(): void
+    public function test_archive_preview_queries(): void
     {
         $folder = $this->repository->create('Cold preview');
         $ids    = [];
@@ -122,7 +124,7 @@ class FolderArchiveServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_download_summary_matches_each_archive_mode_and_scope(): void
+    public function test_archive_summary(): void
     {
         $folder   = $this->repository->create('Preview');
         $child    = $this->repository->create('Child', $folder->getId());
@@ -176,7 +178,7 @@ class FolderArchiveServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_recursive_archive_preserves_folder_structure(): void
+    public function test_recursive_archive(): void
     {
         $root  = $this->repository->create('Client');
         $child = $this->repository->create('Photos', $root->getId());
@@ -255,7 +257,7 @@ class FolderArchiveServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_all_files_mode_includes_variants_and_backups(): void
+    public function test_archive_variants(): void
     {
         $folder    = $this->repository->create('Images');
         $directory = $this->temporaryDirectory . '/image';

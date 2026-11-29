@@ -14,7 +14,7 @@ def checks(path):
         if not path.startswith(("tests/", "tools/")) or path == "tools/deploy.php":
             result.add("distribution")
         return result
-    if path.startswith(("tests/Unit/", "tests/Feature/", "tests/TestsUtils/", "tests/fixtures/")):
+    if path.startswith(("tests/Unit/", "tests/Feature/", "tests/TestsUtils/", "tests/assets/")):
         return {"phpunit"}
     if path.startswith("assets/css/"):
         return {"js", "distribution", "format_js"}

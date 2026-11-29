@@ -36,6 +36,8 @@ final class ImportProgress
     ];
 
     /**
+     * Start an import run for the source folder snapshot.
+     *
      * @param string             $source  Adapter key.
      * @param list<SourceFolder> $folders Validated parent-first source snapshot.
      */
@@ -47,6 +49,8 @@ final class ImportProgress
     }
 
     /**
+     * Check whether the run has processed every source folder.
+     *
      * @return bool
      */
     public function isDone(): bool
@@ -55,6 +59,8 @@ final class ImportProgress
     }
 
     /**
+     * Summarize the run's progress for the import client.
+     *
      * @param int $processed Work items handled by this request.
      *
      * @return array{run_id:string,source:string,processed:int,remaining:int,total_folders:int,done:bool,created:int,reused:int,assigned:int,skipped:int}
@@ -112,6 +118,8 @@ final class ImportProgress
     }
 
     /**
+     * Persist import state and detect failed writes.
+     *
      * @param string                 $key  Option name.
      * @param array<array-key,mixed> $data Plain persisted values.
      *
@@ -125,6 +133,8 @@ final class ImportProgress
     }
 
     /**
+     * Restore a saved run and its source folder snapshot.
+     *
      * @return self|null
      */
     public static function load(): ?self

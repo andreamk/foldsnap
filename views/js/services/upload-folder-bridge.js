@@ -26,14 +26,17 @@ export const bindUploadFolder = ( instance ) => {
 	}
 
 	uploader[ BOUND_FLAG ] = true;
-	uploader.bind( 'BeforeUpload', ( currentUploader ) => {
+	const setFolderParams = ( currentUploader ) => {
 		currentUploader.settings.multipart_params =
 			currentUploader.settings.multipart_params || {};
 		currentUploader.settings.multipart_params.foldsnap_folder_id =
 			getEffectiveFolderId();
 		currentUploader.settings.multipart_params.foldsnap_folder_nonce =
 			window.foldsnap_data.uploadFolderNonce;
-	} );
+	};
+	// WordPress 7.2 reads multipart params at FilesAdded, before the classic upload starts.
+	uploader.bind( 'FileFiltered', setFolderParams );
+	uploader.bind( 'BeforeUpload', setFolderParams );
 	uploader.bind( 'FileUploaded', () => {
 		window.setTimeout( () => window.foldsnap?.refreshGrid?.(), 0 );
 	} );

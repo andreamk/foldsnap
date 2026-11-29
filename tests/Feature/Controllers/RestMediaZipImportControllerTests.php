@@ -33,7 +33,7 @@ class RestMediaZipImportControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_subscriber_cannot_import_an_archive(): void
+    public function test_import_permission(): void
     {
         wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
         $response = rest_do_request(new WP_REST_Request('POST', '/foldsnap/v1/media/import-zip'));
@@ -45,7 +45,7 @@ class RestMediaZipImportControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_author_requires_a_multipart_upload(): void
+    public function test_multipart_upload(): void
     {
         if (!class_exists(ZipArchive::class)) {
             $this->markTestSkipped('The PHP ZIP extension is required.');

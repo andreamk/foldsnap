@@ -14,6 +14,7 @@ declare(strict_types=1);
 namespace FoldSnap\Services;
 
 use FoldSnap\Utils\SanitizeInput;
+use FoldSnap\Utils\Sanitize;
 use Throwable;
 
 class AttachmentLifecycleService
@@ -36,6 +37,8 @@ class AttachmentLifecycleService
     private bool $shutdownRegistered = false;
 
     /**
+     * Connect attachment lifecycle events to storage metrics and folder counters.
+     *
      * @param FolderCounterService              $counters    Chain-delta + Root cache writer.
      * @param MediaFolderAssignmentService|null $assignments Optional upload assignment writer.
      * @param AttachmentStorageService|null     $storage     Physical storage snapshot service.
@@ -77,14 +80,14 @@ class AttachmentLifecycleService
             return;
         }
 
-        $nonce = SanitizeInput::str(INPUT_POST, self::UPLOAD_NONCE_FIELD);
+        $nonce = SanitizeInput::nonce(INPUT_POST, self::UPLOAD_NONCE_FIELD);
         if ('' === $nonce || ! wp_verify_nonce($nonce, self::UPLOAD_NONCE_ACTION)) {
             return;
         }
 
         $folderId = SanitizeInput::toInt(INPUT_POST, self::UPLOAD_FOLDER_FIELD, 0);
         if ($folderId > 0) {
-            $this->pendingUploadFolders[(int) $attachmentId] = $folderId;
+            $this->pendingUploadFolders[$attachmentId] = $folderId;
         }
     }
 
@@ -103,15 +106,14 @@ class AttachmentLifecycleService
      */
     public function onMetadataGenerated(mixed $metadata, int $attachmentId, string $context = 'create'): mixed
     {
-        $attachmentId = (int) $attachmentId;
-        $oldMetrics   = 'create' === $context
+        $oldMetrics = 'create' === $context
             ? [
                 'original_size'   => 0,
                 'disk_file_count' => 0,
                 'disk_size'       => 0,
             ]
             : Database::getStoredAttachmentStorageMetrics($attachmentId);
-        $newMetrics   = $this->storage->refreshStoredMetrics(
+        $newMetrics = $this->storage->refreshStoredMetrics(
             $attachmentId,
             is_array($metadata) ? $metadata : []
         );
@@ -167,20 +169,13 @@ class AttachmentLifecycleService
      */
     public function onAttachmentDelete(int $attachmentId): void
     {
-        $attachmentId = (int) $attachmentId;
         if ($attachmentId <= 0) {
             return;
         }
 
-        $folderId = 0;
-        $terms    = wp_get_object_terms($attachmentId, TaxonomyService::TAXONOMY_NAME, ['fields' => 'ids']);
-        if (is_array($terms) && ! empty($terms) && is_numeric($terms[0])) {
-            $folderId = (int) $terms[0];
-        }
-
         $metrics = Database::getStoredAttachmentStorageMetrics($attachmentId);
         $this->pendingDeletions[$attachmentId] = [
-            'folderId'        => $folderId,
+            'folderId'        => $this->getAttachmentFolderId($attachmentId),
             'original_size'   => $metrics['original_size'],
             'disk_file_count' => $metrics['disk_file_count'],
             'disk_size'       => $metrics['disk_size'],
@@ -307,11 +302,7 @@ class AttachmentLifecycleService
             ['fields' => 'ids']
         );
 
-        if (! is_array($terms) || ! isset($terms[0]) || ! is_numeric($terms[0])) {
-            return 0;
-        }
-
-        return (int) $terms[0];
+        return is_array($terms) ? Sanitize::toInt($terms[0] ?? null) : 0;
     }
 
     /**

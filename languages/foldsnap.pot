@@ -9,15 +9,15 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-28T21:55:03+00:00\n"
+"POT-Creation-Date: 2026-11-29T14:23:01+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 3.0.0-alpha-01b1b10\n"
 "X-Domain: foldsnap\n"
 
 #. Plugin Name of the plugin
 #: foldsnap.php:4
-#: src/Controllers/Pages/MainPageController.php:46
-#: src/Controllers/Pages/MainPageController.php:47
+#: src/Controllers/Pages/MainPageController.php:48
+#: src/Controllers/Pages/MainPageController.php:49
 #: src/Core/Integrations/AbilitiesRegistrar.php:29
 msgid "FoldSnap"
 msgstr ""
@@ -100,29 +100,33 @@ msgstr ""
 msgid "The folder archive could not be opened."
 msgstr ""
 
-#: src/Controllers/Pages/MainPageController.php:103
+#: src/Controllers/Pages/MainPageController.php:106
 msgid "Invalid abilities mode."
 msgstr ""
 
-#: src/Controllers/Pages/MainPageController.php:111
+#: src/Controllers/Pages/MainPageController.php:110
+msgid "Enter a positive whole number for the ZIP file limit."
+msgstr ""
+
+#: src/Controllers/Pages/MainPageController.php:119
 msgid "Settings saved."
 msgstr ""
 
-#: src/Controllers/REST/RestFolderMutationsController.php:288
+#: src/Controllers/REST/RestFolderMutationsController.php:301
 msgid "Folder name is required."
 msgstr ""
 
-#: src/Controllers/REST/RestFolderMutationsController.php:424
-#: src/Controllers/REST/RestFolderMutationsController.php:465
+#: src/Controllers/REST/RestFolderMutationsController.php:440
+#: src/Controllers/REST/RestFolderMutationsController.php:481
 msgid "media_ids is required and must be a non-empty array."
 msgstr ""
 
-#: src/Controllers/REST/RestFoldersController.php:447
-#: src/Services/Integrations/MediaService.php:41
+#: src/Controllers/REST/RestFoldersController.php:448
+#: src/Services/Integrations/MediaService.php:42
 msgid "Attachment not found."
 msgstr ""
 
-#: src/Controllers/REST/RestFoldersController.php:460
+#: src/Controllers/REST/RestFoldersController.php:461
 msgid "Could not resolve the attachment folder."
 msgstr ""
 
@@ -255,65 +259,70 @@ msgstr ""
 msgid "The source organization could not be read."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:84
+#: src/Integrations/FolderApi.php:85
 msgid "Read folder metadata, path and direct and recursive statistics."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:92
+#: src/Integrations/FolderApi.php:93
 msgid "List the direct child folders of a parent."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:99
+#: src/Integrations/FolderApi.php:100
 msgid "Find folders by name and return their paths."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:122
+#: src/Integrations/FolderApi.php:123
 msgid "Read a bounded folder tree with parent IDs on each node."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:150
+#: src/Integrations/FolderApi.php:151
 msgid "Create a folder under the chosen parent."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:161
+#: src/Integrations/FolderApi.php:162
 msgid "Change a folder name or color; omitted fields are preserved."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:168
+#: src/Integrations/FolderApi.php:169
 msgid "Move a folder and its subtree under another parent; zero means the top level."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:179
+#: src/Integrations/FolderApi.php:180
 msgid "Place a folder before or after a sibling."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:198
+#: src/Integrations/FolderApi.php:199
 msgid "Preview the descendant folder and media counts affected by deletion."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:215
+#: src/Integrations/FolderApi.php:216
 msgid "Delete a folder subtree; preserve media in Root or permanently delete permitted media."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:232
-msgid "With media_action=delete, delete_post is checked for each attachment. Media the caller cannot delete are preserved in Root."
+#: src/Integrations/FolderApi.php:233
+msgid "Requires edit_post for every affected attachment. Permanent deletion also requires delete_post for each file deleted."
 msgstr ""
 
 #: src/Integrations/FolderApi.php:239
+#: src/Integrations/FolderApi.php:248
+msgid "Only attachments the caller can read are included."
+msgstr ""
+
+#: src/Integrations/FolderApi.php:241
 msgid "Preview the readable files and bytes in a folder archive."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:247
+#: src/Integrations/FolderApi.php:250
 msgid "Build a folder ZIP and return a temporary authenticated download URL."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:390
+#: src/Integrations/FolderApi.php:393
 msgid "Pass a name or color to update."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:495
-#: src/Integrations/MediaApi.php:266
-#: src/Services/Integrations/MediaService.php:133
+#: src/Integrations/FolderApi.php:503
+#: src/Integrations/MediaApi.php:267
+#: src/Services/Integrations/MediaService.php:134
 msgid "Folder not found."
 msgstr ""
 
@@ -325,91 +334,91 @@ msgstr ""
 msgid "Read counter initialization, rebuild progress and scheduled runs."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:72
+#: src/Integrations/MediaApi.php:73
 msgid "Destination folder ID. Zero leaves the media unassigned in Root."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:79
+#: src/Integrations/MediaApi.php:80
 msgid "Public HTTP or HTTPS URL. Use this instead of content_base64."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:85
+#: src/Integrations/MediaApi.php:86
 msgid "Base64-encoded file contents. Requires filename; use this instead of source_url."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:91
+#: src/Integrations/MediaApi.php:92
 msgid "Filename including its extension. Required for base64; optional for URL uploads."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:104
+#: src/Integrations/MediaApi.php:105
 msgid "List media globally or in a folder, optionally including descendants."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:107
+#: src/Integrations/MediaApi.php:108
 msgid "Omit for the entire library. Zero selects unassigned media in Root. A positive ID selects one folder."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:115
+#: src/Integrations/MediaApi.php:116
 msgid "Include descendants. With folder_id=0, include all media. Ignored when folder_id is omitted."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:122
+#: src/Integrations/MediaApi.php:123
 msgid "Requires read_post per returned attachment. Pagination totals count the underlying query."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:126
+#: src/Integrations/MediaApi.php:127
 msgid "Read attachment metadata, folder path and available physical files."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:131
-msgid "Requires read_post. Missing or trashed attachments return foldsnap_media_not_found (404)."
+#: src/Integrations/MediaApi.php:132
+msgid "Requires read_post. Missing, trashed or unreadable attachments return 404."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:135
+#: src/Integrations/MediaApi.php:136
 msgid "Upload one file: provide source_url, or content_base64 with filename. Assign it to a folder."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:143
+#: src/Integrations/MediaApi.php:144
 msgid "Update attachment title, alternative text, caption or description."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:147
+#: src/Integrations/MediaApi.php:148
 msgid "Requires edit_post for this attachment."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:151
+#: src/Integrations/MediaApi.php:152
 msgid "Move media to a folder; destination zero removes the folder assignment."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:159
+#: src/Integrations/MediaApi.php:160
 msgid "Requires edit_post for every attachment being moved."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:163
+#: src/Integrations/MediaApi.php:164
 msgid "Permanently delete media and their files, returning a result for each ID."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:178
+#: src/Integrations/MediaApi.php:179
 msgid "Requires delete_post per existing attachment. Refusals are reported per item; absent attachments count as deleted."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:185
+#: src/Integrations/MediaApi.php:186
 msgid "Get an authenticated download URL for an attachment file or image variant."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:191
+#: src/Integrations/MediaApi.php:192
 msgid "Requires read_post for this attachment, including when the returned download URL is used."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:310
+#: src/Integrations/MediaApi.php:311
 msgid "Pass at least one metadata field to update."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:366
+#: src/Integrations/MediaApi.php:369
 msgid "Attachment deletion is not permitted."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:377
+#: src/Integrations/MediaApi.php:380
 msgid "Attachment deletion failed."
 msgstr ""
 
@@ -473,15 +482,23 @@ msgstr ""
 msgid "Duplicate counter metadata could not be removed."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:54
+#: src/Services/Database.php:1272
+msgid "Unable to load the attachments in this folder."
+msgstr ""
+
+#: src/Services/FolderDeletionService.php:55
 msgid "Choose how to handle the media files."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:73
+#: src/Services/FolderDeletionService.php:63
+msgid "You cannot edit one or more of the selected attachments."
+msgstr ""
+
+#: src/Services/FolderDeletionService.php:84
 msgid "Some folders could not be deleted. Reload the Media Library before trying again."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:94
+#: src/Services/FolderDeletionService.php:106
 msgid "Select an existing folder to delete."
 msgstr ""
 
@@ -523,23 +540,23 @@ msgstr ""
 msgid "Folder name cannot be empty."
 msgstr ""
 
-#: src/Services/Integrations/DownloadService.php:41
+#: src/Services/Integrations/DownloadService.php:50
 msgid "The requested file is not readable locally."
 msgstr ""
 
-#: src/Services/Integrations/DownloadService.php:55
+#: src/Services/Integrations/DownloadService.php:64
 msgid "Choose a new output file in an existing directory."
 msgstr ""
 
-#: src/Services/Integrations/DownloadService.php:105
+#: src/Services/Integrations/DownloadService.php:114
 msgid "The download is unavailable or expired."
 msgstr ""
 
-#: src/Services/Integrations/DownloadService.php:113
+#: src/Services/Integrations/DownloadService.php:122
 msgid "This download belongs to another user or is no longer permitted."
 msgstr ""
 
-#: src/Services/Integrations/MediaService.php:183
+#: src/Services/Integrations/MediaService.php:185
 msgid "This attachment file is unavailable locally."
 msgstr ""
 
@@ -587,35 +604,35 @@ msgstr ""
 msgid "No valid media IDs provided."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:53
+#: src/Services/MediaZipImportService.php:63
 msgid "The destination folder no longer exists."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:57
+#: src/Services/MediaZipImportService.php:67
 msgid "The file could not be opened as a valid ZIP archive."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:78
-msgid "The ZIP archive can contain at most 100 entries, including folders."
-msgstr ""
-
-#: src/Services/MediaZipImportService.php:86
+#: src/Services/MediaZipImportService.php:94
 msgid "The ZIP archive contains an unreadable or encrypted entry."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:89
-msgid "The ZIP archive exceeds 100 MB after decompression."
-msgstr ""
-
-#: src/Services/MediaZipImportService.php:101
+#: src/Services/MediaZipImportService.php:105
 msgid "The ZIP archive contains an unsafe file or folder path."
 msgstr ""
 
+#. translators: %d: Maximum number of files allowed in one ZIP import.
 #: src/Services/MediaZipImportService.php:115
+#, php-format
+msgid "The ZIP archive can contain at most %d file."
+msgid_plural "The ZIP archive can contain at most %d files."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/Services/MediaZipImportService.php:126
 msgid "The ZIP archive contains too many folders or levels of nesting."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:127
+#: src/Services/MediaZipImportService.php:138
 msgid "The ZIP archive contains no files or folders to import."
 msgstr ""
 
@@ -674,39 +691,39 @@ msgstr ""
 msgid "The source contains an invalid folder."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:41
+#: src/Services/TpImport/TpImportService.php:42
 msgid "Import source identifiers must be unique."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:119
+#: src/Services/TpImport/TpImportService.php:120
 msgid "An import is already in progress. Reload the page to resume it."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:126
+#: src/Services/TpImport/TpImportService.php:127
 msgid "This import is no longer current. Reload the page to continue."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:174
+#: src/Services/TpImport/TpImportService.php:175
 msgid "The selected import source is unavailable or unsupported."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:190
+#: src/Services/TpImport/TpImportService.php:191
 msgid "The source contains duplicate folder identities."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:207
+#: src/Services/TpImport/TpImportService.php:208
 msgid "The source folder hierarchy contains a cycle or a missing parent."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:232
+#: src/Services/TpImport/TpImportService.php:233
 msgid "Existing media assignments could not be read."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:238
+#: src/Services/TpImport/TpImportService.php:239
 msgid "The import source returned an invalid attachment page."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:272
+#: src/Services/TpImport/TpImportService.php:278
 msgid "Another import request is running, or the import lock could not be acquired. Retry shortly."
 msgstr ""
 
@@ -723,7 +740,7 @@ msgid "Collections and galleries become ordinary folders."
 msgstr ""
 
 #: views/page/settings.php:25
-#: views/page/settings.php:108
+#: views/page/settings.php:120
 msgid "Disabled"
 msgstr ""
 
@@ -802,84 +819,92 @@ msgid "Site timezone: %s. Resync starts on the next site visit after the schedul
 msgstr ""
 
 #: views/page/settings.php:103
+msgid "Maximum files per ZIP import"
+msgstr ""
+
+#: views/page/settings.php:110
+msgid "Increase this limit to import more files at once. Large imports may time out depending on your server."
+msgstr ""
+
+#: views/page/settings.php:115
 msgid "Abilities"
 msgstr ""
 
-#: views/page/settings.php:111
+#: views/page/settings.php:123
 msgid "Enabled"
 msgstr ""
 
-#: views/page/settings.php:114
+#: views/page/settings.php:126
 msgid "Enabled — including sensitive actions"
 msgstr ""
 
-#: views/page/settings.php:118
+#: views/page/settings.php:130
 msgid "Sensitive actions include deleting folders and media or changing the resync schedule. User permissions still apply."
 msgstr ""
 
-#: views/page/settings.php:126
+#: views/page/settings.php:138
 msgid "Save settings"
 msgstr ""
 
-#: views/page/settings.php:131
+#: views/page/settings.php:143
 msgid "Maintenance"
 msgstr ""
 
-#: views/page/settings.php:133
+#: views/page/settings.php:145
 msgid "Recalculate folder counts and storage totals if the numbers look incorrect. Your files and folders will not be changed."
 msgstr ""
 
-#: views/page/settings.php:138
+#: views/page/settings.php:150
 msgid "Recount folders"
 msgstr ""
 
-#: views/page/settings.php:141
+#: views/page/settings.php:153
 msgid "Import from other plugins"
 msgstr ""
 
-#: views/page/settings.php:143
-msgid "Import folder organization from this site. Files and URLs stay unchanged."
+#: views/page/settings.php:155
+msgid "Choose a plugin to import its folder structure and place media in the corresponding FoldSnap folders."
 msgstr ""
 
-#: views/page/settings.php:144
-msgid "Existing folders are reused and existing FoldSnap media assignments are preserved."
+#: views/page/settings.php:156
+msgid "FoldSnap reuses matching folders and skips media that already have a FoldSnap folder."
 msgstr ""
 
-#: views/page/settings.php:147
-msgid "Repeat an import to add missing folders and assignments, including after an interrupted run."
+#: views/page/settings.php:159
+msgid "You can resume an interrupted import. Your files and their URLs stay the same."
 msgstr ""
 
-#: views/page/settings.php:148
-msgid "Keep the source organization unchanged while importing."
+#: views/page/settings.php:160
+msgid "Wait until the import finishes before reorganizing folders or media in the source plugin."
 msgstr ""
 
-#: views/page/settings.php:161
+#: views/page/settings.php:173
 msgid "Import source"
 msgstr ""
 
 #. translators: %s: source plugin name.
-#: views/page/settings.php:166
+#: views/page/settings.php:178
 #, php-format
 msgid "Import data from %s is available on this site."
 msgstr ""
 
 #. translators: %s: source plugin name.
-#: views/page/settings.php:168
+#: views/page/settings.php:180
 #, php-format
 msgid "No importable data from %s was found on this site."
 msgstr ""
 
-#: views/page/settings.php:187
+#: views/page/settings.php:199
 #: assets/js/foldsnap-settings.js:2
-msgid "Import organization"
+msgid "Import folders"
 msgstr ""
 
-#: views/page/settings.php:187
+#: views/page/settings.php:199
 #: assets/js/foldsnap-settings.js:2
 msgid "Resume import"
 msgstr ""
 
-#: views/page/settings.php:191
+#: views/page/settings.php:203
 msgid "JavaScript is required to run the import in batches."
 msgstr ""
 

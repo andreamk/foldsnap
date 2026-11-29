@@ -129,7 +129,7 @@ final class RestUserPreferencesController extends AbstractRestController
         }
 
         $userId = get_current_user_id();
-        $ok     = $this->service->set($userId, $key, $value);
+        $ok     = array_key_exists('value', $request->get_params()) && $this->service->set($userId, $key, $value);
 
         if (! $ok) {
             return new WP_Error(

@@ -43,7 +43,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_is_instance_of_abstract_menu_page_controller(): void
+    public function test_controller_type(): void
     {
         $this->assertInstanceOf(AbstractMenuPageController::class, $this->controller);
     }
@@ -53,7 +53,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isMainPage_returns_true_when_no_parent_slug(): void
+    public function test_top_level_page(): void
     {
         $ctrl = TestController::create('test-main', 'Main', 'Main', 'manage_options', '');
 
@@ -65,7 +65,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isMainPage_returns_false_when_has_parent_slug(): void
+    public function test_submenu_page(): void
     {
         $ctrl = TestController::create('test-sub', 'Sub', 'Sub', 'manage_options', 'upload.php');
 
@@ -77,7 +77,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPosition_returns_configured_value(): void
+    public function test_configured_position(): void
     {
         $ctrl = TestController::create('test-pos', 'Page', 'Menu', 'manage_options', '', 75);
 
@@ -89,7 +89,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPosition_returns_default_50(): void
+    public function test_default_position(): void
     {
         $this->assertSame(50, $this->controller->getPosition());
     }
@@ -99,7 +99,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getSlug_returns_configured_slug(): void
+    public function test_configured_slug(): void
     {
         $ctrl = TestController::create('custom-slug');
 
@@ -172,7 +172,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_returns_string_for_top_level_page(): void
+    public function test_top_level_menu_registration(): void
     {
         $ctrl   = TestController::create('test-toplevel', 'Top', 'Top', 'manage_options', '');
         $result = $ctrl->registerMenu();
@@ -186,7 +186,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_returns_string_for_submenu_page(): void
+    public function test_submenu_registration(): void
     {
         $ctrl   = TestController::create('test-submenu', 'Sub', 'Sub', 'manage_options', 'upload.php');
         $result = $ctrl->registerMenu();
@@ -200,7 +200,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_sets_menu_hook_suffix(): void
+    public function test_menu_hook_suffix(): void
     {
         $this->controller->registerMenu();
 
@@ -212,7 +212,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_returns_false_for_unauthorized_user(): void
+    public function test_unauthorized_menu(): void
     {
         $userId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($userId);
@@ -227,7 +227,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_returns_false_when_menu_label_is_empty(): void
+    public function test_empty_menu_label(): void
     {
         $ctrl = TestController::create('test-nolabel', 'Page', '', 'manage_options');
 
@@ -239,7 +239,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_returns_false_for_user_without_capability(): void
+    public function test_missing_capability(): void
     {
         $userId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($userId);
@@ -254,7 +254,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuHookSuffix_returns_false_before_register(): void
+    public function test_initial_hook_suffix(): void
     {
         $this->assertFalse($this->controller->getMenuHookSuffix());
     }
@@ -264,7 +264,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuHookSuffix_returns_string_after_register(): void
+    public function test_registered_hook_suffix(): void
     {
         $this->controller->registerMenu();
 
@@ -276,7 +276,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_resetMenuHookSuffix_resets_to_false(): void
+    public function test_hook_suffix_reset(): void
     {
         $this->controller->registerMenu();
         $this->assertIsString($this->controller->getMenuHookSuffix());
@@ -290,7 +290,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isEnabled_returns_true_by_default(): void
+    public function test_default_page_state(): void
     {
         $this->assertTrue($this->controller->isEnabled());
     }
@@ -300,7 +300,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getActions_returns_empty_array_by_default(): void
+    public function test_default_actions(): void
     {
         $this->assertSame([], $this->controller->getActions());
     }
@@ -310,7 +310,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getActionByKey_returns_false_when_no_actions(): void
+    public function test_missing_action(): void
     {
         $this->assertFalse($this->controller->getActionByKey('nonexistent'));
     }
@@ -320,7 +320,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_isCurrentPage_returns_false_when_no_page_param(): void
+    public function test_missing_page_parameter(): void
     {
         $this->assertFalse($this->controller->isCurrentPage());
     }
@@ -330,7 +330,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_with_upload_files_capability(): void
+    public function test_uploader_menu_access(): void
     {
         $ctrl   = TestController::create('test-upload', 'Upload', 'Upload', 'upload_files');
         $result = $ctrl->registerMenu();
@@ -343,7 +343,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_registerMenu_with_upload_files_capability_denied_for_subscriber(): void
+    public function test_subscriber_menu_access(): void
     {
         $userId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($userId);
@@ -352,8 +352,12 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
 
         $this->assertFalse($ctrl->registerMenu());
     }
-    /** @return void */
-    public function test_resolves_four_registered_navigation_levels(): void
+    /**
+     * Navigation resolves registered paths through several nested levels.
+     *
+     * @return void
+     */
+    public function test_nested_navigation(): void
     {
         add_filter('foldsnap_sub_menu_items_test-page', static fn(): array => [
             new SubMenuItem('settings'),
@@ -369,8 +373,12 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_defaults_follow_accessible_children_and_full_parent_paths(): void
+    /**
+     * Default navigation selects an accessible descendant and preserves its full path.
+     *
+     * @return void
+     */
+    public function test_accessible_defaults(): void
     {
         add_filter('foldsnap_sub_menu_items_test-page', static fn(): array => [
             new SubMenuItem('restricted', '', '', false),
@@ -393,6 +401,8 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
     }
 
     /**
+     * Navigation rejects unknown paths and inaccessible ancestors.
+     *
      * @dataProvider invalidNavigationProvider
      *
      * @param string $path Requested navigation path.
@@ -400,7 +410,7 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_rejects_unknown_paths_and_denied_ancestors(string $path, int $code): void
+    public function test_invalid_navigation_paths(string $path, int $code): void
     {
         add_filter('foldsnap_sub_menu_items_test-page', static fn(): array => [
             new SubMenuItem('settings'),
@@ -423,7 +433,11 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
         }
     }
 
-    /** @return array<string,array{string,int}> */
+    /**
+     * Provide unknown and inaccessible navigation paths.
+     *
+     * @return array<string,array{string,int}>
+     */
     public static function invalidNavigationProvider(): array
     {
         return [
@@ -450,8 +464,12 @@ class AbstractMenuPageControllerTests extends WP_UnitTestCase
         ];
     }
 
-    /** @return void */
-    public function test_renders_navigation_and_current_links_at_every_depth(): void
+    /**
+     * Each navigation level renders links for its current path.
+     *
+     * @return void
+     */
+    public function test_nested_navigation_links(): void
     {
         add_filter('foldsnap_menu_pages', fn(): array => [$this->controller]);
         add_filter('foldsnap_sub_menu_items_test-page', static fn(): array => [

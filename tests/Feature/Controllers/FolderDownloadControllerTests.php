@@ -51,7 +51,7 @@ class FolderDownloadControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_user_without_upload_capability_cannot_download(): void
+    public function test_download_capability(): void
     {
         $subscriberId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($subscriberId);
@@ -70,7 +70,7 @@ class FolderDownloadControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_upload_capable_user_cannot_download_with_invalid_nonce(): void
+    public function test_download_nonce(): void
     {
         $administratorId = self::factory()->user->create(['role' => 'administrator']);
         wp_set_current_user($administratorId);
@@ -102,8 +102,12 @@ class FolderDownloadControllerTests extends WP_UnitTestCase
             throw new RuntimeException(wp_strip_all_tags((string) $message), $response);
         };
     }
-    /** @return void */
-    public function test_archive_type_error_returns_generic_download_failure(): void
+    /**
+     * An archive failure returns a generic download error.
+     *
+     * @return void
+     */
+    public function test_archive_failure(): void
     {
         TaxonomyService::register();
         wp_set_current_user(self::factory()->user->create(['role' => 'administrator']));

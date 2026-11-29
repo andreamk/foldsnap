@@ -20,7 +20,7 @@ class AutoloaderTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_load_ignores_non_foldsnap_namespace(): void
+    public function test_foreign_namespace(): void
     {
         $included = get_included_files();
         Autoloader::load('SomeOther\\Namespace\\ClassName');
@@ -34,7 +34,7 @@ class AutoloaderTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_load_resolves_correct_file_path_for_existing_class(): void
+    public function test_existing_class(): void
     {
         // A fresh interpreter prevents prior tests or bootstrap from loading the class.
         $script = 'define("FOLDSNAP_PATH", ' . var_export(FOLDSNAP_PATH, true) . ');'
@@ -53,7 +53,7 @@ class AutoloaderTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_load_does_nothing_for_nonexistent_class(): void
+    public function test_unknown_class(): void
     {
         Autoloader::load('FoldSnap\\NonExistent\\FakeClass');
 
@@ -65,7 +65,7 @@ class AutoloaderTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_register_adds_autoloader_to_spl(): void
+    public function test_loader_registration(): void
     {
         $autoloaders = spl_autoload_functions();
 

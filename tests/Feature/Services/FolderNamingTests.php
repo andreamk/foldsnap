@@ -51,7 +51,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_sanitize_strips_control_characters(): void
+    public function test_control_characters(): void
     {
         $this->assertSame('hello', $this->repository->create("hel\x01lo")->getName());
     }
@@ -61,7 +61,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_sanitize_throws_when_empty_after_cleanup(): void
+    public function test_empty_sanitized_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->repository->create('   ')->getName();
@@ -72,7 +72,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_sanitize_caps_long_names(): void
+    public function test_long_names(): void
     {
         $long   = str_repeat('a', 250);
         $result = $this->repository->create($long)->getName();
@@ -84,7 +84,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_returns_name_when_no_siblings(): void
+    public function test_unique_name_without_siblings(): void
     {
         $this->assertSame(
             'Photos',
@@ -99,7 +99,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_returns_name_when_only_numbered_siblings_exist(): void
+    public function test_numbered_siblings(): void
     {
         $this->createTerm('Photos (3)');
         $this->assertSame(
@@ -113,7 +113,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_appends_2_when_only_exact_match_exists(): void
+    public function test_exact_name_collision(): void
     {
         $this->createTerm('Photos');
         $this->assertSame(
@@ -129,7 +129,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_picks_max_plus_one_with_exact_and_numbered(): void
+    public function test_suffix_sequence(): void
     {
         $this->createTerm('Photos');
         $this->createTerm('Photos (3)');
@@ -145,7 +145,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_excludes_self_id(): void
+    public function test_self_exclusion(): void
     {
         $termId = $this->createTerm('Photos');
         $this->assertSame(
@@ -161,7 +161,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_is_scoped_to_parent(): void
+    public function test_sibling_scope(): void
     {
         $parent = $this->createTerm('Parent');
         $this->createTerm('Photos', ['parent' => $parent]);
@@ -176,7 +176,7 @@ class FolderNamingTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ensure_unique_is_case_insensitive_on_exact_match(): void
+    public function test_case_insensitive_collision(): void
     {
         $this->createTerm('Photos');
         $this->assertSame(

@@ -63,6 +63,8 @@ final class TpImportFixtures
     }
 
     /**
+     * Create a folder in the selected source plugin's test data.
+     *
      * @param string $source   Adapter key.
      * @param string $name     Folder name.
      * @param int    $parent   Parent in the normalized source model.
@@ -101,6 +103,8 @@ final class TpImportFixtures
     }
 
     /**
+     * Link a test attachment to a folder in the selected source.
+     *
      * @param string $source Adapter key.
      * @param int    $folder Source folder identity.
      * @param int    $media  WordPress object ID.
