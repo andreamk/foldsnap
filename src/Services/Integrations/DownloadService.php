@@ -10,13 +10,14 @@ declare(strict_types=1);
 
 namespace FoldSnap\Services\Integrations;
 
+use FoldSnap\Services\AttachmentPermissions;
 use InvalidArgumentException;
 use RuntimeException;
 use WP_Error;
 use WP_Filesystem_Direct;
 use wpdb;
 
-/** @phpstan-type Download array{path:string,filename:string,mime_type:string,size:int,user_id:int,expires_at:int,temporary:bool,media_id:int} */
+/** @phpstan-type Download array{path:string,filename:string,mime_type:string,size:int,user_id:int,expires_at:int,temporary:bool,media_ids:int[]|null} */
 final class DownloadService
 {
     public const CLEANUP_ACTION = 'foldsnap_expire_download';
@@ -26,17 +27,25 @@ final class DownloadService
     /**
      * Deliver a server-owned file without exposing server paths to remote callers.
      *
-     * @param string      $path      Source file.
-     * @param string      $filename  Suggested filename.
-     * @param string      $mime      Content type.
-     * @param bool        $temporary Whether the source must be removed.
-     * @param string|null $output    CLI destination, null for a remote download.
-     * @param int         $mediaId   Attachment to reauthorize at download time.
+     * @param string      $path            Source file.
+     * @param string      $filename        Suggested filename.
+     * @param string      $mime            Content type.
+     * @param bool        $temporary       Whether the source must be removed.
+     * @param string|null $output          CLI destination, null for a remote download.
+     * @param int         $mediaId         Single attachment to reauthorize at download time.
+     * @param int[]|null  $archiveMediaIds Attachments included in a prepared folder archive.
      *
      * @return array<string,mixed>
      */
-    public function deliver(string $path, string $filename, string $mime, bool $temporary, ?string $output = null, int $mediaId = 0): array
-    {
+    public function deliver(
+        string $path,
+        string $filename,
+        string $mime,
+        bool $temporary,
+        ?string $output = null,
+        int $mediaId = 0,
+        ?array $archiveMediaIds = null
+    ): array {
         if (!is_file($path) || !is_readable($path)) {
             throw new InvalidArgumentException(esc_html__('The requested file is not readable locally.', 'foldsnap'));
         }
@@ -72,7 +81,7 @@ final class DownloadService
             'user_id'    => get_current_user_id(),
             'expires_at' => $expires,
             'temporary'  => $temporary,
-            'media_id'   => $mediaId,
+            'media_ids'  => $archiveMediaIds ?? ($mediaId > 0 ? [$mediaId] : null),
         ];
         if (!add_option(self::PREFIX . $key, $record, '', false) || !wp_schedule_single_event($expires, self::CLEANUP_ACTION, [$key])) {
             delete_option(self::PREFIX . $key);
@@ -106,7 +115,7 @@ final class DownloadService
         }
         if (
             !current_user_can('upload_files') || get_current_user_id() !== $record['user_id'] ||
-            ($record['media_id'] > 0 && !current_user_can('read_post', $record['media_id']))
+            null === $record['media_ids'] || !AttachmentPermissions::canRead($record['media_ids'])
         ) {
             return new WP_Error(
                 'foldsnap_download_forbidden',
@@ -134,7 +143,11 @@ final class DownloadService
         wp_clear_scheduled_hook(self::CLEANUP_ACTION, [$key]);
     }
 
-    /** @return void Remove this site's pending downloads on deactivation or uninstall. */
+    /**
+     * Remove this site's pending downloads on deactivation or uninstall.
+     *
+     * @return void Remove this site's pending downloads on deactivation or uninstall.
+     */
     public function cleanupAll(): void
     {
         /** @var wpdb $wpdb */
@@ -153,7 +166,11 @@ final class DownloadService
         }
     }
 
-    /** @return WP_Filesystem_Direct Local filesystem operations, without credential prompts. */
+    /**
+     * Access local download files through the WordPress filesystem API.
+     *
+     * @return WP_Filesystem_Direct Local filesystem operations, without credential prompts.
+     */
     public static function filesystem(): WP_Filesystem_Direct
     {
         require_once ABSPATH . 'wp-admin/includes/class-wp-filesystem-base.php';
@@ -162,6 +179,8 @@ final class DownloadService
     }
 
     /**
+     * Load and check the stored record for a download token.
+     *
      * @param string $key Hashed token.
      *
      * @return Download|null
@@ -180,12 +199,19 @@ final class DownloadService
                 return null;
             }
         }
-        foreach (['size', 'user_id', 'expires_at', 'media_id'] as $field) {
+        foreach (['size', 'user_id', 'expires_at'] as $field) {
             if (!isset($value[$field]) || !is_int($value[$field])) {
                 return null;
             }
         }
         if (!isset($value['temporary']) || !is_bool($value['temporary'])) {
+            return null;
+        }
+        // Legacy folder archives have no manifest. Keep them available for cleanup only.
+        if (!isset($value['media_ids'])) {
+            $id                 = $value['media_id'] ?? null;
+            $value['media_ids'] = is_int($id) && $id > 0 ? [$id] : null;
+        } elseif (!is_array($value['media_ids']) || count(array_filter($value['media_ids'], 'is_int')) !== count($value['media_ids'])) {
             return null;
         }
         /** @var Download $value Validated persisted record. */

@@ -93,7 +93,7 @@ BASH;
      *
      * @return void
      */
-    public function test_installer_round_trips_special_character_credentials(): void
+    public function test_credential_escaping(): void
     {
         [
             $status,
@@ -132,7 +132,7 @@ BASH;
      *
      * @return void
      */
-    public function test_installer_passes_database_connection_options(string $host, array $options): void
+    public function test_database_options(string $host, array $options): void
     {
         [
             $status,
@@ -185,7 +185,7 @@ BASH;
      *
      * @return void
      */
-    public function test_installer_skips_database_creation_when_requested(): void
+    public function test_optional_database_creation(): void
     {
         [
             $status,
@@ -207,7 +207,7 @@ BASH;
      *
      * @return void
      */
-    public function test_installer_propagates_command_failure_without_exposing_password(string $command): void
+    public function test_installer_failure(string $command): void
     {
         [
             $status,

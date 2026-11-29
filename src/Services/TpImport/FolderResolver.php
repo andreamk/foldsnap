@@ -20,6 +20,8 @@ final class FolderResolver
     public const META_SOURCE = 'foldsnap_folder_import_source';
 
     /**
+     * Use the folder repository to match imported folders to destinations.
+     *
      * @param FolderRepository $folders Destination persistence and naming rules.
      */
     public function __construct(private readonly FolderRepository $folders)

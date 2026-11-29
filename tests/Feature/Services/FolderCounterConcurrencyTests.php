@@ -114,7 +114,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_parallel_disjoint_assignments_preserve_all_counters(): void
+    public function test_disjoint_assignments(): void
     {
         $ids = array_keys($this->attachments);
         $this->assertSame([], $this->counterDifferences());
@@ -142,7 +142,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_overlapping_same_media_assignments_recover_after_resync(): void
+    public function test_competing_assignments(): void
     {
         $ids = array_keys($this->attachments);
         $job = [
@@ -161,7 +161,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assignment_during_reparenting_recovers_after_resync(): void
+    public function test_concurrent_reparent(): void
     {
         $ids = array_keys($this->attachments);
         (new MediaFolderAssignmentService($this->repository, new FolderCounterService()))->assign($this->folders[1], [$ids[0]]);
@@ -191,7 +191,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_move_during_media_deletion_recovers_after_resync(): void
+    public function test_concurrent_media_deletion(): void
     {
         $ids = array_keys($this->attachments);
         (new MediaFolderAssignmentService($this->repository, new FolderCounterService()))->assign($this->folders[1], [$ids[0]]);
@@ -217,7 +217,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_move_after_media_deletion_removes_orphan_on_resync(): void
+    public function test_stale_assignment_recovery(): void
     {
         $ids = array_keys($this->attachments);
         (new MediaFolderAssignmentService($this->repository, new FolderCounterService()))->assign($this->folders[1], [$ids[0]]);
@@ -246,7 +246,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assignment_during_folder_deletion_preserves_media_and_recovers(): void
+    public function test_concurrent_folder_deletion(): void
     {
         $ids = array_keys($this->attachments);
         (new MediaFolderAssignmentService($this->repository, new FolderCounterService()))->assign($this->folders[1], [$ids[0]]);
@@ -273,7 +273,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assignment_during_recount_recovers_on_next_resync(): void
+    public function test_assignment_during_recount(): void
     {
         $ids = array_keys($this->attachments);
         $this->assertSame([], $this->counterDifferences());
@@ -294,7 +294,7 @@ class FolderCounterConcurrencyTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_deletion_during_recount_recovers_on_next_resync(): void
+    public function test_deletion_during_recount(): void
     {
         $ids = array_keys($this->attachments);
         (new MediaFolderAssignmentService($this->repository, new FolderCounterService()))->assign($this->folders[1], [$ids[0]]);

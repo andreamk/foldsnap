@@ -90,7 +90,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_names_preserve_special_characters_across_mutations_and_reads(): void
+    public function test_special_character_names(): void
     {
         $name   = 'Research & Notes "quoted" \'single\' <script>alert(1)</script>';
         $plain  = 'Research & Notes "quoted" \'single\'';
@@ -110,7 +110,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_ampersand_names_support_search_and_sibling_uniqueness(): void
+    public function test_ampersand_names(): void
     {
         $name   = 'Caffè & Notes "quoted" \'single\'';
         $first  = $this->repository->create($name);
@@ -148,7 +148,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_by_id_returns_null_for_missing_term(): void
+    public function test_missing_folder(): void
     {
         $this->assertNull($this->repository->getById(999999));
     }
@@ -188,7 +188,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_by_ids_skips_negative_and_includes_root(): void
+    public function test_mixed_folder_ids(): void
     {
         $a = $this->createTerm('A');
 
@@ -365,7 +365,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_path_returns_empty_for_missing_folder(): void
+    public function test_missing_folder_path(): void
     {
         $this->assertSame([], $this->repository->getPath(999999));
     }
@@ -422,7 +422,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_import_reuses_a_term_inserted_during_folder_creation(): void
+    public function test_concurrent_import_match(): void
     {
         $parentId   = $this->repository->create('Destination')->getId();
         $peerId     = 0;
@@ -462,7 +462,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_allows_duplicate_name_under_different_parent(): void
+    public function test_names_under_different_parents(): void
     {
         $parent1 = $this->repository->create('Parent A');
         $parent2 = $this->repository->create('Parent B');
@@ -479,7 +479,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_sanitizes_dangerous_leading_chars(): void
+    public function test_leading_name_characters(): void
     {
         $model = $this->repository->create('=SUM(A1)');
 
@@ -491,7 +491,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_throws_on_empty_name(): void
+    public function test_empty_folder_name(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -503,7 +503,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_truncates_long_name(): void
+    public function test_truncated_name(): void
     {
         $longName = str_repeat('a', 300);
 
@@ -517,7 +517,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_throws_on_nonexistent_parent(): void
+    public function test_missing_parent(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -529,7 +529,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_create_rejects_invalid_color_without_inserting_a_folder(): void
+    public function test_invalid_creation_color(): void
     {
         try {
             $this->repository->create('Folder', 0, 'not-a-color');
@@ -681,7 +681,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_auto_renames_on_sibling_conflict(): void
+    public function test_sibling_name_conflict(): void
     {
         $this->repository->create('Existing');
         $model = $this->repository->create('Other');
@@ -696,7 +696,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_allows_keeping_same_name(): void
+    public function test_unchanged_name(): void
     {
         $model = $this->repository->create('Photos');
 
@@ -710,7 +710,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_throws_for_missing_term(): void
+    public function test_missing_update_target(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -726,7 +726,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_rejects_invalid_color_without_changing_the_folder(string $color): void
+    public function test_invalid_update_color(string $color): void
     {
         $oldParent = $this->repository->create('Old parent');
         $newParent = $this->repository->create('New parent');
@@ -744,7 +744,11 @@ class FolderRepositoryTests extends WP_UnitTestCase
         $this->assertSame($model->toArray(), $stored->toArray());
     }
 
-    /** @return array<string,array{string}> */
+    /**
+     * Provide invalid colors for folder updates.
+     *
+     * @return array<string,array{string}>
+     */
     public static function invalidUpdateColorProvider(): array
     {
         return [
@@ -758,7 +762,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_update_reparent_shifts_subtree_totals(): void
+    public function test_reparent_totals(): void
     {
         $oldParent = $this->repository->create('Old');
         $newParent = $this->repository->create('New');
@@ -833,7 +837,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_parent_orphans_children_and_releases_media(): void
+    public function test_child_and_media_release(): void
     {
         $parentId = $this->createTerm('Parent');
         $childId  = $this->createTerm('Child', ['parent' => $parentId]);
@@ -868,7 +872,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_subtracts_direct_totals_from_ancestors(): void
+    public function test_ancestor_deletion_totals(): void
     {
         $grand  = $this->repository->create('Grand');
         $parent = $this->repository->create('Parent', $grand->getId());
@@ -931,7 +935,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_root_media_count_matches_unassigned_count(): void
+    public function test_root_media_count(): void
     {
         $folder = $this->createTerm('Photos');
         $att1   = $this->factory()->attachment->create(); // assigned
@@ -971,7 +975,7 @@ class FolderRepositoryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_by_ids_includes_root_when_requested(): void
+    public function test_requested_root(): void
     {
         $a = $this->createTerm('A');
 

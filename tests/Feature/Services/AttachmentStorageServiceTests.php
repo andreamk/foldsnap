@@ -60,7 +60,7 @@ class AttachmentStorageServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_snapshot_measures_every_attachment_file(): void
+    public function test_attachment_file_metrics(): void
     {
         $files = [
             'photo.jpg'         => 'original-file',
@@ -115,7 +115,7 @@ class AttachmentStorageServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_snapshot_deduplicates_paths_and_excludes_missing_files(): void
+    public function test_unique_storage_paths(): void
     {
         file_put_contents($this->directory . '/photo.jpg', 'original');
         $attachmentId = self::factory()->attachment->create();
@@ -143,7 +143,7 @@ class AttachmentStorageServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_snapshot_uses_editor_original_backup_as_original(): void
+    public function test_editor_original_backup(): void
     {
         file_put_contents($this->directory . '/edited.jpg', 'edited');
         file_put_contents($this->directory . '/uploaded.jpg', 'uploaded-original');

@@ -37,6 +37,7 @@ abstract class AbstractSinglePageController extends AbstractController
     }
 
     /**
+     * Determine whether this page participates in registration.
      *
      * @return boolean if is false the controller isn't initialized
      */
@@ -338,7 +339,11 @@ abstract class AbstractSinglePageController extends AbstractController
         return [];
     }
 
-    /** @return void */
+    /**
+     * End the request with a page-not-found response.
+     *
+     * @return void
+     */
     protected static function notFoundDie(): void
     {
         wp_die(esc_html__('Page not found.', 'foldsnap'), '', 404);

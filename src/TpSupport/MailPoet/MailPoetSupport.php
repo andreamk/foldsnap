@@ -14,13 +14,21 @@ use FoldSnap\Core\TpSupport\AbstractTpSupport;
 
 final class MailPoetSupport extends AbstractTpSupport
 {
-    /** @return bool */
+    /**
+     * Check whether MailPoet is loaded.
+     *
+     * @return bool
+     */
     public function isAvailable(): bool
     {
         return defined('MAILPOET_VERSION');
     }
 
-    /** @return void */
+    /**
+     * Attach FoldSnap media support to the MailPoet editor.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
         add_filter('mailpoet_conflict_resolver_whitelist_script', [$this, 'allowAssets']);

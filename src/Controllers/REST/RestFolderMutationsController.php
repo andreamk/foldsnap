@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 namespace FoldSnap\Controllers\REST;
 
+use FoldSnap\Services\AttachmentPermissions;
 use FoldSnap\Core\Controllers\AbstractRestController;
 use FoldSnap\Models\FolderModel;
 use FoldSnap\Services\FolderCounterService;
@@ -214,7 +215,7 @@ final class RestFolderMutationsController extends AbstractRestController
                     ],
                     'permission_callback' => [
                         $this,
-                        'checkPermission',
+                        'checkMediaPermission',
                     ],
                     'args'                => [
                         'id'        => [
@@ -237,7 +238,7 @@ final class RestFolderMutationsController extends AbstractRestController
                     ],
                     'permission_callback' => [
                         $this,
-                        'checkPermission',
+                        'checkMediaPermission',
                     ],
                     'args'                => [
                         'id'        => [
@@ -264,6 +265,18 @@ final class RestFolderMutationsController extends AbstractRestController
     public function checkPermission(): bool
     {
         return current_user_can('upload_files');
+    }
+
+    /**
+     * Authorize the entire batch before changing any folder assignment.
+     *
+     * @param WP_REST_Request $request REST request.
+     *
+     * @return bool
+     */
+    public function checkMediaPermission(WP_REST_Request $request): bool
+    {
+        return $this->checkPermission() && AttachmentPermissions::canEdit($this->parseMediaIds($request));
     }
 
     /**
@@ -381,11 +394,14 @@ final class RestFolderMutationsController extends AbstractRestController
         $rawAction   = $request['media_action'];
         $mediaAction = is_string($rawAction) ? $rawAction : 'root';
 
-        return $this->handleRestRequest(function () use ($id, $mediaAction): WP_REST_Response {
+        return $this->handleRestRequest(function () use ($id, $mediaAction): WP_REST_Response|WP_Error {
             $before      = $this->repository->getById($id);
             $oldParentId = $before?->getParentId() ?? 0;
 
             $deletedIds = (new FolderDeletionService($this->repository))->delete($id, $mediaAction);
+            if (is_wp_error($deletedIds)) {
+                return $deletedIds;
+            }
 
             $rootFolder = $this->repository->getById(FolderModel::ROOT_ID);
 

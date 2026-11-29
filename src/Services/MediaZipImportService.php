@@ -12,6 +12,7 @@ namespace FoldSnap\Services;
 
 use Exception;
 use FoldSnap\Services\Integrations\UploadService;
+use FoldSnap\Utils\Sanitize;
 use InvalidArgumentException;
 use RuntimeException;
 use ZipArchive;
@@ -21,13 +22,17 @@ use ZipArchive;
  */
 final class MediaZipImportService
 {
-    public const MAX_BYTES = 100 * MB_IN_BYTES;
+    public const FILE_LIMIT_OPTION = 'foldsnap_opt_zip_file_limit';
 
-    private const MAX_ENTRIES       = 100;
+    private const DEFAULT_FILE_LIMIT = 200;
+
+    private const MAX_FOLDERS       = 100;
     private const MAX_DEPTH         = 20;
     private const ASSIGN_BATCH_SIZE = 20;
 
     /**
+     * Set up folder creation, media assignment and WordPress uploads for ZIP imports.
+     *
      * @param FolderRepository             $folders     Folder persistence.
      * @param MediaFolderAssignmentService $assignments Media membership.
      * @param UploadService                $uploads     WordPress media pipeline.
@@ -37,6 +42,17 @@ final class MediaZipImportService
         private readonly MediaFolderAssignmentService $assignments,
         private readonly UploadService $uploads
     ) {
+    }
+
+    /**
+     * Read the site's maximum file count per ZIP, falling back to the plugin default.
+     *
+     * @return int
+     */
+    public static function getFileLimit(): int
+    {
+        $limit = Sanitize::toInt(get_option(self::FILE_LIMIT_OPTION));
+        return $limit > 0 ? $limit : self::DEFAULT_FILE_LIMIT;
     }
 
     /**
@@ -66,7 +82,7 @@ final class MediaZipImportService
     }
 
     /**
-     * Check the complete archive for unsafe paths, special entries and size limits before importing.
+     * Check the complete archive for unsafe paths, special entries and import limits before importing.
      *
      * @param ZipArchive $archive Open archive.
      *
@@ -74,21 +90,15 @@ final class MediaZipImportService
      */
     private function readEntries(ZipArchive $archive): array
     {
-        if ($archive->numFiles > self::MAX_ENTRIES) {
-            throw new InvalidArgumentException(esc_html__('The ZIP archive can contain at most 100 entries, including folders.', 'foldsnap'));
-        }
+        $fileLimit = self::getFileLimit();
+        $files     = 0;
 
         $entries = $names = $directories = [];
-        $bytes   = 0;
         for ($index = 0; $index < $archive->numFiles; ++$index) {
             $stat = $archive->statIndex($index);
             if (false === $stat || $stat['size'] < 0 || 0 !== $stat['encryption_method']) {
                 throw new InvalidArgumentException(esc_html__('The ZIP archive contains an unreadable or encrypted entry.', 'foldsnap'));
             }
-            if ($stat['size'] > self::MAX_BYTES - $bytes) {
-                throw new InvalidArgumentException(esc_html__('The ZIP archive exceeds 100 MB after decompression.', 'foldsnap'));
-            }
-            $bytes += $stat['size'];
 
             $name        = $stat['name'];
             $isDirectory = str_ends_with($name, '/');
@@ -105,13 +115,20 @@ final class MediaZipImportService
                 continue;
             }
 
+            if (!$isDirectory && ++$files > $fileLimit) {
+                throw new InvalidArgumentException(esc_html(sprintf(
+                    /* translators: %d: Maximum number of files allowed in one ZIP import. */
+                    _n('The ZIP archive can contain at most %d file.', 'The ZIP archive can contain at most %d files.', $fileLimit, 'foldsnap'),
+                    $fileLimit
+                )));
+            }
             $filename  = $isDirectory ? null : array_pop($segments);
             $directory = '';
             foreach ($segments as $segment) {
                 $directory              .= '/' . $segment;
                 $directories[$directory] = true;
             }
-            if (count($segments) > self::MAX_DEPTH || count($directories) > self::MAX_ENTRIES) {
+            if (count($segments) > self::MAX_DEPTH || count($directories) > self::MAX_FOLDERS) {
                 throw new InvalidArgumentException(esc_html__('The ZIP archive contains too many folders or levels of nesting.', 'foldsnap'));
             }
             $entries[] = [
@@ -165,7 +182,6 @@ final class MediaZipImportService
         $imported      = $created = 0;
         $skipped       = $changedParents = [];
         $folderIds     = ['' => $folderId];
-        $uploadLimit   = wp_max_upload_size();
         $allowedMimes  = get_allowed_mime_types();
         $filesByFolder = [];
         $batchSize     = 0;
@@ -174,7 +190,7 @@ final class MediaZipImportService
             $filename = $entry['filename'];
             if (
                 null !== $filename && (
-                $entry['size'] < 1 || $entry['size'] > $uploadLimit
+                $entry['size'] < 1
                 || !wp_check_filetype(sanitize_file_name($filename), $allowedMimes)['type']
                 || (is_multisite() && !get_site_option('upload_space_check_disabled') && $entry['size'] > get_upload_space_available())
                 )

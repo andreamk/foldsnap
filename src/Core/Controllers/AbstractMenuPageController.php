@@ -25,6 +25,8 @@ abstract class AbstractMenuPageController extends AbstractSinglePageController
     protected array $subMenus = [];
 
     /**
+     * Build the admin link for a path within this menu page.
+     *
      * @param list<string>        $path      Navigation slugs.
      * @param array<string,mixed> $extraData Additional query parameters.
      *
@@ -35,7 +37,11 @@ abstract class AbstractMenuPageController extends AbstractSinglePageController
         return Ctrl::getMenuLink($this->pageSlug, $path, $extraData);
     }
 
-    /** @return void */
+    /**
+     * Prepare the active navigation levels for the page template.
+     *
+     * @return void
+     */
     protected function setTemplateData(): void
     {
         parent::setTemplateData();
@@ -63,6 +69,8 @@ abstract class AbstractMenuPageController extends AbstractSinglePageController
     }
 
     /**
+     * Select the WordPress admin body header template.
+     *
      * @param list<string> $currentPath Resolved navigation path.
      *
      * @return string
@@ -268,7 +276,11 @@ abstract class AbstractMenuPageController extends AbstractSinglePageController
         return $path;
     }
 
-    /** @return void */
+    /**
+     * Check access to the page and its selected navigation path.
+     *
+     * @return void
+     */
     protected function capabilityCheck(): void
     {
         parent::capabilityCheck();

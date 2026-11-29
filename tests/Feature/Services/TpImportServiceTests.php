@@ -46,7 +46,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_adapter_prepares_placeholder_values_before_reading(): void
+    public function test_prepared_adapter_query(): void
     {
         $reader = new ReflectionMethod(AbstractTpImportAdapter::class, 'readRows');
         $value  = "O'Reilly \\ %s'; SELECT 1; --";
@@ -60,7 +60,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_adapter_rejects_queries_without_placeholder_values(): void
+    public function test_missing_query_arguments(): void
     {
         $reader = new ReflectionMethod(AbstractTpImportAdapter::class, 'readRows');
         $this->expectException(RuntimeException::class);
@@ -70,6 +70,8 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Install the source plugin fixtures used by the import suite.
+     *
      * @return void
      */
     public static function wpSetUpBeforeClass(): void
@@ -78,6 +80,8 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Remove the source plugin fixtures after the suite.
+     *
      * @return void
      */
     public static function wpTearDownAfterClass(): void
@@ -86,6 +90,8 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Prepare an import service and destination folders for each case.
+     *
      * @return void
      */
     public function setUp(): void
@@ -99,6 +105,8 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * List the source plugins covered by the import scenarios.
+     *
      * @return array<string,array{string}>
      */
     public static function sources(): array
@@ -111,6 +119,8 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Select the import adapter for a test source.
+     *
      * @param string $source Source key.
      *
      * @return AbstractTpImportAdapter
@@ -133,7 +143,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_import_reuses_hierarchy_and_only_adds_missing_folders(string $source): void
+    public function test_additive_import(string $source): void
     {
         $root  = TpImportFixtures::folder($source, 'Photos & Notes', 0, 10);
         $child = TpImportFixtures::folder($source, 'Trips', $root, 1);
@@ -169,9 +179,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Imported folders retain their source identity after a local move or rename.
+     *
      * @return void
      */
-    public function test_renamed_and_moved_imported_folders_keep_their_identity(): void
+    public function test_imported_folder_identity(): void
     {
         $source  = TpImportFixtures::folder('filebird', 'Original');
         $child   = TpImportFixtures::folder('filebird', 'Child', $source);
@@ -193,9 +205,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Folder matching distinguishes parents and lets different sources share a destination path.
+     *
      * @return void
      */
-    public function test_same_names_under_different_parents_are_distinct_and_sources_can_share_a_path(): void
+    public function test_source_path_matching(): void
     {
         $a = TpImportFixtures::folder('filebird', 'A');
         $b = TpImportFixtures::folder('filebird', 'B');
@@ -214,7 +228,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_destination_matching_preserves_accents_and_normalizes_long_names(): void
+    public function test_normalized_destination_names(): void
     {
         $plain    = $this->folders->create('Cafe');
         $long     = str_repeat('A', 210);
@@ -229,9 +243,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Import preserves existing assignments and skips ineligible attachments.
+     *
      * @return void
      */
-    public function test_existing_assignments_invalid_objects_and_trash_are_preserved(): void
+    public function test_existing_assignments(): void
     {
         $source = TpImportFixtures::folder('filebird', 'Source');
         $target = $this->folders->create('Keep');
@@ -249,9 +265,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * FileBird per-user mode imports the current user's folder tree.
+     *
      * @return void
      */
-    public function test_filebird_per_user_mode_reads_only_the_current_users_tree(): void
+    public function test_filebird_owner_scope(): void
     {
         TpImportFixtures::folder('filebird', 'Shared');
         TpImportFixtures::folder('filebird', 'Mine', 0, 0, get_current_user_id());
@@ -263,9 +281,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Real Media Library imports original assignments and maps its root to FoldSnap.
+     *
      * @return void
      */
-    public function test_real_media_library_excludes_shortcuts_and_normalizes_root(): void
+    public function test_real_media_library_aliases(): void
     {
         global $wpdb;
         $root     = TpImportFixtures::folder('real-media-library', 'Collection');
@@ -281,13 +301,15 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Attachment pages use ordered IDs and resume strictly after the last cursor.
+     *
      * @dataProvider sources
      *
      * @param string $source Source key.
      *
      * @return void
      */
-    public function test_attachment_pagination_is_ordered_and_exclusive(string $source): void
+    public function test_attachment_cursor(string $source): void
     {
         $folder = TpImportFixtures::folder($source, 'Paged');
         foreach ([30, 10, 20] as $id) {
@@ -300,9 +322,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Import resumes attachment assignments beyond the first page.
+     *
      * @return void
      */
-    public function test_import_continues_beyond_one_attachment_page(): void
+    public function test_paged_assignments(): void
     {
         $folder = TpImportFixtures::folder('filebird', 'Large folder');
         $ids    = self::factory()->attachment->create_many(201);
@@ -321,7 +345,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_multiple_source_folders_do_not_duplicate_or_move_the_attachment(): void
+    public function test_duplicate_source_assignments(): void
     {
         $later = TpImportFixtures::folder('folders', 'Later', 0, 20);
         $first = TpImportFixtures::folder('folders', 'First', 0, 1);
@@ -341,7 +365,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_attachment_permission_is_checked_before_assignment(): void
+    public function test_assignment_permissions(): void
     {
         $folder = TpImportFixtures::folder('filebird', 'Restricted');
         $media  = self::factory()->attachment->create(['post_author' => get_current_user_id()]);
@@ -354,9 +378,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * An invalid source hierarchy is rejected before any destination folder is created.
+     *
      * @return void
      */
-    public function test_invalid_hierarchies_fail_before_creating_any_folder(): void
+    public function test_invalid_folder_tree(): void
     {
         global $wpdb;
         TpImportFixtures::folder('filebird', 'Valid');
@@ -376,9 +402,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * A source is unavailable when its required tables or columns are missing.
+     *
      * @return void
      */
-    public function test_missing_or_incomplete_source_schema_is_unavailable(): void
+    public function test_incomplete_schema(): void
     {
         global $wpdb;
         $original = $wpdb->prefix;
@@ -395,9 +423,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Reimport recreates missing destinations and reuses surviving folders.
+     *
      * @return void
      */
-    public function test_deleted_destination_is_recreated_without_duplicating_survivors(): void
+    public function test_deleted_destination(): void
     {
         TpImportFixtures::folder('filebird', 'Recreate');
         TpImportFixtures::folder('filebird', 'Survive');
@@ -412,7 +442,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_partial_import_can_resume_without_duplicating_completed_work(): void
+    public function test_interrupted_import(): void
     {
         TpImportFixtures::folder('filebird', 'First', 0, 1);
         $second = TpImportFixtures::folder('filebird', 'Second', 0, 2);
@@ -436,9 +466,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * The import endpoint requires administrator access.
+     *
      * @return void
      */
-    public function test_import_endpoint_requires_administrator_capability(): void
+    public function test_import_permissions(): void
     {
         TpImportFixtures::folder('filebird', 'Protected');
         RestTestHelper::resetServer();
@@ -464,7 +496,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_chunks_are_bounded_and_resume_after_reloading_the_page(): void
+    public function test_chunk_resume(): void
     {
         $folder = TpImportFixtures::folder('filebird', 'Chunked');
         $ids    = self::factory()->attachment->create_many(5);
@@ -510,7 +542,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_settings_restores_the_source_and_run_of_an_unfinished_import(): void
+    public function test_settings_resume(): void
     {
         TpImportFixtures::folder('filebird', 'Other source');
         TpImportFixtures::folder('real-media-library', 'First folder');
@@ -567,7 +599,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_empty_folders_are_imported_across_bounded_chunks(): void
+    public function test_empty_folder_chunks(): void
     {
         for ($index = 0; $index < 5; ++$index) {
             TpImportFixtures::folder('filebird', 'Empty ' . $index);
@@ -588,7 +620,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_new_import_rejects_stale_requests(): void
+    public function test_stale_run(): void
     {
         TpImportFixtures::folder('filebird', 'Repeat');
         $first = TpImportService::create()->processChunk('filebird', 200);
@@ -606,7 +638,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_parallel_import_starts_are_rejected_without_replacing_progress(): void
+    public function test_concurrent_starts(): void
     {
         TpImportFixtures::folder('filebird', 'Active');
         TpImportFixtures::folder('folders', 'Must not start');
@@ -635,7 +667,7 @@ class TpImportServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_database_lock_rejects_an_overlapping_chunk(): void
+    public function test_concurrent_chunks(): void
     {
         global $wpdb;
         TpImportFixtures::folder('filebird', 'Locked');
@@ -658,9 +690,11 @@ class TpImportServiceTests extends WP_UnitTestCase
         $this->assertTrue(TpImportService::create()->processChunk('filebird', 200, $first['run_id'])['done']);
     }
     /**
+     * Advancing the import cursor reuses the saved source snapshot.
+     *
      * @return void
      */
-    public function test_progress_advances_without_rewriting_the_source_snapshot(): void
+    public function test_snapshot_reuse(): void
     {
         TpImportFixtures::folder('filebird', 'Snapshot');
         $first    = TpImportService::create()->processChunk('filebird', 1);
@@ -687,9 +721,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Replaying a failed media checkpoint preserves folder totals.
+     *
      * @return void
      */
-    public function test_failed_media_checkpoint_replays_without_double_counting_folder_totals(): void
+    public function test_checkpoint_replay(): void
     {
         $folder = TpImportFixtures::folder('filebird', 'Replay');
         $media  = self::factory()->attachment->create();
@@ -716,9 +752,11 @@ class TpImportServiceTests extends WP_UnitTestCase
     }
 
     /**
+     * Resuming a legacy run moves its inline snapshot to separate storage.
+     *
      * @return void
      */
-    public function test_inline_snapshot_progress_resumes_and_moves_to_separate_storage(): void
+    public function test_legacy_snapshot(): void
     {
         TpImportFixtures::folder('filebird', 'Legacy');
         $first           = TpImportService::create()->processChunk('filebird', 1);
@@ -733,8 +771,12 @@ class TpImportServiceTests extends WP_UnitTestCase
         $this->assertSame($data['folders'], get_option($key));
         $this->assertArrayNotHasKey('folders', get_option('foldsnap_opt_tp_import'));
     }
-    /** @return void */
-    public function test_progress_type_error_removes_new_snapshot_and_rethrows_original_error(): void
+    /**
+     * A progress write error removes the new snapshot and propagates the original error.
+     *
+     * @return void
+     */
+    public function test_snapshot_type_error(): void
     {
         $state = new ImportProgress('filebird', []);
         $error = new TypeError('Injected progress failure');
@@ -754,8 +796,12 @@ class TpImportServiceTests extends WP_UnitTestCase
         $this->assertNull(ImportProgress::load());
     }
 
-    /** @return void */
-    public function test_snapshot_hook_exception_removes_snapshot_and_preserves_previous_run(): void
+    /**
+     * A failing snapshot hook leaves the previous run available.
+     *
+     * @return void
+     */
+    public function test_snapshot_hook_failure(): void
     {
         $previous = new ImportProgress('filebird', []);
         $previous->save();

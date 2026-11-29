@@ -12,10 +12,13 @@ namespace FoldSnap\Services;
 
 use FoldSnap\Models\FolderModel;
 use InvalidArgumentException;
+use WP_Error;
 
 final class FolderDeletionService
 {
     /**
+     * Set up the folder operations needed for subtree deletion.
+     *
      * @param FolderRepository $repository Folder persistence.
      */
     public function __construct(
@@ -24,7 +27,7 @@ final class FolderDeletionService
     }
 
     /**
-     * Count the complete subtree using the same scope as deletion.
+     * Count subfolders and attachments with stored status inherit in the subtree.
      *
      * @param int $folderId Real folder ID.
      *
@@ -46,20 +49,30 @@ final class FolderDeletionService
      * @param string $mediaAction      root or delete.
      * @param bool   $checkPermissions Check individual media permissions; false only for trusted CLI calls.
      *
-     * @return int[] Deleted folder IDs, deepest first.
+     * @return int[]|WP_Error Deleted folder IDs, deepest first, or a permission error.
      */
-    public function delete(int $folderId, string $mediaAction, bool $checkPermissions = true): array
+    public function delete(int $folderId, string $mediaAction, bool $checkPermissions = true): array|WP_Error
     {
         if (! in_array($mediaAction, ['root', 'delete'], true)) {
             throw new InvalidArgumentException(esc_html__('Choose how to handle the media files.', 'foldsnap'));
         }
-        $contents = $this->getContents($folderId);
+        // Removing a folder also clears relationships of private and trashed attachments.
+        $contents = $this->getContents($folderId, true);
+        $ids      = $contents['media_ids'];
+        if ($checkPermissions && !AttachmentPermissions::canEdit($ids)) {
+            return new WP_Error(
+                'foldsnap_permission_denied',
+                __('You cannot edit one or more of the selected attachments.', 'foldsnap'),
+                ['status' => 403]
+            );
+        }
 
         if ('delete' === $mediaAction) {
-            foreach ($contents['media_ids'] as $mediaId) {
-                if (!$checkPermissions || current_user_can('delete_post', $mediaId)) {
-                    wp_delete_attachment($mediaId, true);
-                }
+            // Preserve the normal media deletion scope; other statuses only lose the folder relationship.
+            $activeIds = array_filter($ids, static fn (int $id): bool => 'inherit' === get_post_field('post_status', $id, 'raw'));
+            $deleteIds = $checkPermissions ? array_filter($activeIds, AttachmentPermissions::canDelete(...)) : $activeIds;
+            foreach ($deleteIds as $id) {
+                wp_delete_attachment($id, true);
             }
             // Apply queued deltas while the original ancestor chains still exist.
             do_action('foldsnap_flush_attachment_counters');
@@ -83,11 +96,12 @@ final class FolderDeletionService
     /**
      * Load all descendants in parent-first order and their direct media.
      *
-     * @param int $folderId Real folder ID.
+     * @param int  $folderId    Real folder ID.
+     * @param bool $allStatuses Include every attachment affected by term deletion.
      *
      * @return array{folders:list<FolderModel>,media_ids:list<int>}
      */
-    private function getContents(int $folderId): array
+    private function getContents(int $folderId, bool $allStatuses = false): array
     {
         $folder = $this->repository->getById($folderId);
         if ($folderId <= 0 || null === $folder) {
@@ -105,7 +119,7 @@ final class FolderDeletionService
             }
         }
         $folderIds     = array_map(static fn (FolderModel $item): int => $item->getId(), $folders);
-        $mediaByFolder = Database::getAttachmentIdsByFolderIds($folderIds, TaxonomyService::TAXONOMY_NAME);
+        $mediaByFolder = Database::getAttachmentIdsByFolderIds($folderIds, TaxonomyService::TAXONOMY_NAME, $allStatuses);
         $mediaIds      = [];
         foreach ($mediaByFolder as $ids) {
             $mediaIds = array_merge($mediaIds, $ids);

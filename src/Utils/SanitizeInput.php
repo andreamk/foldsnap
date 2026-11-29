@@ -49,6 +49,19 @@ final class SanitizeInput
     }
 
     /**
+     * Read a nonce from a WordPress-slashed request field.
+     *
+     * @param InputType $type  One of INPUT_GET, INPUT_POST, INPUT_COOKIE, INPUT_SERVER, INPUT_ENV or self::INPUT_REQUEST
+     * @param string    $field Nonce field name.
+     *
+     * @return string
+     */
+    public static function nonce(int $type, string $field): string
+    {
+        return sanitize_text_field(self::str($type, $field));
+    }
+
+    /**
      * Read a hex color from input, returning the default for missing or invalid values.
      *
      * @param InputType       $type    Input source.
@@ -178,8 +191,8 @@ final class SanitizeInput
      * Return value from input superglobal by type, null if it doesn't exist.
      *
      * Reads directly from superglobals via getInputFromType(), then navigates
-     * keys (single or nested). Scalar values are passed through filter_var()
-     * for sanitization; INPUT_SERVER values are also wp_unslash'd.
+     * keys (single or nested). Remove the slashes added by wp_magic_quotes()
+     * before sanitizing the selected value. WordPress leaves $_ENV untouched.
      *
      * @param InputType       $type    One of INPUT_GET, INPUT_POST, INPUT_COOKIE, INPUT_SERVER, INPUT_ENV or self::INPUT_REQUEST
      * @param string|string[] $varName Variable name or array of keys for nested access
@@ -198,7 +211,7 @@ final class SanitizeInput
             $current = $current[$key];
         }
 
-        if (INPUT_SERVER === $type) {
+        if (INPUT_ENV !== $type) {
             $current = wp_unslash($current);
         }
 

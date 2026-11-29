@@ -83,7 +83,7 @@ class FolderModelTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_from_term_uses_defaults_when_meta_missing(): void
+    public function test_default_term_metadata(): void
     {
         $termData = wp_insert_term('No Meta', TaxonomyService::TAXONOMY_NAME);
         /** @var int $termId */
@@ -192,7 +192,7 @@ class FolderModelTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_to_array_marks_root_with_is_root_true(): void
+    public function test_root_marker(): void
     {
         $root  = FolderModel::root(3);
         $array = $root->toArray();
@@ -257,7 +257,7 @@ class FolderModelTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_from_term_handles_non_numeric_totals(): void
+    public function test_invalid_term_totals(): void
     {
         $termData = wp_insert_term('Bad Totals', TaxonomyService::TAXONOMY_NAME);
         /** @var int $termId */
@@ -278,7 +278,7 @@ class FolderModelTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_from_term_handles_non_numeric_position(): void
+    public function test_invalid_term_position(): void
     {
         $termData = wp_insert_term('Bad Position', TaxonomyService::TAXONOMY_NAME);
         /** @var int $termId */

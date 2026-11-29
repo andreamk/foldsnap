@@ -38,7 +38,11 @@ class IntegrationsTests extends WP_UnitTestCase
     /** @var list<string> */
     private array $tokens = [];
 
-    /** @return void */
+    /**
+     * Prepare a fresh command registry and CLI for the test site.
+     *
+     * @return void
+     */
     public function setUp(): void
     {
         parent::setUp();
@@ -49,7 +53,11 @@ class IntegrationsTests extends WP_UnitTestCase
         delete_option(AbilityPermission::OPTION);
     }
 
-    /** @return void */
+    /**
+     * Remove test attachments and restore integration state.
+     *
+     * @return void
+     */
     public function tearDown(): void
     {
         foreach ($this->tokens as $token) {
@@ -68,8 +76,12 @@ class IntegrationsTests extends WP_UnitTestCase
         parent::tearDown();
     }
 
-    /** @return void */
-    public function test_cli_and_ability_share_folder_operations_with_distinct_authorization(): void
+    /**
+     * CLI commands and abilities share folder operations with distinct permission checks.
+     *
+     * @return void
+     */
+    public function test_command_authorization(): void
     {
         wp_set_current_user(0);
         $folder = $this->cli->execute('folder', 'create', ['Travel'], []);
@@ -95,8 +107,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertNull(get_term($id, TaxonomyService::TAXONOMY_NAME));
     }
 
-    /** @return void */
-    public function test_disabling_abilities_blocks_registered_callbacks_but_keeps_cli_available(): void
+    /**
+     * Disabling abilities blocks their callbacks while CLI commands remain available.
+     *
+     * @return void
+     */
+    public function test_disabled_abilities(): void
     {
         $ability = wp_get_ability('foldsnap/plugin-info');
         $this->assertNotNull($ability);
@@ -114,8 +130,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertIsArray($ability->execute());
     }
 
-    /** @return void */
-    public function test_folder_navigation_and_mutations_preserve_hierarchy_and_metadata(): void
+    /**
+     * Folder operations preserve the hierarchy and metadata exposed by navigation.
+     *
+     * @return void
+     */
+    public function test_folder_hierarchy(): void
     {
         $parent = $this->runCommand('folder', 'create', ['name' => 'Trips']);
         $first  = $this->runCommand('folder', 'create', ['name' => 'First', 'parent_id' => $parent['id'], 'color' => '#ff0000']);
@@ -152,8 +172,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertSame([$leaf['id'], $first['id']], $deleted['deleted_ids']);
     }
 
-    /** @return void */
-    public function test_native_ability_rest_routes_validate_input_methods_and_permissions(): void
+    /**
+     * Ability routes enforce the HTTP method, argument schema and caller permissions.
+     *
+     * @return void
+     */
+    public function test_ability_rest_contract(): void
     {
         $request = new WP_REST_Request('POST', '/wp-abilities/v1/abilities/foldsnap/folder-create/run');
         $request->set_header('Content-Type', 'application/json');
@@ -180,8 +204,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertFalse(wp_has_ability('foldsnap/preferences-info'));
     }
 
-    /** @return void */
-    public function test_media_upload_move_list_update_and_delete_use_real_files_and_permissions(): void
+    /**
+     * Media commands operate on stored attachments and respect caller permissions.
+     *
+     * @return void
+     */
+    public function test_media_lifecycle(): void
     {
         $folder = $this->runCommand('folder', 'create', ['name' => 'Pictures']);
         $child  = $this->runCommand('folder', 'create', ['name' => 'Child', 'parent_id' => $folder['id']]);
@@ -215,8 +243,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertFileDoesNotExist($path);
     }
 
-    /** @return void */
-    public function test_folder_delete_preserves_media_by_default_and_cli_can_delete_media_without_user(): void
+    /**
+     * Folder deletion preserves media by default and supports explicit deletion from the CLI.
+     *
+     * @return void
+     */
+    public function test_folder_deletion_policy(): void
     {
         $folder = $this->runCommand('folder', 'create', ['name' => 'Preserve']);
         $media  = $this->upload($folder['id']);
@@ -233,8 +265,62 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertFileDoesNotExist($path);
     }
 
-    /** @return void */
-    public function test_downloads_preserve_sources_enforce_owner_and_expire_archives(): void
+    /**
+     * Folder downloads check attachment access when creating and redeeming an archive.
+     *
+     * @return void
+     */
+    public function test_archive_permissions(): void
+    {
+        $folder        = $this->runCommand('folder', 'create', ['name' => 'Album']);
+        $child         = $this->runCommand('folder', 'create', ['name' => 'Nested', 'parent_id' => $folder['id']]);
+        $visible       = $this->upload($folder['id']);
+        $hidden        = $this->upload($child['id']);
+        $nestedVisible = $this->upload($child['id']);
+        $parent        = self::factory()->post->create(['post_status' => 'private']);
+        wp_update_post(['ID' => $hidden['id'], 'post_parent' => $parent]);
+        wp_set_current_user(self::factory()->user->create(['role' => 'author']));
+        $this->assertFalse(current_user_can('read_post', $hidden['id']));
+        $selection = ['folder_id' => $folder['id']];
+        $summary   = $this->registry->execute('folder', 'download-summary', $selection);
+        $this->assertIsArray($summary);
+        $totalSize = filesize(get_attached_file($visible['id'])) + filesize(get_attached_file($nestedVisible['id']));
+        $this->assertSame(['file_count' => 2, 'total_size' => $totalSize, 'skipped_count' => 0], $summary);
+        $this->assertSame(3, $this->runCommand('folder', 'download-summary', $selection)['file_count']);
+        $download = $this->registry->execute('folder', 'download', $selection);
+        $this->assertIsArray($download);
+        $token          = basename($download['download_url']);
+        $this->tokens[] = $token;
+        $service        = new DownloadService();
+        $record         = $service->get($token);
+        $this->assertIsArray($record);
+        $this->assertSame([$visible['id'], $nestedVisible['id']], $record['media_ids']);
+        $zip = new ZipArchive();
+        $this->assertTrue($zip->open($record['path']));
+        try {
+            $this->assertNotFalse($zip->locateName('Album/' . $visible['files'][0]['filename']));
+            $this->assertNotFalse($zip->locateName('Album/Nested/' . $nestedVisible['files'][0]['filename']));
+            $this->assertFalse($zip->locateName('Album/Nested/' . $hidden['files'][0]['filename']));
+        } finally {
+            $zip->close();
+        }
+        wp_update_post(['ID' => $nestedVisible['id'], 'post_parent' => $parent]);
+        $this->assertTrue(current_user_can('read_post', $visible['id']));
+        $this->assertFalse(current_user_can('read_post', $nestedVisible['id']));
+        $route = new WP_REST_Request('GET', '/foldsnap/v1/downloads/' . $token);
+        $this->assertSame(403, rest_do_request($route)->get_status());
+        update_option(AbilityPermission::OPTION, AbilityPermission::UNSAFE);
+        $denied = $this->registry->execute('folder', 'delete', $selection);
+        $this->assertWPError($denied);
+        $this->assertSame(403, $denied->get_error_data()['status']);
+    }
+
+    /**
+     * Downloads preserve the source file and restrict access to the owner's active token.
+     *
+     * @return void
+     */
+    public function test_download_access(): void
     {
         $folder  = $this->runCommand('folder', 'create', ['name' => 'Archive']);
         $media   = $this->upload($folder['id']);
@@ -274,8 +360,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertFileExists(get_attached_file($media['id']));
     }
 
-    /** @return void */
-    public function test_expired_downloads_and_deactivation_remove_archives_but_preserve_originals(): void
+    /**
+     * Expiration and deactivation remove temporary archives while preserving originals.
+     *
+     * @return void
+     */
+    public function test_download_cleanup(): void
     {
         $folder  = $this->runCommand('folder', 'create', ['name' => 'Expiry']);
         $media   = $this->upload($folder['id']);
@@ -312,8 +402,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertFalse(wp_next_scheduled(DownloadService::CLEANUP_ACTION, [hash('sha256', $archiveToken)]));
     }
 
-    /** @return void */
-    public function test_upload_rejects_invalid_sources_and_does_not_create_orphan_media(): void
+    /**
+     * Invalid upload sources leave no orphaned attachments.
+     *
+     * @return void
+     */
+    public function test_invalid_upload_source(): void
     {
         $before = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => -1, 'fields' => 'ids']);
         foreach (
@@ -342,10 +436,14 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertSame($before, $after);
     }
 
-    /** @return void */
-    public function test_remote_upload_preserves_contents_filename_and_alt_and_removes_temporary_file(): void
+    /**
+     * A remote upload preserves file contents and metadata and removes its temporary file.
+     *
+     * @return void
+     */
+    public function test_remote_upload(): void
     {
-        $contents  = file_get_contents(FOLDSNAP_PATH . '/tests/fixtures/foldsnap-media.png');
+        $contents  = file_get_contents(FOLDSNAP_PATH . '/tests/assets/foldsnap-media.png');
         $temporary = '';
         $url       = 'https://8.8.8.8/photo.png';
         $transport = function ($response, array $args, string $requestedUrl) use ($contents, &$temporary, $url) {
@@ -376,8 +474,12 @@ class IntegrationsTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_remote_upload_failures_remove_partial_files_without_creating_attachments(): void
+    /**
+     * Failed downloads remove partial files before creating any media record.
+     *
+     * @return void
+     */
+    public function test_remote_upload_cleanup(): void
     {
         $before = get_posts(['post_type' => 'attachment', 'post_status' => 'inherit', 'numberposts' => -1, 'fields' => 'ids']);
         $limit  = static fn(): int => 128;
@@ -421,8 +523,12 @@ class IntegrationsTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_download_route_rechecks_owner_capabilities_after_token_creation(): void
+    /**
+     * Redeeming a download token checks the owner's current access.
+     *
+     * @return void
+     */
+    public function test_download_reauthorization(): void
     {
         $media    = $this->upload(0);
         $path     = get_attached_file($media['id']);
@@ -454,8 +560,12 @@ class IntegrationsTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_media_listing_reuses_paths_only_within_each_read(): void
+    /**
+     * Attachment listings reuse folder paths within a single query.
+     *
+     * @return void
+     */
+    public function test_media_path_cache(): void
     {
         $folder = $this->runCommand('folder', 'create', ['name' => 'Shared path']);
         $this->upload($folder['id']);
@@ -490,8 +600,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertSame('Renamed', $this->runCommand('media', 'info', ['media_id' => $fresh['items'][0]['id']])['path'][1]['name']);
     }
 
-    /** @return void */
-    public function test_folder_search_reads_root_aggregates_once_for_all_results(): void
+    /**
+     * A folder search reads the shared Root totals once per result set.
+     *
+     * @return void
+     */
+    public function test_search_root_totals(): void
     {
         $first       = $this->runCommand('folder', 'create', ['name' => 'Search batch one']);
         $second      = $this->runCommand('folder', 'create', ['name' => 'Search batch two']);
@@ -515,8 +629,12 @@ class IntegrationsTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_upload_schema_requires_exactly_one_source_and_a_filename_for_base64(): void
+    /**
+     * Upload commands require one source and a filename for base64 content.
+     *
+     * @return void
+     */
+    public function test_upload_schema(): void
     {
         $schema = wp_get_ability('foldsnap/media-upload')->get_input_schema();
         $this->assertArrayNotHasKey('default', $schema);
@@ -561,33 +679,75 @@ class IntegrationsTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_media_rest_errors_distinguish_absence_from_insufficient_permissions(): void
+    /**
+     * Verify that the REST response cannot distinguish an unreadable attachment from a missing one.
+     *
+     * @testWith ["GET", "info"]
+     *           ["GET", "download"]
+     *           ["POST", "update"]
+     *           ["POST", "move"]
+     *
+     * @param string $method  HTTP method.
+     * @param string $command Media ability command.
+     *
+     * @return void
+     */
+    public function test_media_access_errors(string $method, string $command): void
     {
-        $admin   = get_current_user_id();
-        $media   = $this->upload(0);
-        $request = new WP_REST_Request('GET', '/wp-abilities/v1/abilities/foldsnap/media-info/run');
-        $request->set_param('input', ['media_id' => $media['id']]);
-        $this->assertSame(200, rest_do_request($request)->get_status());
-        $restricted = self::factory()->user->create_and_get(['role' => 'subscriber']);
-        $restricted->add_cap('upload_files');
-        $restricted->add_cap('read', false);
-        wp_set_current_user($restricted->ID);
-        $this->assertTrue(current_user_can('upload_files'));
-        $denied = rest_do_request($request);
-        $this->assertSame(403, $denied->get_status());
-        $this->assertSame('foldsnap_permission_denied', $denied->get_data()['code']);
+        $admin = get_current_user_id();
+        $media = $this->upload(0);
+        $id    = $media['id'];
+        $input = match ($command) {
+            'move'   => [
+                'media_ids' => [$id],
+                'folder_id' => 0
+            ],
+            'update' => [
+                'media_id' => $id,
+                'title'    => 'New title'
+            ],
+            default  => ['media_id' => $id],
+        };
+        $request = new WP_REST_Request($method, '/wp-abilities/v1/abilities/foldsnap/media-' . $command . '/run');
+        if ('POST' === $method) {
+            $request->set_header('Content-Type', 'application/json');
+            $request->set_body(wp_json_encode(['input' => $input]));
+        } else {
+            $request->set_query_params(['input' => $input]);
+        }
+
+        $author = self::factory()->user->create(['role' => 'author']);
+        if (in_array($command, ['move', 'update'], true)) {
+            wp_set_current_user($author);
+            $this->assertTrue(current_user_can('read_post', $id));
+            $this->assertSame(403, rest_do_request($request)->get_status());
+            wp_set_current_user($admin);
+        }
+        $parent = self::factory()->post->create(['post_status' => 'private']);
+        wp_update_post(['ID' => $id, 'post_parent' => $parent]);
+        wp_set_current_user($author);
+        $this->assertFalse(current_user_can('read_post', $id));
+        $hidden = rest_do_request($request);
+        $this->assertSame(404, $hidden->get_status());
+        $this->assertSame('foldsnap_media_not_found', $hidden->get_data()['code']);
+
         wp_set_current_user($admin);
-        wp_delete_attachment($media['id'], true);
-        $response = rest_do_request($request);
-        $this->assertSame(404, $response->get_status());
-        $this->assertSame('foldsnap_media_not_found', $response->get_data()['code']);
+        wp_delete_attachment($id, true);
+        wp_set_current_user($author);
+        $missing = rest_do_request($request);
+        $this->assertSame(404, $missing->get_status());
+        $this->assertSame($hidden->get_data(), $missing->get_data());
+
         wp_set_current_user(self::factory()->user->create(['role' => 'subscriber']));
         $this->assertSame(403, rest_do_request($request)->get_status());
     }
 
-    /** @return void */
-    public function test_discovery_explains_permissions_sensitive_actions_and_folder_scope(): void
+    /**
+     * Discovery documents each command's permissions, sensitive actions and folder scope.
+     *
+     * @return void
+     */
+    public function test_command_discovery(): void
     {
         $request  = new WP_REST_Request('GET', '/wp-abilities/v1/abilities/foldsnap/media-delete');
         $response = rest_do_request($request);
@@ -605,10 +765,14 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertStringContainsString('folder_id=0', $schema['properties']['include_subfolders']['description']);
     }
 
-    /** @return void */
-    public function test_cli_upload_keeps_source_and_uses_wordpress_argument_conversion(): void
+    /**
+     * CLI uploads preserve the source file and honor WordPress argument conversion.
+     *
+     * @return void
+     */
+    public function test_cli_upload(): void
     {
-        $source = FOLDSNAP_PATH . '/tests/fixtures/foldsnap-media.png';
+        $source = FOLDSNAP_PATH . '/tests/assets/foldsnap-media.png';
         $hash   = hash_file('sha256', $source);
         wp_set_current_user(0);
         $media = $this->cli->execute('media', 'upload', [$source], ['title' => 'CLI upload']);
@@ -624,8 +788,12 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertWPError($this->cli->execute('folder', 'list', [], ['per_page' => '201']));
     }
 
-    /** @return void */
-    public function test_settings_and_recalculation_report_real_site_state_and_reject_unsafe_flag_writes(): void
+    /**
+     * Maintenance commands report site state and restrict writes to the sensitive-action setting.
+     *
+     * @return void
+     */
+    public function test_maintenance_settings(): void
     {
         $info = $this->runCommand('plugin', 'info');
         $this->assertSame(FOLDSNAP_VERSION, $info['version']);
@@ -651,16 +819,28 @@ class IntegrationsTests extends WP_UnitTestCase
         $this->assertSame('idle', $this->cli->execute('maintenance', 'status', [], [])['phase']);
     }
 
-    /** @return void */
-    public function test_a_group_can_expose_multiple_methods_without_models_or_operation_objects(): void
+    /**
+     * A registered API group can dispatch multiple commands on one instance.
+     *
+     * @return void
+     */
+    public function test_custom_group_commands(): void
     {
         $group  = new class extends AbstractApiGroup {
-            /** @return string */
+            /**
+             * Identify the custom command group used in this test.
+             *
+             * @return string
+             */
             public function getName(): string
             {
                 return 'example';
             }
-            /** @return array<string,mixed> */
+            /**
+             * Describe the commands exposed by the test group.
+             *
+             * @return array<string,mixed>
+             */
             public function getCommands(): array
             {
                 return [
@@ -674,6 +854,8 @@ class IntegrationsTests extends WP_UnitTestCase
                 ];
             }
             /**
+             * Return a successful response from the test command.
+             *
              * @param array<string,mixed> $input Input.
              *
              * @return array<string,mixed>
@@ -698,6 +880,8 @@ class IntegrationsTests extends WP_UnitTestCase
     }
 
     /**
+     * Execute a registry command in the trusted CLI context.
+     *
      * @param string              $group   Group name.
      * @param string              $command Command name.
      * @param array<string,mixed> $input   Input data.
@@ -712,6 +896,8 @@ class IntegrationsTests extends WP_UnitTestCase
     }
 
     /**
+     * Upload a test image and track the resulting attachment for cleanup.
+     *
      * @param int $folder Folder ID.
      *
      * @return array<string,mixed>
@@ -721,7 +907,7 @@ class IntegrationsTests extends WP_UnitTestCase
         $result = $this->registry->execute('media', 'upload', [
             'folder_id'      => $folder,
             'filename'       => 'integration.png',
-            'content_base64' => base64_encode(file_get_contents(FOLDSNAP_PATH . '/tests/fixtures/foldsnap-media.png')),
+            'content_base64' => base64_encode(file_get_contents(FOLDSNAP_PATH . '/tests/assets/foldsnap-media.png')),
         ]);
         $this->assertIsArray($result, is_wp_error($result) ? $result->get_error_message() : '');
         $this->attachments[] = $result['id'];

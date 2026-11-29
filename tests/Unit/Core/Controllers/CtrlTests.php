@@ -48,7 +48,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageUniqueId_with_page_only(): void
+    public function test_page_id(): void
     {
         $this->assertSame('foldsnap_id_main', Ctrl::getPageUniqueId('main'));
     }
@@ -58,7 +58,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageUniqueId_with_page_and_path(): void
+    public function test_nested_page_id(): void
     {
         $this->assertSame('foldsnap_id_main_settings', Ctrl::getPageUniqueId('main', ['settings']));
     }
@@ -68,7 +68,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageUniqueId_with_all_levels(): void
+    public function test_full_page_id(): void
     {
         $this->assertSame(
             'foldsnap_id_main_settings_advanced',
@@ -81,7 +81,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageUniqueId_ignores_empty_path(): void
+    public function test_empty_page_path(): void
     {
         $this->assertSame('foldsnap_id_main', Ctrl::getPageUniqueId('main', []));
     }
@@ -91,7 +91,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageUniqueId_supports_arbitrary_depth(): void
+    public function test_deep_page_id(): void
     {
         $this->assertSame('foldsnap_id_main_a_b_c_d', Ctrl::getPageUniqueId('main', ['a', 'b', 'c', 'd']));
     }
@@ -101,7 +101,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuLink_relative_contains_page(): void
+    public function test_relative_link(): void
     {
         $link = Ctrl::getMenuLink('foldsnap');
 
@@ -114,7 +114,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuLink_with_path(): void
+    public function test_menu_path(): void
     {
         $link = Ctrl::getMenuLink('foldsnap', ['settings', 'advanced']);
 
@@ -127,7 +127,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuLink_with_extra_data(): void
+    public function test_extra_link_data(): void
     {
         $link = Ctrl::getMenuLink('foldsnap', [], ['custom' => 'val']);
 
@@ -139,7 +139,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuLink_absolute_contains_full_url(): void
+    public function test_absolute_link(): void
     {
         $link = Ctrl::getMenuLink('foldsnap', [], [], false);
 
@@ -152,7 +152,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_menu_links_target_site_administration(): void
+    public function test_site_admin_links(): void
     {
         $this->assertSame(
             admin_url('admin.php', 'relative') . '?page=foldsnap',
@@ -171,7 +171,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_site_context_follows_the_current_blog(): void
+    public function test_multisite_context(): void
     {
         $this->skipWithoutMultisite();
         switch_to_blog(self::factory()->blog->create());
@@ -191,8 +191,12 @@ class CtrlTests extends WP_UnitTestCase
         }
     }
 
-    /** @return void */
-    public function test_menu_page_registry_includes_filtered_pages(): void
+    /**
+     * The menu registry includes pages added through its filter.
+     *
+     * @return void
+     */
+    public function test_filtered_menu_registry(): void
     {
         $page    = TestController::create('extra-tools');
         $addPage = static fn(array $pages): array => array_merge($pages, [$page]);
@@ -213,7 +217,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getMenuPages_returns_main_page_controller(): void
+    public function test_main_page_controller(): void
     {
         $pages = Ctrl::getMenuPages();
 
@@ -226,7 +230,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageControlleBySlug_returns_controller_for_valid_slug(): void
+    public function test_known_page_slug(): void
     {
         $controller = Ctrl::getPageControlleBySlug('foldsnap');
 
@@ -239,7 +243,7 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getPageControlleBySlug_returns_false_for_invalid_slug(): void
+    public function test_unknown_page_slug(): void
     {
         $this->assertFalse(Ctrl::getPageControlleBySlug('nonexistent'));
     }
@@ -249,12 +253,16 @@ class CtrlTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getAction_returns_false_when_no_action_set(): void
+    public function test_missing_action(): void
     {
         $this->assertFalse(Ctrl::getAction());
     }
-    /** @return void */
-    public function test_navigation_arguments_cannot_be_replaced_by_extra_data(): void
+    /**
+     * Extra link data cannot override reserved navigation arguments.
+     *
+     * @return void
+     */
+    public function test_reserved_navigation_arguments(): void
     {
         $url = Ctrl::getMenuLink('foldsnap', ['settings', 'media'], ['page' => 'other', 'path' => 'wrong', 'action' => 'save']);
         $this->assertStringContainsString('page=foldsnap', $url);
@@ -263,8 +271,12 @@ class CtrlTests extends WP_UnitTestCase
         $this->assertStringNotContainsString('path=', Ctrl::getMenuLink('foldsnap', [], ['path' => 'wrong']));
     }
 
-    /** @return void */
-    public function test_link_builder_rejects_slashes_inside_a_segment(): void
+    /**
+     * The link builder rejects a slash inside a single path segment.
+     *
+     * @return void
+     */
+    public function test_invalid_path_segment(): void
     {
         $this->expectException(InvalidArgumentException::class);
         Ctrl::getMenuLink('foldsnap', ['settings/media']);

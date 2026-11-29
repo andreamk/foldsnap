@@ -15,6 +15,8 @@ use InvalidArgumentException;
 final class SourceFolder
 {
     /**
+     * Create a source folder from its ID, parent and name.
+     *
      * @param int    $id       Positive source identity.
      * @param int    $parentId Source parent identity; zero denotes the top level.
      * @param string $name     Plain-text folder name.

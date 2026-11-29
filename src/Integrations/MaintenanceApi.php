@@ -18,18 +18,30 @@ use FoldSnap\Utils\Sanitize;
 /** @phpstan-import-type ApiCommand from AbstractApiGroup */
 final class MaintenanceApi extends AbstractApiGroup
 {
-    /** @param CountersRecalculator $recalculator Shared counter maintenance. */
+    /**
+     * Use the counter recalculator to service maintenance commands.
+     *
+     * @param CountersRecalculator $recalculator Shared counter maintenance.
+     */
     public function __construct(private readonly CountersRecalculator $recalculator)
     {
     }
 
-    /** @return string */
+    /**
+     * Identify the maintenance command group in the registry.
+     *
+     * @return string
+     */
     public function getName(): string
     {
         return 'maintenance';
     }
 
-    /** @return array<string,ApiCommand> */
+    /**
+     * Describe the inputs, outputs and permissions of the maintenance commands.
+     *
+     * @return array<string,ApiCommand>
+     */
     public function getCommands(): array
     {
         $fields = [
@@ -84,6 +96,8 @@ final class MaintenanceApi extends AbstractApiGroup
     }
 
     /**
+     * Run a batch of the folder counter rebuild.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
@@ -105,14 +119,16 @@ final class MaintenanceApi extends AbstractApiGroup
     }
 
     /**
+     * Report the state of the current site's counter rebuild.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
      */
     public function status(array $input): array
     {
-        $storage = '1' === get_option(CountersRecalculator::OPT_STORAGE_INITIALIZED, '');
-        $folders = '1' === get_option(CountersRecalculator::OPT_INITIALIZED, '');
+        $storage = Sanitize::toBool(get_option(CountersRecalculator::OPT_STORAGE_INITIALIZED));
+        $folders = Sanitize::toBool(get_option(CountersRecalculator::OPT_INITIALIZED));
         $stack   = get_option(CountersRecalculator::OPT_STACK, []);
         return [
             'counters_initialized' => $folders,

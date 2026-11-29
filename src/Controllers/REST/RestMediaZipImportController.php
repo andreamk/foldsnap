@@ -61,6 +61,8 @@ final class RestMediaZipImportController extends AbstractRestController
     }
 
     /**
+     * Import an uploaded ZIP into the selected folder and return the affected folders.
+     *
      * @param WP_REST_Request $request Multipart archive upload and destination folder ID.
      *
      * @return WP_REST_Response|WP_Error
@@ -81,7 +83,7 @@ final class RestMediaZipImportController extends AbstractRestController
                 throw new InvalidArgumentException(esc_html__('Choose a ZIP archive within the upload size limit.', 'foldsnap'));
             }
             $size = filesize($file['tmp_name']);
-            if (false === $size || $size < 1 || $size > min(MediaZipImportService::MAX_BYTES, wp_max_upload_size())) {
+            if (false === $size || $size < 1 || $size > wp_max_upload_size()) {
                 throw new InvalidArgumentException(esc_html__('The ZIP archive is empty or exceeds the upload limit.', 'foldsnap'));
             }
 

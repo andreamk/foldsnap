@@ -39,7 +39,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_unauthorized_user_gets_401_on_get(): void
+    public function test_anonymous_read(): void
     {
         wp_set_current_user(0);
 
@@ -53,7 +53,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_subscriber_gets_403_on_put(): void
+    public function test_subscriber_write(): void
     {
         $subscriberId = self::factory()->user->create(['role' => 'subscriber']);
         wp_set_current_user($subscriberId);
@@ -70,7 +70,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_returns_defaults_when_user_has_no_stored_prefs(): void
+    public function test_preference_defaults(): void
     {
         $response = $this->dispatchRequest(new WP_REST_Request('GET', '/foldsnap/v1/preferences'));
         $data     = $response->get_data();
@@ -86,7 +86,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_returns_stored_values_after_put(): void
+    public function test_saved_values(): void
     {
         $put = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/expandedFolders');
         $put->set_param('value', [4, 5, 6]);
@@ -103,7 +103,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_returns_coerced_value_in_response(): void
+    public function test_sanitized_response(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/expandedFolders');
         $request->set_param('value', [1, 'abc', 5, -2]);
@@ -120,7 +120,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_then_get_roundtrip(): void
+    public function test_preference_roundtrip(): void
     {
         $put = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/allMedia');
         $put->set_param('value', true);
@@ -137,7 +137,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_unknown_key_returns_400_with_specific_code(): void
+    public function test_unknown_key(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/unknownKey');
         $request->set_param('value', 'whatever');
@@ -149,19 +149,35 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
     }
 
     /**
-     * Test PUT with a non-coercible bool value returns 400 with the dedicated error code
+     * An unrecognized boolean is sanitized to false.
      *
      * @return void
      */
-    public function test_put_invalid_bool_value_returns_400_with_specific_code(): void
+    public function test_unrecognized_boolean(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/allMedia');
         $request->set_param('value', 'definitelyNotABool');
         $response = $this->dispatchRequest($request);
 
-        $this->assertSame(400, $response->get_status());
+        $this->assertSame(200, $response->get_status());
         $data = $response->get_data();
-        $this->assertSame('foldsnap_invalid_preference_value', $data['code']);
+        $this->assertFalse($data['value']);
+    }
+
+    /**
+     * Verify that omitting the value returns HTTP 400 and preserves the saved preference.
+     *
+     * @return void
+     */
+    public function test_missing_value(): void
+    {
+        $request  = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/showMediaCount');
+        $response = $this->dispatchRequest($request);
+        $this->assertSame(400, $response->get_status());
+        $this->assertSame('foldsnap_invalid_preference_value', $response->get_data()['code']);
+
+        $read = $this->dispatchRequest(new WP_REST_Request('GET', '/foldsnap/v1/preferences'));
+        $this->assertTrue($read->get_data()['preferences']['showMediaCount']);
     }
 
     /**
@@ -169,7 +185,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_int_array_with_non_array_value_returns_400(): void
+    public function test_invalid_folder_list(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/expandedFolders');
         $request->set_param('value', 'not an array');
@@ -185,7 +201,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_int_sidebar_width_within_range_is_preserved(): void
+    public function test_valid_sidebar_width(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/sidebarWidth');
         $request->set_param('value', 400);
@@ -201,7 +217,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_int_sidebar_width_below_min_is_clamped(): void
+    public function test_minimum_sidebar_width(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/sidebarWidth');
         $request->set_param('value', 50);
@@ -217,7 +233,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_int_sidebar_width_above_max_is_clamped(): void
+    public function test_maximum_sidebar_width(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/sidebarWidth');
         $request->set_param('value', 9999);
@@ -229,19 +245,19 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
     }
 
     /**
-     * Test PUT on int with a non-numeric value returns 400
+     * A non-numeric width is sanitized and clamped.
      *
      * @return void
      */
-    public function test_put_int_non_numeric_value_returns_400(): void
+    public function test_non_numeric_width(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/sidebarWidth');
         $request->set_param('value', 'wide');
         $response = $this->dispatchRequest($request);
 
-        $this->assertSame(400, $response->get_status());
+        $this->assertSame(200, $response->get_status());
         $data = $response->get_data();
-        $this->assertSame('foldsnap_invalid_preference_value', $data['code']);
+        $this->assertSame(UserPreferencesService::SIDEBAR_WIDTH_MIN, $data['value']);
     }
 
     /**
@@ -249,7 +265,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_int_selected_folder_id_zero_root_is_preserved(): void
+    public function test_root_selection(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/selectedFolderId');
         $request->set_param('value', 0);
@@ -265,7 +281,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_put_int_selected_folder_id_negative_is_clamped_to_zero(): void
+    public function test_negative_folder_selection(): void
     {
         $request = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/selectedFolderId');
         $request->set_param('value', -5);
@@ -281,7 +297,7 @@ class RestUserPreferencesControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_two_users_see_separate_preferences(): void
+    public function test_user_isolation(): void
     {
         $put = new WP_REST_Request('PUT', '/foldsnap/v1/preferences/expandedFolders');
         $put->set_param('value', [42]);

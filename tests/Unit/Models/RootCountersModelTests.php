@@ -16,7 +16,11 @@ use WP_UnitTestCase;
 
 class RootCountersModelTests extends WP_UnitTestCase
 {
-    /** @return void */
+    /**
+     * Start each case with empty stored counters and a fresh singleton.
+     *
+     * @return void
+     */
     public function setUp(): void
     {
         parent::setUp();
@@ -24,7 +28,11 @@ class RootCountersModelTests extends WP_UnitTestCase
         ReflectionTestHelper::resetSingleton(RootCountersModel::class);
     }
 
-    /** @return void */
+    /**
+     * Remove the stored counters and release the test singleton.
+     *
+     * @return void
+     */
     public function tearDown(): void
     {
         ReflectionTestHelper::resetSingleton(RootCountersModel::class);
@@ -32,8 +40,12 @@ class RootCountersModelTests extends WP_UnitTestCase
         parent::tearDown();
     }
 
-    /** @return void */
-    public function test_constructor_self_initializes_defaults(): void
+    /**
+     * Creating the root counter model initializes missing totals.
+     *
+     * @return void
+     */
+    public function test_default_counters(): void
     {
         $model = RootCountersModel::getInstance();
 
@@ -48,14 +60,22 @@ class RootCountersModelTests extends WP_UnitTestCase
         );
     }
 
-    /** @return void */
-    public function test_get_instance_returns_the_same_object(): void
+    /**
+     * Repeated access returns the same root counter model.
+     *
+     * @return void
+     */
+    public function test_singleton_identity(): void
     {
         $this->assertSame(RootCountersModel::getInstance(), RootCountersModel::getInstance());
     }
 
-    /** @return void */
-    public function test_set_totals_saves_and_reloads_complete_state(): void
+    /**
+     * Saved totals survive reloading the root counter model.
+     *
+     * @return void
+     */
+    public function test_totals_persistence(): void
     {
         RootCountersModel::getInstance()->setTotals(4, 100, 12, 300);
         ReflectionTestHelper::resetSingleton(RootCountersModel::class);
@@ -71,8 +91,12 @@ class RootCountersModelTests extends WP_UnitTestCase
         );
     }
 
-    /** @return void */
-    public function test_adjust_updates_all_fields_and_clamps_at_zero(): void
+    /**
+     * Counter adjustments update all metrics and clamp negative totals to zero.
+     *
+     * @return void
+     */
+    public function test_counter_adjustment(): void
     {
         $model = RootCountersModel::getInstance();
         $model->setTotals(2, 20, 3, 40);

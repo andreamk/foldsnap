@@ -33,17 +33,20 @@ describe( 'upload-folder-bridge', () => {
 		delete window.wp;
 	} );
 
-	it( 'adds the selected folder and nonce immediately before upload', () => {
-		const { instance, uploader, handlers } = makeInstance();
-		expect( bindUploadFolder( instance ) ).toBe( true );
+	it.each( [ 'FileFiltered', 'BeforeUpload' ] )(
+		'sets the folder and nonce on %s',
+		( event ) => {
+			const { instance, uploader, handlers } = makeInstance();
+			expect( bindUploadFolder( instance ) ).toBe( true );
 
-		handlers.BeforeUpload( uploader );
+			handlers[ event ]( uploader );
 
-		expect( uploader.settings.multipart_params ).toMatchObject( {
-			foldsnap_folder_id: 42,
-			foldsnap_folder_nonce: 'upload-nonce',
-		} );
-	} );
+			expect( uploader.settings.multipart_params ).toMatchObject( {
+				foldsnap_folder_id: 42,
+				foldsnap_folder_nonce: 'upload-nonce',
+			} );
+		}
+	);
 
 	it( 'uploads to Root while All Media is active', () => {
 		select.mockReturnValue( {

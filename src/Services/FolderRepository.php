@@ -26,6 +26,8 @@ class FolderRepository
     private ?FolderTreeNavigator $navigator = null;
 
     /**
+     * Connect folder mutations to their counter updates.
+     *
      * @param FolderCounterService $counters Counter writer + Root accessor.
      */
     public function __construct(

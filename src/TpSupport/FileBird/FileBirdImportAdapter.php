@@ -18,6 +18,8 @@ use wpdb;
 final class FileBirdImportAdapter extends AbstractTpImportAdapter
 {
     /**
+     * Return the import source key for FileBird.
+     *
      * @return string
      */
     public function getKey(): string
@@ -26,6 +28,8 @@ final class FileBirdImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Return the name shown for FileBird in the import settings.
+     *
      * @return string
      */
     public function getLabel(): string
@@ -34,6 +38,8 @@ final class FileBirdImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Describe how per-user folders affect the import.
+     *
      * @return string
      */
     public function getImportNotes(): string
@@ -42,6 +48,8 @@ final class FileBirdImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Identify the database columns needed to read FileBird folders and assignments.
+     *
      * @return array<string,list<string>>
      */
     protected function getRequiredColumns(): array
@@ -89,6 +97,8 @@ final class FileBirdImportAdapter extends AbstractTpImportAdapter
     }
 
     /**
+     * Read the next page of attachment IDs assigned to a FileBird folder.
+     *
      * @param int $sourceFolderId Source folder identity.
      * @param int $afterId        Exclusive attachment ID cursor.
      * @param int $limit          Maximum page size.

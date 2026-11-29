@@ -94,7 +94,7 @@ class CountersResyncRecoveryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_resync_rebuilds_all_corrupted_counters_and_storage_snapshots(): void
+    public function test_full_counter_recovery(): void
     {
         $this->corruptAll();
         $this->resync(1);
@@ -111,7 +111,7 @@ class CountersResyncRecoveryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_resync_repairs_each_corrupt_persisted_field(string $target, int|string|null $value): void
+    public function test_individual_counter_repair(string $target, int|string|null $value): void
     {
         global $wpdb;
         [
@@ -235,7 +235,7 @@ class CountersResyncRecoveryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_resync_recovers_changed_sources_with_all_counters_corrupt(string $source, int $limit): void
+    public function test_changed_source_recovery(string $source, int $limit): void
     {
         global $wpdb;
         $this->corruptAll();
@@ -292,7 +292,7 @@ class CountersResyncRecoveryTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_resync_recovers_duplicate_derived_metric_rows(string $scope, string $key): void
+    public function test_duplicate_metric_repair(string $scope, string $key): void
     {
         $metaType = 'attachment' === $scope ? 'post' : 'term';
         $ids      = array_keys('attachment' === $scope ? $this->media : $this->parents);

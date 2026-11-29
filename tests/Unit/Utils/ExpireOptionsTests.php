@@ -43,7 +43,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_and_getString_returns_stored_value(): void
+    public function test_string_roundtrip(): void
     {
         ExpireOptions::set('test_key', 'hello');
 
@@ -55,7 +55,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getString_returns_default_when_key_not_exists(): void
+    public function test_missing_string(): void
     {
         $this->assertSame('', ExpireOptions::getString('nonexistent'));
         $this->assertSame('fallback', ExpireOptions::getString('nonexistent', 'fallback'));
@@ -66,7 +66,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getString_returns_default_for_non_string_value(): void
+    public function test_non_string_value(): void
     {
         ExpireOptions::set('int_key', 42);
 
@@ -80,7 +80,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getInt_returns_stored_integer(): void
+    public function test_stored_integer(): void
     {
         ExpireOptions::set('count', 42);
 
@@ -92,7 +92,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getInt_returns_default_when_key_not_exists(): void
+    public function test_missing_integer(): void
     {
         $this->assertSame(0, ExpireOptions::getInt('nonexistent'));
         $this->assertSame(-1, ExpireOptions::getInt('nonexistent', -1));
@@ -103,7 +103,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getInt_converts_numeric_string(): void
+    public function test_numeric_string(): void
     {
         ExpireOptions::set('num_str', '99');
 
@@ -117,7 +117,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getBool_returns_stored_boolean(): void
+    public function test_stored_boolean(): void
     {
         ExpireOptions::set('flag', true);
 
@@ -129,7 +129,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getBool_returns_default_when_key_not_exists(): void
+    public function test_missing_boolean(): void
     {
         $this->assertFalse(ExpireOptions::getBool('nonexistent'));
         $this->assertTrue(ExpireOptions::getBool('nonexistent', true));
@@ -140,7 +140,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_expired_option_returns_null_and_is_deleted(): void
+    public function test_expired_value(): void
     {
         ExpireOptions::set('expiring', 'value', 1);
 
@@ -162,7 +162,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_non_expired_option_returns_value(): void
+    public function test_unexpired_value(): void
     {
         ExpireOptions::set('valid', 'still_here', 3600);
 
@@ -176,7 +176,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_option_without_expiration_never_expires(): void
+    public function test_permanent_value(): void
     {
         ExpireOptions::set('permanent', 'forever', 0);
 
@@ -190,7 +190,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getExpireTime_returns_negative_for_nonexistent_key(): void
+    public function test_missing_expiration(): void
     {
         $this->assertSame(-1, ExpireOptions::getExpireTime('nonexistent'));
     }
@@ -200,7 +200,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getExpireTime_returns_zero_for_no_expiration(): void
+    public function test_permanent_expiration(): void
     {
         ExpireOptions::set('permanent', 'value', 0);
 
@@ -212,7 +212,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getExpireTime_returns_future_timestamp(): void
+    public function test_future_expiration(): void
     {
         $before = time() + 3600;
         ExpireOptions::set('timed', 'value', 3600);
@@ -229,7 +229,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_removes_option(): void
+    public function test_option_deletion(): void
     {
         ExpireOptions::set('to_delete', 'value');
 
@@ -242,7 +242,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_delete_returns_false_for_nonexistent_key(): void
+    public function test_missing_deletion(): void
     {
         $this->assertFalse(ExpireOptions::delete('never_existed'));
     }
@@ -252,7 +252,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_deleteAll_removes_all_options(): void
+    public function test_bulk_deletion(): void
     {
         ExpireOptions::set('key1', 'val1');
         ExpireOptions::set('key2', 'val2');
@@ -270,7 +270,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getUpdateString_returns_stored_value_when_not_expired(): void
+    public function test_cached_string(): void
     {
         ExpireOptions::set('cached', 'original', 3600);
 
@@ -286,7 +286,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getUpdateString_sets_new_value_when_expired(): void
+    public function test_expired_string(): void
     {
         ExpireOptions::set('cached', 'old', 1);
 
@@ -314,7 +314,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getUpdateInt_returns_stored_value_when_not_expired(): void
+    public function test_cached_integer(): void
     {
         ExpireOptions::set('counter', 10, 3600);
 
@@ -328,7 +328,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_getUpdateBool_returns_stored_value_when_not_expired(): void
+    public function test_cached_boolean(): void
     {
         ExpireOptions::set('toggle', true, 3600);
 
@@ -342,7 +342,7 @@ class ExpireOptionsTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_overwrites_existing_value(): void
+    public function test_value_replacement(): void
     {
         ExpireOptions::set('overwrite', 'first');
         ExpireOptions::set('overwrite', 'second');

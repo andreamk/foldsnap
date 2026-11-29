@@ -57,7 +57,7 @@ class MainPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_is_instance_of_abstract_menu_page_controller(): void
+    public function test_controller_type(): void
     {
         $this->assertInstanceOf(AbstractMenuPageController::class, $this->controller);
     }
@@ -77,7 +77,7 @@ class MainPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_position_is_10(): void
+    public function test_menu_position(): void
     {
         $this->assertSame(10, $this->controller->getPosition());
     }
@@ -87,7 +87,7 @@ class MainPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_is_not_main_page_because_has_parent_slug(): void
+    public function test_submenu_page(): void
     {
         $this->assertFalse($this->controller->isMainPage());
     }
@@ -97,7 +97,7 @@ class MainPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_is_enabled_returns_true(): void
+    public function test_enabled_page(): void
     {
         $this->assertTrue($this->controller->isEnabled());
     }
@@ -131,7 +131,7 @@ class MainPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_renderContent_renders_maintenance_without_display_controls(): void
+    public function test_maintenance_page(): void
     {
         $view         = View::getInstance();
         $previousData = $view->getGlobalData();
@@ -162,7 +162,7 @@ class MainPageControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_capability_is_manage_options(): void
+    public function test_settings_capability(): void
     {
         $capability = ReflectionTestHelper::getProperty($this->controller, 'capatibility');
 

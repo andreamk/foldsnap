@@ -52,7 +52,7 @@ export const runImport = async ( button, status, sources ) => {
 			formatProgress: ( response ) => {
 				button.dataset.runId = response.done ? '' : response.run_id;
 				button.textContent = response.done
-					? __( 'Import organization', 'foldsnap' )
+					? __( 'Import folders', 'foldsnap' )
 					: __( 'Resume import', 'foldsnap' );
 				return response.done
 					? sprintf(

@@ -16,12 +16,20 @@ use WP_Error;
 /** @phpstan-import-type ApiCommand from AbstractApiGroup */
 final class CliRegistrar
 {
-    /** @param ApiRegistry $registry Shared functional groups. */
+    /**
+     * Use the API registry as the source of WP-CLI commands.
+     *
+     * @param ApiRegistry $registry Shared functional groups.
+     */
     public function __construct(private readonly ApiRegistry $registry)
     {
     }
 
-    /** @return void */
+    /**
+     * Register the available groups and commands with WP-CLI.
+     *
+     * @return void
+     */
     public function register(): void
     {
         foreach ($this->registry->all() as $group => $instance) {
@@ -100,6 +108,8 @@ final class CliRegistrar
     }
 
     /**
+     * Build the WP-CLI argument synopsis from the command schema.
+     *
      * @param ApiCommand $definition Command declaration.
      *
      * @return list<array<string,mixed>>
@@ -141,6 +151,8 @@ final class CliRegistrar
     }
 
     /**
+     * Format a result value for display in a CLI table cell.
+     *
      * @param mixed $value A result value.
      *
      * @return string

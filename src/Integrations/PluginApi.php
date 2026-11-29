@@ -19,13 +19,21 @@ use WP_Error;
 /** @phpstan-import-type ApiCommand from AbstractApiGroup */
 final class PluginApi extends AbstractApiGroup
 {
-    /** @return string */
+    /**
+     * Identify the plugin command group in the registry.
+     *
+     * @return string
+     */
     public function getName(): string
     {
         return 'plugin';
     }
 
-    /** @return array<string,ApiCommand> */
+    /**
+     * Describe the inputs, outputs and permissions of the plugin commands.
+     *
+     * @return array<string,ApiCommand>
+     */
     public function getCommands(): array
     {
         return [
@@ -46,6 +54,8 @@ final class PluginApi extends AbstractApiGroup
     }
 
     /**
+     * Report the installed plugin version and media library statistics.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>|WP_Error

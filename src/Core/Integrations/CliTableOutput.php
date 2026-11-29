@@ -18,6 +18,8 @@ use function WP_CLI\Utils\format_items;
 final class CliTableOutput
 {
     /**
+     * Present a command result using the layout for that operation.
+     *
      * @param string              $group   Functional group.
      * @param string              $command Operation name.
      * @param array<string,mixed> $data    Complete operation result.
@@ -67,6 +69,8 @@ final class CliTableOutput
     }
 
     /**
+     * Render a page of results with the appropriate table columns.
+     *
      * @param string              $group   Functional group.
      * @param string              $command Operation name.
      * @param array<string,mixed> $data    Collection and metadata.
@@ -132,6 +136,8 @@ final class CliTableOutput
     }
 
     /**
+     * Display a single record as labeled fields.
+     *
      * @param array<array-key,mixed> $data Object fields.
      *
      * @return void
@@ -160,6 +166,8 @@ final class CliTableOutput
     }
 
     /**
+     * Format result records as rows for the selected columns.
+     *
      * @param list<array<array-key,mixed>> $items   Records to display.
      * @param list<array-key>              $columns Selected columns.
      *
@@ -179,6 +187,8 @@ final class CliTableOutput
     }
 
     /**
+     * Collect the array records from a result value.
+     *
      * @param mixed $value Collection value.
      *
      * @return list<array<array-key,mixed>>
@@ -189,6 +199,8 @@ final class CliTableOutput
     }
 
     /**
+     * Format a field for human-readable command output.
+     *
      * @param mixed  $value Field value.
      * @param string $field Field name.
      *

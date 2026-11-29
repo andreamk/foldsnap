@@ -115,6 +115,8 @@ class FolderCounterService
     }
 
     /**
+     * Read or populate the cached count of unassigned attachments.
+     *
      * @return int Number of unassigned attachments.
      */
     public function getUnassignedCount(): int
@@ -128,25 +130,41 @@ class FolderCounterService
         return $count;
     }
 
-    /** @return int Global original bytes. */
+    /**
+     * Read the total size of original attachment files for this site.
+     *
+     * @return int Global original bytes.
+     */
     public function getGlobalSize(): int
     {
         return $this->getRootCounters()->getOriginalSize();
     }
 
-    /** @return int Global attachment count. */
+    /**
+     * Read the site's total attachment count.
+     *
+     * @return int Global attachment count.
+     */
     public function getGlobalCount(): int
     {
         return $this->getRootCounters()->getMediaCount();
     }
 
-    /** @return int Global physical file count. */
+    /**
+     * Read the number of physical attachment files on disk.
+     *
+     * @return int Global physical file count.
+     */
     public function getGlobalDiskFileCount(): int
     {
         return $this->getRootCounters()->getDiskFileCount();
     }
 
-    /** @return int Global physical disk usage. */
+    /**
+     * Read the total disk usage of the site's attachment files.
+     *
+     * @return int Global physical disk usage.
+     */
     public function getGlobalDiskSize(): int
     {
         return $this->getRootCounters()->getDiskSize();

@@ -19,7 +19,11 @@ use WP_REST_Server;
 
 final class RestTestHelper
 {
-    /** @return void */
+    /**
+     * Rebuild the REST server and register FoldSnap routes for the test.
+     *
+     * @return void
+     */
     public static function resetServer(): void
     {
         $controllers = [

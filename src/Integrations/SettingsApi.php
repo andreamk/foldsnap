@@ -20,18 +20,30 @@ use InvalidArgumentException;
 /** @phpstan-import-type ApiCommand from AbstractApiGroup */
 final class SettingsApi extends AbstractApiGroup
 {
-    /** @param RecalculationScheduleService $schedule Site resync schedule. */
+    /**
+     * Use the site's recalculation schedule for settings commands.
+     *
+     * @param RecalculationScheduleService $schedule Site resync schedule.
+     */
     public function __construct(private readonly RecalculationScheduleService $schedule)
     {
     }
 
-    /** @return string */
+    /**
+     * Identify the settings command group in the registry.
+     *
+     * @return string
+     */
     public function getName(): string
     {
         return 'settings';
     }
 
-    /** @return array<string,ApiCommand> */
+    /**
+     * Describe the inputs, outputs and permissions of the settings commands.
+     *
+     * @return array<string,ApiCommand>
+     */
     public function getCommands(): array
     {
         $fields = [
@@ -78,6 +90,8 @@ final class SettingsApi extends AbstractApiGroup
     }
 
     /**
+     * Read the counter schedule, site timezone and next scheduled run.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -91,6 +105,8 @@ final class SettingsApi extends AbstractApiGroup
     }
 
     /**
+     * Apply the supplied changes to the site's counter schedule.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>

@@ -16,6 +16,7 @@ parameters:
             - ../../vendor/ (?)
             - ../../tests/ (?)
             - ../../tools/extra-composer/
+            - ../../tools/phpcs/FoldSnap/Sniffs/Commenting/FunctionDescriptionSniff.php
             - ../../tools/tmp/
             - ../../tools/phpstan/
             - ../../node_modules/ (?)

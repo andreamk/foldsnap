@@ -21,6 +21,7 @@ use FoldSnap\Core\Views\Assets;
 use FoldSnap\Core\Views\View;
 use FoldSnap\Core\Integrations\AbilityPermission;
 use FoldSnap\Services\CountersRecalculator;
+use FoldSnap\Services\MediaZipImportService;
 use FoldSnap\Services\RecalculationScheduleService;
 use FoldSnap\Services\TpImport\TpImportService;
 use FoldSnap\Services\TpImport\ImportProgress;
@@ -33,6 +34,7 @@ final class MainPageController extends AbstractMenuPageController
     public const FIELD_RESYNC_TIME      = 'foldsnap_resync_time';
     public const FIELD_RESYNC_WEEKDAY   = 'foldsnap_resync_weekday';
     public const FIELD_ABILITIES_MODE   = 'foldsnap_abilities_mode';
+    public const FIELD_ZIP_FILE_LIMIT   = 'foldsnap_zip_file_limit';
     public const FIELD_IMPORT_SOURCE    = 'foldsnap_import_source';
 
     private const ASSET_HANDLE = 'foldsnap-settings';
@@ -81,6 +83,7 @@ final class MainPageController extends AbstractMenuPageController
             'resyncSchedule' => (new RecalculationScheduleService())->get(),
             'siteTimezone'   => wp_timezone_string(),
             'abilitiesMode'  => AbilityPermission::getMode(),
+            'zipFileLimit'   => MediaZipImportService::getFileLimit(),
             'importSources'  => TpImportService::create()->getSources(),
             'activeImport'   => null !== $progress && !$progress->isDone() ? $progress->response() : [],
         ]);
@@ -102,11 +105,16 @@ final class MainPageController extends AbstractMenuPageController
                 if (!in_array($mode, [AbilityPermission::DISABLED, AbilityPermission::ENABLED, AbilityPermission::UNSAFE], true)) {
                     throw new InvalidArgumentException(esc_html__('Invalid abilities mode.', 'foldsnap'));
                 }
+                $fileLimit = SanitizeInput::toInt(INPUT_POST, self::FIELD_ZIP_FILE_LIMIT);
+                if ($fileLimit < 1) {
+                    throw new InvalidArgumentException(esc_html__('Enter a positive whole number for the ZIP file limit.', 'foldsnap'));
+                }
                 (new RecalculationScheduleService())->save(
                     SanitizeInput::str(INPUT_POST, self::FIELD_RESYNC_FREQUENCY),
                     SanitizeInput::str(INPUT_POST, self::FIELD_RESYNC_TIME),
                     SanitizeInput::toInt(INPUT_POST, self::FIELD_RESYNC_WEEKDAY, -1)
                 );
+                update_option(MediaZipImportService::FILE_LIMIT_OPTION, $fileLimit, false);
                 update_option(AbilityPermission::OPTION, $mode, false);
                 return ['successMessage' => __('Settings saved.', 'foldsnap')];
             },

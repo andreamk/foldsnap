@@ -904,13 +904,15 @@ describe( 'bootFromUrl', () => {
 	} );
 
 	it( 'restores All Media from its list-mode URL marker', () => {
-		setLocationSearch( '?foldsnap_all_media=1' );
+		setLocationSearch( '' );
+		window.foldsnap_data.allMediaFromUrl = true;
 		window.foldsnap_data.preferences = { selectedFolderId: 7 };
 		const yields = drive( bootFromUrl(), [ { path: [] }, [] ] );
 		expect( yields ).toContainEqual( {
 			type: ACTION_TYPES.SET_ALL_MEDIA,
 			active: true,
 		} );
+		delete window.foldsnap_data.allMediaFromUrl;
 		window.foldsnap_data.preferences = {};
 	} );
 

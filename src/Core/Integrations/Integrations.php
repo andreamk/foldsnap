@@ -30,7 +30,11 @@ use FoldSnap\Services\RecalculationScheduleService;
 
 final class Integrations
 {
-    /** @return ApiRegistry A catalog whose services remain scoped to the current WordPress site. */
+    /**
+     * Build the command registry with services for the current site.
+     *
+     * @return ApiRegistry A catalog whose services remain scoped to the current WordPress site.
+     */
     public static function createRegistry(): ApiRegistry
     {
         $counters  = new FolderCounterService();
@@ -52,7 +56,11 @@ final class Integrations
         ]);
     }
 
-    /** @return void */
+    /**
+     * Connect FoldSnap commands and downloads to WordPress and WP-CLI.
+     *
+     * @return void
+     */
     public static function register(): void
     {
         $registry  = self::createRegistry();

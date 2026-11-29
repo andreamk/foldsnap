@@ -14,12 +14,20 @@ use WP_Error;
 
 final class AbilitiesRegistrar
 {
-    /** @param ApiRegistry $registry Shared groups. */
+    /**
+     * Use the API registry as the source of WordPress abilities.
+     *
+     * @param ApiRegistry $registry Shared groups.
+     */
     public function __construct(private readonly ApiRegistry $registry)
     {
     }
 
-    /** @return void */
+    /**
+     * Register the FoldSnap category when abilities are enabled.
+     *
+     * @return void
+     */
     public function registerCategories(): void
     {
         if (!AbilityPermission::isEnabled()) {
@@ -31,7 +39,11 @@ final class AbilitiesRegistrar
         ]);
     }
 
-    /** @return void */
+    /**
+     * Expose the registry's commands as WordPress abilities.
+     *
+     * @return void
+     */
     public function register(): void
     {
         if (!AbilityPermission::isEnabled()) {

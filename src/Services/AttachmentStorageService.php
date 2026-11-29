@@ -197,6 +197,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Find the base directory for an attachment's files.
+     *
      * @param string       $attachedPath Current attached path.
      * @param array<mixed> $metadata     Attachment metadata.
      *
@@ -215,6 +217,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Resolve an attachment filename within its storage directory.
+     *
      * @param string $directory Base attachment directory.
      * @param string $filename  Metadata filename.
      *
@@ -226,6 +230,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Normalize path separators and resolve the real path when available.
+     *
      * @param string $path File path.
      *
      * @return string
@@ -237,6 +243,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Read a string field from attachment metadata.
+     *
      * @param array<mixed> $values Source values.
      * @param string       $key    Key.
      *
@@ -248,6 +256,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Read a nonnegative integer field from attachment metadata.
+     *
      * @param array<mixed> $values Source values.
      * @param string       $key    Key.
      *
@@ -259,6 +269,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Read a string from a nested metadata record.
+     *
      * @param array<mixed> $values Source values.
      * @param string       $first  First key.
      * @param string       $second Second key.
@@ -273,6 +285,8 @@ final class AttachmentStorageService
     }
 
     /**
+     * Convert a storage key into a display label.
+     *
      * @param string $key Metadata size key.
      *
      * @return string

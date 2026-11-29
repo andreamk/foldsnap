@@ -19,7 +19,11 @@ use WP_UnitTestCase;
 
 class CtrlRegistrationTests extends WP_UnitTestCase
 {
-    /** @return void */
+    /**
+     * Reset the controller state left by registration tests.
+     *
+     * @return void
+     */
     public function tearDown(): void
     {
         unset($_GET['query']);
@@ -31,7 +35,7 @@ class CtrlRegistrationTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_first_attachment_query_registers_and_applies_its_controller(): void
+    public function test_first_attachment_query(): void
     {
         ReflectionTestHelper::resetControllerRegistration(MediaLibraryController::class);
         $controller = MediaLibraryController::getInstance();
@@ -44,8 +48,12 @@ class CtrlRegistrationTests extends WP_UnitTestCase
         $this->assertSame(10, has_filter('ajax_query_attachments_args', [$controller, 'filterAttachmentsByFolder']));
     }
 
-    /** @return void */
-    public function test_reading_menu_pages_does_not_register_controllers(): void
+    /**
+     * Reading the menu registry leaves screen controllers unregistered.
+     *
+     * @return void
+     */
+    public function test_lazy_menu_registration(): void
     {
         ReflectionTestHelper::resetControllerRegistration(MainPageController::class);
         $controller = MainPageController::getInstance();
@@ -55,8 +63,12 @@ class CtrlRegistrationTests extends WP_UnitTestCase
         $this->assertFalse(has_action('foldsnap_render_page_content_foldsnap', [$controller, 'renderContent']));
     }
 
-    /** @return void */
-    public function test_media_controller_is_selected_only_for_relevant_screens(): void
+    /**
+     * The media controller loads only on supported screens.
+     *
+     * @return void
+     */
+    public function test_media_screen_selection(): void
     {
         ReflectionTestHelper::resetControllerRegistration(MediaLibraryController::class);
         $controller = MediaLibraryController::getInstance();
@@ -68,8 +80,12 @@ class CtrlRegistrationTests extends WP_UnitTestCase
         $this->assertSame(10, has_filter('ajax_query_attachments_args', [$controller, 'filterAttachmentsByFolder']));
     }
 
-    /** @return void */
-    public function test_first_attachment_fields_call_applies_storage_details(): void
+    /**
+     * The first attachment-fields request includes storage details.
+     *
+     * @return void
+     */
+    public function test_first_attachment_fields(): void
     {
         ReflectionTestHelper::resetControllerRegistration(AttachmentEditController::class);
         $attachmentId = self::factory()->attachment->create();

@@ -75,6 +75,11 @@ final class UploadService
                     throw new InvalidArgumentException(esc_html__('Invalid base64 upload contents.', 'foldsnap'));
                 }
             }
+            clearstatcache(true, $path);
+            $size = filesize($path);
+            if (false === $size || $size < 1 || $size > wp_max_upload_size()) {
+                throw new InvalidArgumentException(esc_html__('The file is empty or exceeds the upload limit.', 'foldsnap'));
+            }
             return $this->sideload($path, $filename ?? '', $metadata);
         } finally {
             if (is_file($path)) {
@@ -98,11 +103,6 @@ final class UploadService
         require_once ABSPATH . 'wp-admin/includes/media.php';
         require_once ABSPATH . 'wp-admin/includes/image.php';
 
-        clearstatcache(true, $path);
-        $size = filesize($path);
-        if (false === $size || $size < 1 || $size > wp_max_upload_size()) {
-            throw new InvalidArgumentException(esc_html__('The file is empty or exceeds the upload limit.', 'foldsnap'));
-        }
         $filename = sanitize_file_name($filename);
         if ('' === $filename || !wp_check_filetype($filename, get_allowed_mime_types())['type']) {
             throw new InvalidArgumentException(esc_html__('This upload file type is not allowed.', 'foldsnap'));

@@ -27,7 +27,7 @@ trait TraitRestRequestUtils
     /**
      * Execute a REST callback with standardized exception handling
      *
-     * @param callable(): WP_REST_Response $callback Business logic returning a response
+     * @param callable(): (WP_REST_Response|WP_Error) $callback Business logic returning a response
      *
      * @return WP_REST_Response|WP_Error
      */

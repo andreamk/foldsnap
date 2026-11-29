@@ -1213,12 +1213,13 @@ class Database
     /**
      * Return direct attachment IDs grouped by folder in one query.
      *
-     * @param int[]  $folderIds Folder term IDs.
-     * @param string $taxonomy  Taxonomy name.
+     * @param int[]  $folderIds   Folder term IDs.
+     * @param string $taxonomy    Taxonomy name.
+     * @param bool   $allStatuses Include inactive media when authorizing term deletion.
      *
      * @return array<int, int[]> Map of folder ID to attachment IDs.
      */
-    public static function getAttachmentIdsByFolderIds(array $folderIds, string $taxonomy): array
+    public static function getAttachmentIdsByFolderIds(array $folderIds, string $taxonomy, bool $allStatuses = false): array
     {
         $folderIds = array_values(array_unique(array_filter(
             array_map(intval(...), $folderIds),
@@ -1249,7 +1250,7 @@ class Database
                     ON tr.object_id = p.ID
                 WHERE tt.taxonomy = %s
                 AND p.post_type = %s
-                AND p.post_status = %s
+                AND (%d = 1 OR p.post_status = %s)
                 AND tt.term_id IN (' . implode(',', array_fill(0, count($folderIds), '%d')) . ')
                 ORDER BY tt.term_id ASC, tr.object_id ASC',
                 array_merge(
@@ -1259,6 +1260,7 @@ class Database
                         $wpdb->posts,
                         $taxonomy,
                         'attachment',
+                        (int) $allStatuses,
                         'inherit',
                     ],
                     $folderIds
@@ -1266,8 +1268,8 @@ class Database
             )
         );
 
-        if (! is_array($rows)) {
-            return $result;
+        if ('' !== $wpdb->last_error || !is_array($rows)) {
+            throw new RuntimeException(esc_html__('Unable to load the attachments in this folder.', 'foldsnap'));
         }
 
         foreach ($rows as $row) {

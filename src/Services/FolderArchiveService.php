@@ -18,6 +18,7 @@ use RuntimeException;
 use Throwable;
 use ZipArchive;
 
+/** @phpstan-type ArchiveEntries array{files:array<int,array{source:string,archive:string,size:int}>,skipped:int,media_ids:list<int>} */
 final class FolderArchiveService
 {
     public const MODE_ORIGINALS = 'originals';
@@ -25,6 +26,8 @@ final class FolderArchiveService
     private readonly AttachmentStorageService $storage;
 
     /**
+     * Set up folder traversal and attachment file lookup for archives.
+     *
      * @param FolderRepository              $repository Folder repository.
      * @param AttachmentStorageService|null $storage    Physical manifest service.
      */
@@ -44,17 +47,18 @@ final class FolderArchiveService
      * @param int    $folderId          Folder term ID.
      * @param string $mode              originals or all physical files.
      * @param bool   $includeSubfolders Whether to include descendants.
+     * @param bool   $checkPermissions  Check read_post except for trusted CLI calls.
      *
-     * @return array{path:string, download_name:string, file_count:int, skipped_count:int}
+     * @return array{path:string, download_name:string, file_count:int, skipped_count:int, media_ids:list<int>}
      *
      * @throws InvalidArgumentException When the folder is Root or does not exist.
      * @throws RuntimeException When no ZIP implementation is available or archive creation fails.
      */
-    public function createArchive(int $folderId, string $mode = self::MODE_ORIGINALS, bool $includeSubfolders = true): array
+    public function createArchive(int $folderId, string $mode = self::MODE_ORIGINALS, bool $includeSubfolders = true, bool $checkPermissions = true): array
     {
         require_once ABSPATH . 'wp-admin/includes/file.php';
 
-        $prepared = $this->prepareArchive($folderId, $mode, $includeSubfolders);
+        $prepared = $this->prepareArchive($folderId, $mode, $includeSubfolders, $checkPermissions);
         $root     = $prepared['root'];
         $paths    = $prepared['paths'];
         $entries  = $prepared['entries'];
@@ -85,6 +89,7 @@ final class FolderArchiveService
         }
 
         return [
+            'media_ids'     => $entries['media_ids'],
             'path'          => $archivePath,
             'download_name' => $downloadName,
             'file_count'    => count($entries['files']),
@@ -98,12 +103,13 @@ final class FolderArchiveService
      * @param int    $folderId          Folder term ID.
      * @param string $mode              Archive content mode.
      * @param bool   $includeSubfolders Whether to include descendants.
+     * @param bool   $checkPermissions  Check read_post except for trusted CLI calls.
      *
      * @return array{file_count:int, total_size:int, skipped_count:int}
      */
-    public function getDownloadSummary(int $folderId, string $mode = self::MODE_ORIGINALS, bool $includeSubfolders = true): array
+    public function getDownloadSummary(int $folderId, string $mode = self::MODE_ORIGINALS, bool $includeSubfolders = true, bool $checkPermissions = true): array
     {
-        $prepared = $this->prepareArchive($folderId, $mode, $includeSubfolders);
+        $prepared = $this->prepareArchive($folderId, $mode, $includeSubfolders, $checkPermissions);
         $entries  = $prepared['entries'];
         return [
             'file_count'    => count($entries['files']),
@@ -118,10 +124,11 @@ final class FolderArchiveService
      * @param int    $folderId          Folder term ID.
      * @param string $mode              Archive content mode.
      * @param bool   $includeSubfolders Whether to include descendants.
+     * @param bool   $checkPermissions  Check read_post except for trusted CLI calls.
      *
-     * @return array{root:FolderModel, paths:array<int,string>, entries:array{files:array<int,array{source:string,archive:string,size:int}>,skipped:int}}
+     * @return array{root:FolderModel, paths:array<int,string>, entries:ArchiveEntries}
      */
-    private function prepareArchive(int $folderId, string $mode, bool $includeSubfolders): array
+    private function prepareArchive(int $folderId, string $mode, bool $includeSubfolders, bool $checkPermissions): array
     {
         if (! in_array($mode, [self::MODE_ORIGINALS, self::MODE_ALL], true)) {
             throw new InvalidArgumentException('Unknown folder archive mode.');
@@ -138,6 +145,11 @@ final class FolderArchiveService
         $folders = $includeSubfolders ? array_merge([$root], $this->repository->getDescendants($folderId)) : [$root];
         $paths   = $this->buildFolderPaths($root, $folders);
         $media   = Database::getAttachmentIdsByFolderIds(array_keys($paths), TaxonomyService::TAXONOMY_NAME);
+        if ($checkPermissions) {
+            foreach ($media as $id => $attachments) {
+                $media[$id] = array_filter($attachments, AttachmentPermissions::canRead(...));
+            }
+        }
         $entries = $this->buildFileEntries($paths, $media, $mode);
 
         return [
@@ -228,13 +240,14 @@ final class FolderArchiveService
      * @param array<int, int[]>  $mediaByFolder Attachment IDs by direct folder.
      * @param string             $mode          Archive mode.
      *
-     * @return array{files:array<int, array{source:string, archive:string, size:int}>, skipped:int}
+     * @return ArchiveEntries
      */
     private function buildFileEntries(array $folderPaths, array $mediaByFolder, string $mode): array
     {
         /** @var array<int, array{source:string, archive:string, size:int}> $files */
-        $files   = [];
-        $skipped = 0;
+        $files    = [];
+        $skipped  = 0;
+        $included = [];
         /** @var array<string, bool> $usedPaths */
         $usedPaths = [];
 
@@ -256,12 +269,13 @@ final class FolderArchiveService
                             ++$skipped;
                             continue;
                         }
-                        $filename = $this->sanitizePathSegment(
+                        $filename                = $this->sanitizePathSegment(
                             $file['filename'],
                             'media-' . $attachmentId
                         );
-                        $archive  = $this->uniqueArchivePath($folderPath, $filename, $usedPaths);
-                        $files[]  = [
+                        $archive                 = $this->uniqueArchivePath($folderPath, $filename, $usedPaths);
+                        $included[$attachmentId] = true;
+                        $files[]                 = [
                             'source'  => $file['path'],
                             'archive' => $archive,
                             'size'    => $file['size'],
@@ -272,8 +286,9 @@ final class FolderArchiveService
         }
 
         return [
-            'files'   => $files,
-            'skipped' => $skipped,
+            'media_ids' => array_keys($included),
+            'files'     => $files,
+            'skipped'   => $skipped,
         ];
     }
 

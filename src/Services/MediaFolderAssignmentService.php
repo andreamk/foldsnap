@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace FoldSnap\Services;
 
 use FoldSnap\Models\FolderModel;
+use FoldSnap\Utils\Sanitize;
 use InvalidArgumentException;
 use RuntimeException;
 use WP_Term;
@@ -27,6 +28,8 @@ use WP_Term;
 class MediaFolderAssignmentService
 {
     /**
+     * Connect attachment folder assignments to counter updates.
+     *
      * @param FolderRepository     $repository Used to validate folder IDs.
      * @param FolderCounterService $counters   Chain-delta + Root cache writer.
      */
@@ -336,8 +339,7 @@ class MediaFolderAssignmentService
             }
             // `object_id` is dynamically attached by 'all_with_object_id'; not
             // declared on WP_Term so PHPStan sees it as mixed.
-            $rawObjectId = $term->object_id ?? null;
-            $mediaId     = is_numeric($rawObjectId) ? (int) $rawObjectId : 0;
+            $mediaId = Sanitize::toInt($term->object_id ?? null);
             if ($mediaId <= 0 || ! isset($byMedia[$mediaId])) {
                 continue;
             }
@@ -385,6 +387,8 @@ class MediaFolderAssignmentService
     }
 
     /**
+     * Sum the original and derived file metrics for the selected attachments.
+     *
      * @param array<int,array{original_size:int,disk_file_count:int,disk_size:int}> $metricsByMedia Metrics by attachment.
      *
      * @return array{original_size:int,disk_file_count:int,disk_size:int}

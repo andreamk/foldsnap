@@ -28,7 +28,7 @@ class UninstallTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_uninstall_cleans_more_than_one_hundred_sites_and_preserves_media(): void
+    public function test_multisite_cleanup(): void
     {
         if (!is_multisite()) {
             $this->markTestSkipped('Requires multisite.');
@@ -176,7 +176,7 @@ class UninstallTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_run_does_not_fail_when_no_plugin_data_exists(): void
+    public function test_empty_uninstall(): void
     {
         Uninstall::run();
 

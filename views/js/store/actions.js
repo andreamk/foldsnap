@@ -672,13 +672,12 @@ export function* bootFromUrl() {
 	const urlFolderId = Number.isSafeInteger( parsedFolderId )
 		? parsedFolderId
 		: null;
-	const urlAllMedia = urlParams.get( 'foldsnap_all_media' ) === '1';
 	const folderId =
 		urlFolderId ?? window.foldsnap_data.preferences.selectedFolderId ?? 0;
 
 	if ( urlFolderId !== null ) {
 		yield setAllMedia( false );
-	} else if ( urlAllMedia ) {
+	} else if ( window.foldsnap_data.allMediaFromUrl ) {
 		yield setAllMedia( true );
 	}
 	yield setSelectedFolder( folderId );

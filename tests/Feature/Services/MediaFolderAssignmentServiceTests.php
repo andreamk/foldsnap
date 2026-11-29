@@ -63,7 +63,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_sets_relationship(): void
+    public function test_assign_relationship(): void
     {
         $folderId     = $this->createTerm('Photos');
         $attachmentId = $this->factory()->attachment->create();
@@ -83,7 +83,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_replaces_existing_assignment(): void
+    public function test_replace_assignment(): void
     {
         $folder1Id    = $this->createTerm('Folder A');
         $folder2Id    = $this->createTerm('Folder B');
@@ -107,7 +107,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_returns_previous_folder_ids(): void
+    public function test_previous_folders(): void
     {
         $origin1Id = $this->createTerm('Origin 1');
         $origin2Id = $this->createTerm('Origin 2');
@@ -134,7 +134,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_returns_empty_for_unassigned(): void
+    public function test_unassigned_origin(): void
     {
         $folderId = $this->createTerm('Folder');
         $att      = $this->factory()->attachment->create();
@@ -151,7 +151,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_excludes_destination_from_previous(): void
+    public function test_unchanged_destination(): void
     {
         $folderId = $this->createTerm('Folder');
         $att      = $this->factory()->attachment->create();
@@ -167,7 +167,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_handles_multiple_items(): void
+    public function test_batch_assignment(): void
     {
         $folderId      = $this->createTerm('Photos');
         $attachmentId1 = $this->factory()->attachment->create();
@@ -184,7 +184,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_failed_relationship_is_reported_and_excluded_from_totals(): void
+    public function test_failed_assignment(): void
     {
         $folder     = $this->repository->create('Photos');
         $acceptedId = self::factory()->attachment->create();
@@ -211,7 +211,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_throws_for_missing_folder(): void
+    public function test_missing_target(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -223,7 +223,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_throws_on_non_attachment_ids(): void
+    public function test_non_attachment_assignment(): void
     {
         $folderId = $this->createTerm('Photos');
         $pageId   = $this->factory()->post->create(['post_type' => 'page']);
@@ -238,7 +238,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_throws_on_mixed_valid_and_invalid_ids(): void
+    public function test_mixed_attachment_ids(): void
     {
         $folderId     = $this->createTerm('Photos');
         $attachmentId = $this->factory()->attachment->create();
@@ -254,7 +254,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_accepts_empty_array(): void
+    public function test_empty_assignment(): void
     {
         $folderId     = $this->createTerm('Photos');
         $attachmentId = $this->factory()->attachment->create();
@@ -271,7 +271,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_remove_removes_relationship(): void
+    public function test_remove_relationship(): void
     {
         $folderId     = $this->createTerm('Photos');
         $attachmentId = $this->factory()->attachment->create();
@@ -288,7 +288,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_remove_throws_for_missing_folder(): void
+    public function test_missing_removal_target(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -300,7 +300,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_remove_from_root_throws(): void
+    public function test_root_removal(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->assignments->remove(0, [1]);
@@ -311,7 +311,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_remove_partial_updates_count(): void
+    public function test_partial_removal(): void
     {
         $folderId = $this->createTerm('Photos');
         $media1   = $this->factory()->attachment->create();
@@ -331,7 +331,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_to_root_unassigns(): void
+    public function test_root_assignment(): void
     {
         $folder1 = $this->createTerm('A');
         $folder2 = $this->createTerm('B');
@@ -367,7 +367,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_increments_destination_chain(): void
+    public function test_assignment_counters(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());
@@ -386,7 +386,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_moves_deltas_between_chains(): void
+    public function test_reassignment_counters(): void
     {
         $origin = $this->repository->create('Origin');
         $dest   = $this->repository->create('Dest');
@@ -406,7 +406,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_assign_is_idempotent_on_same_folder(): void
+    public function test_repeated_assignment(): void
     {
         $folder = $this->repository->create('Folder');
         $att    = $this->createAttachmentWithSize(500);
@@ -423,7 +423,7 @@ class MediaFolderAssignmentServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_remove_decrements_chain(): void
+    public function test_removal_counters(): void
     {
         $parent = $this->repository->create('Parent');
         $child  = $this->repository->create('Child', $parent->getId());

@@ -20,7 +20,11 @@ final class AbilityPermission
     public const ENABLED  = 'enabled';
     public const UNSAFE   = 'unsafe';
 
-    /** @return string Current integration mode. */
+    /**
+     * Read the site's configured abilities mode.
+     *
+     * @return string Current integration mode.
+     */
     public static function getMode(): string
     {
         $default = '1' === get_option('foldsnap_opt_allow_unsafe_abilities', '0') ? self::UNSAFE : self::ENABLED;
@@ -28,19 +32,29 @@ final class AbilityPermission
         return in_array($mode, [self::DISABLED, self::ENABLED, self::UNSAFE], true) ? $mode : self::DISABLED;
     }
 
-    /** @return bool Whether Abilities are enabled. */
+    /**
+     * Check whether the site exposes FoldSnap abilities.
+     *
+     * @return bool Whether Abilities are enabled.
+     */
     public static function isEnabled(): bool
     {
         return self::DISABLED !== self::getMode();
     }
 
-    /** @return bool Whether administrators enabled sensitive abilities. */
+    /**
+     * Check whether administrators have enabled sensitive actions.
+     *
+     * @return bool Whether administrators enabled sensitive abilities.
+     */
     public static function isUnsafeAllowed(): bool
     {
         return self::UNSAFE === self::getMode();
     }
 
     /**
+     * Check the caller's capabilities and the site's sensitive-action policy.
+     *
      * @param AbstractApiGroup    $group   Functional group.
      * @param string              $command Command name.
      * @param array<string,mixed> $input   Validated input.

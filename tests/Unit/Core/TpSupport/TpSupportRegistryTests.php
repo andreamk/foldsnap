@@ -17,8 +17,12 @@ use WP_UnitTestCase;
 
 class TpSupportRegistryTests extends WP_UnitTestCase
 {
-    /** @return void */
-    public function test_import_catalog_does_not_require_installed_source_plugins(): void
+    /**
+     * The import catalog lists known sources even when their plugins are absent.
+     *
+     * @return void
+     */
+    public function test_import_source_discovery(): void
     {
         $adapters = TpSupportRegistry::getImportAdapters();
         $this->assertSame(
@@ -32,20 +36,32 @@ class TpSupportRegistryTests extends WP_UnitTestCase
         $this->assertSame(20, has_action('plugins_loaded', [TpSupportRegistry::getInstance(), 'register']));
     }
 
-    /** @return void */
-    public function test_runtime_registration_waits_for_availability_and_runs_once(): void
+    /**
+     * An integration registers its hooks once its required product becomes available.
+     *
+     * @return void
+     */
+    public function test_runtime_registration(): void
     {
         $support = new class extends AbstractTpSupport {
             public bool $available    = false;
             public int $registrations = 0;
 
-            /** @return bool */
+            /**
+             * Report the availability configured by the fixture.
+             *
+             * @return bool
+             */
             public function isAvailable(): bool
             {
                 return $this->available;
             }
 
-            /** @return void */
+            /**
+             * Count registrations so the test can detect duplicate hooks.
+             *
+             * @return void
+             */
             protected function registerHooks(): void
             {
                 ++$this->registrations;

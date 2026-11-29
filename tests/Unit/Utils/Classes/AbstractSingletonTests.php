@@ -22,8 +22,12 @@ use WP_UnitTestCase;
 
 class AbstractSingletonTests extends WP_UnitTestCase
 {
-    /** @return void */
-    public function test_serialization_is_available_without_the_optional_guard(): void
+    /**
+     * A singleton without the optional guard supports serialization.
+     *
+     * @return void
+     */
+    public function test_optional_serialization_guard(): void
     {
         $instance        = SerializableTestSingleton::getInstance();
         $instance->value = 'saved state';
@@ -37,8 +41,12 @@ class AbstractSingletonTests extends WP_UnitTestCase
         $instance->value = 'initial';
     }
 
-    /** @return void */
-    public function test_controllers_models_and_views_keep_separate_stable_instances(): void
+    /**
+     * Each controller, model and view retains its own singleton instance.
+     *
+     * @return void
+     */
+    public function test_singleton_instances(): void
     {
         $classes   = [
             MainPageController::class,
@@ -59,39 +67,45 @@ class AbstractSingletonTests extends WP_UnitTestCase
     }
 
     /**
+     * Guarded singletons reject direct construction.
+     *
      * @dataProvider nonControllerSingletons
      *
      * @param class-string<AbstractSingleton> $class Singleton class.
      *
      * @return void
      */
-    public function test_non_controller_singletons_reject_direct_construction(string $class): void
+    public function test_direct_construction(string $class): void
     {
         $this->expectException(Error::class);
         new $class();
     }
 
     /**
+     * Guarded singletons reject cloning.
+     *
      * @dataProvider nonControllerSingletons
      *
      * @param class-string<AbstractSingleton> $class Singleton class.
      *
      * @return void
      */
-    public function test_non_controller_singletons_reject_cloning(string $class): void
+    public function test_cloning(string $class): void
     {
         $this->expectException(Error::class);
         clone $class::getInstance();
     }
 
     /**
+     * Guarded singletons reject serialization.
+     *
      * @dataProvider nonControllerSingletons
      *
      * @param class-string<AbstractSingleton> $class Singleton class.
      *
      * @return void
      */
-    public function test_non_controller_singletons_reject_serialization(string $class): void
+    public function test_serialization(string $class): void
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Serialization is not allowed for this class.');
@@ -99,20 +113,26 @@ class AbstractSingletonTests extends WP_UnitTestCase
     }
 
     /**
+     * Guarded singletons reject unserialization.
+     *
      * @dataProvider nonControllerSingletons
      *
      * @param class-string<AbstractSingleton> $class Singleton class.
      *
      * @return void
      */
-    public function test_non_controller_singletons_reject_unserialization(string $class): void
+    public function test_unserialization(string $class): void
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Unserialization is not allowed for this class.');
         unserialize(sprintf('O:%d:"%s":0:{}', strlen($class), $class));
     }
 
-    /** @return array<string,array{class-string<AbstractSingleton>}> */
+    /**
+     * List the guarded singleton classes used by the construction tests.
+     *
+     * @return array<string,array{class-string<AbstractSingleton>}>
+     */
     public static function nonControllerSingletons(): array
     {
         return [

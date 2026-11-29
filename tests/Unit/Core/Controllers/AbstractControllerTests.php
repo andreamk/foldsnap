@@ -24,7 +24,11 @@ use WP_UnitTestCase;
 
 class AbstractControllerTests extends WP_UnitTestCase
 {
-    /** @return void */
+    /**
+     * Remove the controller filter installed by the fixture.
+     *
+     * @return void
+     */
     public function tearDown(): void
     {
         remove_all_filters('foldsnap_test_controller_value');
@@ -36,7 +40,7 @@ class AbstractControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_each_controller_class_has_its_own_singleton(): void
+    public function test_controller_instances(): void
     {
         $controllerClasses = [
             MainPageController::class,
@@ -64,7 +68,7 @@ class AbstractControllerTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_repeated_registration_applies_the_controller_filter_once(): void
+    public function test_idempotent_registration(): void
     {
         $controller = RegistrationTestController::getInstance();
 
@@ -76,24 +80,36 @@ class AbstractControllerTests extends WP_UnitTestCase
         $this->assertSame(1, apply_filters('foldsnap_test_controller_value', 0));
     }
 
-    /** @return void */
-    public function test_controller_cannot_be_constructed_directly(): void
+    /**
+     * Controllers must be obtained through their singleton accessor.
+     *
+     * @return void
+     */
+    public function test_direct_construction(): void
     {
         $this->expectException(Error::class);
 
         new RestUserPreferencesController();
     }
 
-    /** @return void */
-    public function test_page_controller_cannot_be_cloned(): void
+    /**
+     * A page controller cannot be cloned.
+     *
+     * @return void
+     */
+    public function test_cloning(): void
     {
         $this->expectException(Error::class);
 
         clone MainPageController::getInstance();
     }
 
-    /** @return void */
-    public function test_entry_point_controller_cannot_be_serialized(): void
+    /**
+     * An entry-point controller rejects serialization.
+     *
+     * @return void
+     */
+    public function test_serialization(): void
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Serialization is not allowed for this class.');
@@ -101,8 +117,12 @@ class AbstractControllerTests extends WP_UnitTestCase
         serialize(FolderDownloadController::getInstance());
     }
 
-    /** @return void */
-    public function test_rest_controller_cannot_be_restored_from_serialized_data(): void
+    /**
+     * Unserialization cannot create a REST controller.
+     *
+     * @return void
+     */
+    public function test_unserialization(): void
     {
         $this->expectException(LogicException::class);
         $this->expectExceptionMessage('Unserialization is not allowed for this class.');

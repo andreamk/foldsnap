@@ -37,7 +37,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_is_known_key_recognises_declared_keys(): void
+    public function test_known_keys(): void
     {
         $this->assertTrue($this->service->isKnownKey('expandedFolders'));
         $this->assertTrue($this->service->isKnownKey('allMedia'));
@@ -51,7 +51,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_all_returns_defaults_when_user_has_no_stored_prefs(): void
+    public function test_default_preferences(): void
     {
         $all = $this->service->getAll($this->userId);
 
@@ -70,7 +70,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_then_get_roundtrip_for_int_array(): void
+    public function test_folder_list_roundtrip(): void
     {
         $ok = $this->service->set($this->userId, 'expandedFolders', [3, 7, 12]);
 
@@ -83,7 +83,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_then_get_roundtrip_for_bool(): void
+    public function test_boolean_roundtrip(): void
     {
         $ok = $this->service->set($this->userId, 'allMedia', true);
 
@@ -96,7 +96,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_folder_cards_preference_is_persisted_per_user(): void
+    public function test_folder_card_preference(): void
     {
         $otherUserId = self::factory()->user->create(['role' => 'administrator']);
         $this->assertTrue($this->service->set($this->userId, 'showFoldersInContent', true));
@@ -111,7 +111,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_all_fills_missing_keys_with_defaults(): void
+    public function test_partial_preferences(): void
     {
         $this->service->set($this->userId, 'allMedia', true);
 
@@ -126,7 +126,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_preserves_other_keys(): void
+    public function test_independent_updates(): void
     {
         $this->service->set($this->userId, 'expandedFolders', [1, 2]);
         $this->service->set($this->userId, 'allMedia', true);
@@ -142,7 +142,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_unknown_key_throws_invalid_argument(): void
+    public function test_unknown_write_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -154,7 +154,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_get_unknown_key_throws_invalid_argument(): void
+    public function test_unknown_read_key(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -162,28 +162,29 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
     }
 
     /**
-     * Test bool coercion rejects non-coercible string values
+     * Unrecognized boolean strings are stored as false
      *
      * @return void
      */
-    public function test_set_bool_with_non_coercible_string_returns_false(): void
+    public function test_unrecognized_boolean(): void
     {
-        $ok = $this->service->set($this->userId, 'allMedia', 'banana');
+        $ok = $this->service->set($this->userId, 'showMediaCount', 'banana');
 
-        $this->assertFalse($ok);
-        $this->assertFalse($this->service->get($this->userId, 'allMedia'));
+        $this->assertTrue($ok);
+        $this->assertFalse($this->service->get($this->userId, 'showMediaCount'));
     }
 
     /**
-     * Test bool coercion rejects null
+     * A null boolean preference is stored as false
      *
      * @return void
      */
-    public function test_set_bool_with_null_returns_false(): void
+    public function test_null_boolean(): void
     {
-        $ok = $this->service->set($this->userId, 'allMedia', null);
+        $ok = $this->service->set($this->userId, 'showMediaCount', null);
 
-        $this->assertFalse($ok);
+        $this->assertTrue($ok);
+        $this->assertFalse($this->service->get($this->userId, 'showMediaCount'));
     }
 
     /**
@@ -191,7 +192,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_bool_accepts_string_true(): void
+    public function test_boolean_string(): void
     {
         $ok = $this->service->set($this->userId, 'allMedia', 'true');
 
@@ -204,7 +205,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_array_filters_invalid_elements_silently(): void
+    public function test_filtered_folder_ids(): void
     {
         $ok = $this->service->set($this->userId, 'expandedFolders', [1, 'abc', 0, -3, '5']);
 
@@ -217,7 +218,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_array_deduplicates(): void
+    public function test_unique_folder_ids(): void
     {
         $ok = $this->service->set($this->userId, 'expandedFolders', [1, 2, 1, 3, 2]);
 
@@ -230,7 +231,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_array_rejects_non_array_root(): void
+    public function test_invalid_folder_list(): void
     {
         $ok = $this->service->set($this->userId, 'expandedFolders', 'not an array');
 
@@ -242,7 +243,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_array_with_empty_array_persists_empty(): void
+    public function test_empty_folder_list(): void
     {
         $this->service->set($this->userId, 'expandedFolders', [1, 2, 3]);
         $ok = $this->service->set($this->userId, 'expandedFolders', []);
@@ -256,7 +257,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_within_range_persists_as_is(): void
+    public function test_valid_sidebar_width(): void
     {
         $ok = $this->service->set($this->userId, 'sidebarWidth', 320);
 
@@ -269,7 +270,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_below_min_is_clamped_to_min(): void
+    public function test_minimum_sidebar_width(): void
     {
         $ok = $this->service->set($this->userId, 'sidebarWidth', 100);
 
@@ -282,7 +283,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_int_above_max_is_clamped_to_max(): void
+    public function test_maximum_sidebar_width(): void
     {
         $ok = $this->service->set($this->userId, 'sidebarWidth', 9000);
 
@@ -291,29 +292,29 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
     }
 
     /**
-     * Test int coercion accepts numeric strings
+     * Numeric strings are truncated to an integer
      *
      * @return void
      */
-    public function test_set_int_accepts_numeric_string(): void
+    public function test_decimal_sidebar_width(): void
     {
-        $ok = $this->service->set($this->userId, 'sidebarWidth', '350');
+        $ok = $this->service->set($this->userId, 'sidebarWidth', '350.9');
 
         $this->assertTrue($ok);
         $this->assertSame(350, $this->service->get($this->userId, 'sidebarWidth'));
     }
 
     /**
-     * Test int coercion rejects non-numeric values
+     * A non-numeric width is sanitized and clamped to the minimum
      *
      * @return void
      */
-    public function test_set_int_with_non_numeric_returns_false(): void
+    public function test_non_numeric_width(): void
     {
         $ok = $this->service->set($this->userId, 'sidebarWidth', 'wide');
 
-        $this->assertFalse($ok);
-        $this->assertSame(280, $this->service->get($this->userId, 'sidebarWidth'));
+        $this->assertTrue($ok);
+        $this->assertSame(UserPreferencesService::SIDEBAR_WIDTH_MIN, $this->service->get($this->userId, 'sidebarWidth'));
     }
 
     /**
@@ -321,7 +322,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_selected_folder_id_accepts_zero(): void
+    public function test_root_selection(): void
     {
         $ok = $this->service->set($this->userId, 'selectedFolderId', 0);
 
@@ -334,7 +335,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_set_selected_folder_id_clamps_negative(): void
+    public function test_negative_selection(): void
     {
         $ok = $this->service->set($this->userId, 'selectedFolderId', -5);
 
@@ -347,7 +348,7 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_two_users_have_separate_preferences(): void
+    public function test_user_isolation(): void
     {
         $otherUserId = self::factory()->user->create(['role' => 'administrator']);
 

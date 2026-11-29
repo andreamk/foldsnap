@@ -15,6 +15,7 @@ declare(strict_types=1);
 
 namespace FoldSnap\Controllers\REST;
 
+use FoldSnap\Services\AttachmentPermissions;
 use FoldSnap\Core\Controllers\AbstractRestController;
 use FoldSnap\Models\FolderModel;
 use FoldSnap\Services\CountersRecalculator;
@@ -441,7 +442,7 @@ final class RestFoldersController extends AbstractRestController
         $attachmentId = $request['id'];
         $attachment   = get_post($attachmentId);
 
-        if (null === $attachment || TaxonomyService::POST_TYPE !== $attachment->post_type) {
+        if (null === $attachment || TaxonomyService::POST_TYPE !== $attachment->post_type || !AttachmentPermissions::canRead($attachmentId)) {
             return new WP_Error(
                 'invalid_attachment',
                 __('Attachment not found.', 'foldsnap'),
@@ -462,7 +463,7 @@ final class RestFoldersController extends AbstractRestController
             );
         }
 
-        $folderId = isset($termIds[0]) && is_numeric($termIds[0]) ? (int) $termIds[0] : 0;
+        $folderId = Sanitize::toInt($termIds[0] ?? null);
         $path     = $this->repository->getPath($folderId);
 
         return new WP_REST_Response(
@@ -513,15 +514,16 @@ final class RestFoldersController extends AbstractRestController
         /** @var \WP_Post[] $posts */
         $posts = $query->posts ?? [];
 
-        /** @var int[] $postIds */
-        $postIds = wp_list_pluck($posts, 'ID');
+        /** @var array<int, \WP_Post> $postsById */
+        $postsById = array_column($posts, null, 'ID');
+        $postIds   = array_filter(array_keys($postsById), AttachmentPermissions::canRead(...));
         if (! empty($postIds)) {
             update_meta_cache('post', $postIds);
         }
 
         $media = [];
-        foreach ($posts as $post) {
-            $media[] = $this->formatMediaItem($post);
+        foreach ($postIds as $id) {
+            $media[] = $this->formatMediaItem($postsById[$id]);
         }
 
         $response = new WP_REST_Response(

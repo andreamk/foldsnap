@@ -24,7 +24,11 @@ final class HiddenTestPageController extends AbstractSinglePageController
         $this->capatibility = 'manage_options';
     }
 
-    /** @return void */
+    /**
+     * Leave the hidden test page without additional hooks.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
     }

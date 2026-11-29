@@ -15,14 +15,22 @@ use WP_UnitTestCase;
 
 class TaxonomyServiceTests extends WP_UnitTestCase
 {
-    /** @return void */
+    /**
+     * Remove the folder taxonomy so each test can exercise registration.
+     *
+     * @return void
+     */
     public function setUp(): void
     {
         parent::setUp();
         unregister_taxonomy(TaxonomyService::TAXONOMY_NAME);
     }
 
-    /** @return void */
+    /**
+     * Restore the folder taxonomy for subsequent tests.
+     *
+     * @return void
+     */
     public function tearDown(): void
     {
         TaxonomyService::register();
@@ -171,7 +179,7 @@ class TaxonomyServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_register_does_not_fail_when_called_twice(): void
+    public function test_repeated_registration(): void
     {
         TaxonomyService::register();
         TaxonomyService::register();
@@ -184,7 +192,7 @@ class TaxonomyServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_buildFolderTaxQuery_returns_not_exists_for_root(): void
+    public function test_root_query(): void
     {
         $result = TaxonomyService::buildFolderTaxQuery(0);
 
@@ -200,7 +208,7 @@ class TaxonomyServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_buildFolderTaxQuery_returns_term_id_clause_for_folder(): void
+    public function test_folder_query(): void
     {
         $result = TaxonomyService::buildFolderTaxQuery(42);
 
@@ -216,7 +224,7 @@ class TaxonomyServiceTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_buildFolderTaxQuery_excludes_children(): void
+    public function test_child_exclusion(): void
     {
         $result = TaxonomyService::buildFolderTaxQuery(10);
 

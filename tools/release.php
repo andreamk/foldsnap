@@ -26,6 +26,8 @@ final class Release
     ];
 
     /**
+     * Dispatch release preparation or publication from the command line.
+     *
      * @param string[] $arguments Command-line arguments after the script name.
      *
      * @return int Process exit status.
@@ -223,6 +225,8 @@ final class Release
     }
 
     /**
+     * Verify that the release commit matches local and remote main.
+     *
      * @param string $head Prepared commit.
      *
      * @return void
@@ -259,6 +263,8 @@ final class Release
     }
 
     /**
+     * Run a release command and optionally capture its output.
+     *
      * @param list<string> $arguments Program and its arguments.
      * @param bool         $capture   Return standard output when needed for a comparison.
      * @param string|null  $input     Optional standard input.
@@ -288,6 +294,8 @@ final class Release
     }
 
     /**
+     * Read a release input file or report a read failure.
+     *
      * @param string $file Input file.
      *
      * @return string File contents.

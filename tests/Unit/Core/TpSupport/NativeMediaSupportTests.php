@@ -36,7 +36,7 @@ class NativeMediaSupportTests extends WP_UnitTestCase
      *
      * @return void
      */
-    public function test_product_assets_are_bounded_and_registered_once(
+    public function test_native_media_assets(
         string $class,
         string $constant,
         string $value,
@@ -101,7 +101,11 @@ class NativeMediaSupportTests extends WP_UnitTestCase
         }
     }
 
-    /** @return array<string,array{class-string<ElementorSupport|BeaverBuilderSupport|SeedProdSupport|BrizySupport|ZionBuilderSupport>,string,string,string,string}> */
+    /**
+     * List the supported editors and the hooks used to load media assets.
+     *
+     * @return array<string,array{class-string<ElementorSupport|BeaverBuilderSupport|SeedProdSupport|BrizySupport|ZionBuilderSupport>,string,string,string,string}>
+     */
     public static function products(): array
     {
         return [

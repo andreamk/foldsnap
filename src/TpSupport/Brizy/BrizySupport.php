@@ -15,19 +15,31 @@ use FoldSnap\Core\TpSupport\AbstractTpSupport;
 
 final class BrizySupport extends AbstractTpSupport
 {
-    /** @return bool */
+    /**
+     * Check whether Brizy is loaded.
+     *
+     * @return bool
+     */
     public function isAvailable(): bool
     {
         return defined('BRIZY_VERSION');
     }
 
-    /** @return void */
+    /**
+     * Attach FoldSnap media support to the Brizy editor.
+     *
+     * @return void
+     */
     protected function registerHooks(): void
     {
         add_action('brizy_editor_enqueue_scripts', [$this, 'enqueueAssets']);
     }
 
-    /** @return void */
+    /**
+     * Load FoldSnap assets for the Brizy media picker.
+     *
+     * @return void
+     */
     public function enqueueAssets(): void
     {
         if ($this->isAvailable() && doing_action('brizy_editor_enqueue_scripts')) {

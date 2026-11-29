@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace FoldSnap\Integrations;
 
+use FoldSnap\Services\AttachmentPermissions;
 use FoldSnap\Core\Integrations\AbstractApiGroup;
 use FoldSnap\Core\Integrations\ApiSchemas;
 use FoldSnap\Utils\Sanitize;
@@ -26,6 +27,8 @@ use WP_Error;
 final class MediaApi extends AbstractApiGroup
 {
     /**
+     * Set up attachment management, upload and download services for integration callers.
+     *
      * @param FolderRepository             $folders     Folder persistence.
      * @param MediaFolderAssignmentService $assignments Folder membership.
      * @param MediaService                 $media       Attachment queries.
@@ -41,13 +44,21 @@ final class MediaApi extends AbstractApiGroup
     ) {
     }
 
-    /** @return string */
+    /**
+     * Identify the media command group in the registry.
+     *
+     * @return string
+     */
     public function getName(): string
     {
         return 'media';
     }
 
-    /** @return array<string,ApiCommand> */
+    /**
+     * Describe the inputs, outputs and permissions of the media commands.
+     *
+     * @return array<string,ApiCommand>
+     */
     public function getCommands(): array
     {
         $text         = ['type' => 'string'];
@@ -128,7 +139,7 @@ final class MediaApi extends AbstractApiGroup
                 'output'                 => ApiSchemas::media(),
                 'positional'             => ['media_id'],
                 'readonly'               => true,
-                'permission_description' => __('Requires read_post. Missing or trashed attachments return foldsnap_media_not_found (404).', 'foldsnap'),
+                'permission_description' => __('Requires read_post. Missing, trashed or unreadable attachments return 404.', 'foldsnap'),
             ],
             'upload'   => [
                 'method'         => 'upload',
@@ -194,6 +205,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Check the command capability and access to the selected attachments.
+     *
      * @param string              $command Command name.
      * @param array<string,mixed> $input   Validated input.
      *
@@ -213,18 +226,17 @@ final class MediaApi extends AbstractApiGroup
         }
         foreach ($ids as $id) {
             try {
-                $this->media->requireAttachment($id);
+                $this->media->requireAttachment($id, requireRead: true);
             } catch (InvalidArgumentException $error) {
                 return new WP_Error('foldsnap_media_not_found', $error->getMessage(), ['status' => 404]);
             }
-            if (!current_user_can(in_array($command, ['info', 'download'], true) ? 'read_post' : 'edit_post', $id)) {
-                return false;
-            }
         }
-        return true;
+        return in_array($command, ['info', 'download'], true) || AttachmentPermissions::canEdit($ids);
     }
 
     /**
+     * Return a filtered page of attachments.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
@@ -244,6 +256,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Return the public metadata for an attachment.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -254,6 +268,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Import a file from the requested source into its destination folder.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
@@ -298,6 +314,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Apply changes to the supplied attachment metadata fields.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -326,6 +344,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Assign the selected attachments to the destination folder.
+     *
      * @param array<string,mixed> $input Input values.
      *
      * @return array<string,mixed>
@@ -342,6 +362,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Delete eligible attachments and report each outcome.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
@@ -349,8 +371,10 @@ final class MediaApi extends AbstractApiGroup
      */
     public function delete(array $input, bool $cli = false): array
     {
-        $items = [];
-        foreach (array_values(wp_parse_id_list(rest_sanitize_array($input['media_ids']))) as $id) {
+        $items   = [];
+        $ids     = array_values(wp_parse_id_list(rest_sanitize_array($input['media_ids'])));
+        $allowed = array_flip($cli ? $ids : array_filter($ids, AttachmentPermissions::canDelete(...)));
+        foreach ($ids as $id) {
             $post = get_post($id);
             if (null === $post) {
                 $items[] = [
@@ -359,7 +383,7 @@ final class MediaApi extends AbstractApiGroup
                 ];
                 continue;
             }
-            if ('attachment' !== $post->post_type || (!$cli && !current_user_can('delete_post', $id))) {
+            if ('attachment' !== $post->post_type || !isset($allowed[$id])) {
                 $items[] = [
                     'id'      => $id,
                     'deleted' => false,
@@ -382,6 +406,8 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Prepare the selected attachment file for delivery.
+     *
      * @param array<string,mixed> $input Input values.
      * @param bool                $cli   Trusted shell context.
      *
