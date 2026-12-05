@@ -2,6 +2,8 @@
 
 FoldSnap adds folders to the WordPress Media Library while keeping attachments in their normal WordPress storage. Folder management operates within each site, including sites in a multisite network.
 
+[FoldSnap on WordPress.org](https://wordpress.org/plugins/foldsnap/)
+
 ![Photography Archive folders in the WordPress Media Library](wordpress-org/screenshot-1.png)
 
 This is an actively maintained WordPress plugin with a PHP backend and a React interface.
