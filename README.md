@@ -1,5 +1,10 @@
 # FoldSnap
 
+[![PHP 8.1 & 8.5](https://img.shields.io/github/actions/workflow/status/andreamk/foldsnap/ci.yml?branch=main&event=push&label=PHP%208.1%20%26%208.5)](https://github.com/andreamk/foldsnap/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+[![PHPStan & PHPCS](https://img.shields.io/github/actions/workflow/status/andreamk/foldsnap/ci.yml?branch=main&event=push&label=PHPStan%20%26%20PHPCS)](https://github.com/andreamk/foldsnap/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+[![JavaScript](https://img.shields.io/github/actions/workflow/status/andreamk/foldsnap/ci.yml?branch=main&event=push&label=JavaScript)](https://github.com/andreamk/foldsnap/actions/workflows/ci.yml?query=branch%3Amain+event%3Apush)
+[![Formatting](https://img.shields.io/github/actions/workflow/status/andreamk/foldsnap/formatting.yml?branch=main&event=push&label=Formatting)](https://github.com/andreamk/foldsnap/actions/workflows/formatting.yml?query=branch%3Amain+event%3Apush)
+
 FoldSnap adds folders to the WordPress Media Library while keeping attachments in their normal WordPress storage. Folder management operates within each site, including sites in a multisite network.
 
 [FoldSnap on WordPress.org](https://wordpress.org/plugins/foldsnap/)

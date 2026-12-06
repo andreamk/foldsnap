@@ -1,6 +1,6 @@
-=== FoldSnap ===
+=== FoldSnap – Media Library Folders & File Manager ===
 Contributors: andreamk
-Tags: media library, folders, file management
+Tags: media library folders, media folders, media library, folders, file manager
 Requires at least: 7.1
 Tested up to: 7.1
 Requires PHP: 8.1
