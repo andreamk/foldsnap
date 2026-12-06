@@ -104,25 +104,30 @@ def prepare(version, work, svn):
     if not trunk.is_dir():
         raise ValueError("Missing SVN trunk.")
     versions = []
-    if any(trunk.iterdir()):
+    if (trunk / "readme.txt").is_file():
         versions.append(stable_tag(trunk))
         version_key(versions[0])
-    print("WordPress.org Stable tag:", versions[0] if versions else "(empty trunk)")
+    print("WordPress.org Stable tag:", versions[0] if versions else "(none)")
+    if any(trunk.iterdir()):
+        staged = field(trunk / "foldsnap.php", r"^[ \t]*\*[ \t]*Version:[ \t]*(.+)$")
+        if staged != version and staged not in versions:
+            raise ValueError(f"Trunk already contains an unfinished release of {staged}.")
     if tags.is_dir():
         listing = ET.fromstring(svn("list", "--xml", "-r", revision, f"{SVN_URL}/tags",
                                     stdout=subprocess.PIPE).stdout)
         versions.extend(entry.text for entry in listing.findall(".//entry/name"))
-    else:
-        svn("mkdir", tags)
     if versions:
         latest = max(versions, key=version_key)
         if requested <= version_key(latest):
             raise ValueError(f"Requested {version}. WordPress.org already contains {latest}.")
 
     plugin, images = download(version, work)
-    run("rsync", "-a", "--delete", "--exclude=.svn", f"{plugin}/", f"{trunk}/")
+    run("rsync", "-a", "--checksum", "--delete", "--exclude=.svn", "--exclude=/readme.txt",
+        f"{plugin}/", f"{trunk}/")
     stage_tree(svn, trunk)
-    svn("copy", trunk, tags / version)
+    svn("status", trunk)
+    if tags.is_dir() and svn("status", tags, stdout=subprocess.PIPE).stdout:
+        raise ValueError("Unexpected changes under SVN tags.")
     if assets.is_dir():
         svn("update", "--quiet", "-r", revision, "--set-depth", "infinity", assets)
     else:
@@ -138,6 +143,39 @@ def prepare(version, work, svn):
         shutil.copyfile(image, destination)
     stage_tree(svn, assets)
     return wc
+
+
+def verify_export(svn, url, destination, plugin, staging=False):
+    svn("export", "--quiet", url, destination)
+    exclusions = ["--exclude=/readme.txt"] if staging else []
+    differences = run("rsync", "--recursive", "--links", "--checksum", "--dry-run",
+                      "--itemize-changes", "--delete", *exclusions, f"{plugin}/",
+                      f"{destination}/", stdout=subprocess.PIPE).stdout
+    if differences:
+        raise ValueError(f"SVN export differs from the release ZIP at {url}:\n{differences}")
+
+
+def publish(version, wc, svn, password):
+    work = wc.parent
+    plugin = work / "foldsnap"
+    trunk = wc / "trunk"
+    trunk_url = f"{SVN_URL}/trunk"
+    tag_url = f"{SVN_URL}/tags/{version}"
+
+    def write(*args):
+        svn(*args, "--username", SVN_USER, "--password-from-stdin", input=password + "\n")
+
+    write("commit", trunk, wc / "assets", "-m", f"Staging version {version}")
+    verify_export(svn, trunk_url, work / "trunk-check", plugin, staging=True)
+
+    readme = trunk / "readme.txt"
+    shutil.copyfile(plugin / "readme.txt", readme)
+    svn("add", "--force", "--quiet", readme)
+    write("commit", readme, "-m", f"Version {version}")
+
+    revision = svn("info", "--show-item", "revision", readme, stdout=subprocess.PIPE).stdout.strip()
+    write("copy", "--parents", f"{trunk_url}@{revision}", tag_url, "-m", f"Tag version {version}")
+    verify_export(svn, tag_url, work / "tag-check", plugin)
 
 
 def main():
@@ -161,8 +199,7 @@ def main():
             password = getpass.getpass(f"SVN password for {SVN_USER} to publish (Ctrl-C to cancel): ")
         if not password:
             raise ValueError("Empty SVN password. Publication cancelled.")
-        svn("commit", wc, "-m", f"Release FoldSnap {version}", "--username", SVN_USER,
-            "--password-from-stdin", input=password + "\n")
+        publish(version, wc, svn, password)
         print(f"Committed FoldSnap {version} to WordPress.org SVN.")
 
 
