@@ -159,7 +159,10 @@ jobs:
 
     phpunit:
         needs: [changes, javascript-analysis]
-        if: needs.changes.outputs.phpunit == 'true'
+        # Expand both required check names even when the frontend job was skipped.
+        if: ${{ !cancelled() && needs.changes.result == 'success' }}
+        env:
+            RUN_PHPUNIT: ${{ needs.changes.outputs.phpunit }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
 
@@ -174,32 +177,49 @@ jobs:
         name: PHPUnit PHP ${{ matrix.php-versions }} / WordPress ${{ matrix.wordpress }}
 
         steps:
+            - name: PHPUnit not required for these files
+              if: env.RUN_PHPUNIT == 'false'
+              run: echo "PHPUnit not required for these files."
+
+            - name: Check frontend build before running PHPUnit
+              if: env.RUN_PHPUNIT == 'true' && needs.javascript-analysis.result != 'success'
+              run: |
+                  echo "::error::The frontend build must succeed before PHPUnit can run."
+                  exit 1
+
             - uses: actions/checkout@v7
+              if: env.RUN_PHPUNIT == 'true'
               with:
                   persist-credentials: false
             - name: Restore built frontend assets
+              if: env.RUN_PHPUNIT == 'true'
               uses: actions/download-artifact@v8
               with:
                   name: foldsnap-assets
                   path: assets/js/
 
             - uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2.40.0
+              if: env.RUN_PHPUNIT == 'true'
               with:
                   coverage: none
                   php-version: ${{ matrix.php-versions }}
             - uses: shogo82148/actions-setup-mysql@13a38f2af408e58a0c80168fc620a63a15357339 # v1.56.2
+              if: env.RUN_PHPUNIT == 'true'
               with:
                   mysql-version: '8.4'
                   root-password: 'root'
 
             - name: Validate composer.json
+              if: env.RUN_PHPUNIT == 'true'
               run: composer validate --strict
 
             - name: Get Composer cache directory
+              if: env.RUN_PHPUNIT == 'true'
               id: composer-cache-dir
               run: echo "dir=$(composer config --global cache-files-dir)" >> "$GITHUB_OUTPUT"
 
             - name: Cache Composer downloads
+              if: env.RUN_PHPUNIT == 'true'
               uses: actions/cache@v6
               with:
                   path: ${{ steps.composer-cache-dir.outputs.dir }}
@@ -209,9 +229,11 @@ jobs:
                       ${{ runner.os }}-php${{ matrix.php-versions }}-composer-
 
             - name: Install PHPUnit dependencies
+              if: env.RUN_PHPUNIT == 'true'
               run: composer install --working-dir=./tools/extra-composer/phpunit --prefer-dist --no-progress
 
             - name: Resolve WordPress version
+              if: env.RUN_PHPUNIT == 'true'
               id: wp-version
               env:
                   REQUESTED_WORDPRESS: ${{ matrix.wordpress }}
@@ -234,6 +256,7 @@ jobs:
                   echo "version=$VERSION" >> "$GITHUB_OUTPUT"
 
             - name: Cache WordPress core & test suite
+              if: env.RUN_PHPUNIT == 'true'
               id: wp-cache
               uses: actions/cache@v6
               with:
@@ -245,16 +268,18 @@ jobs:
                   key: ${{ runner.os }}-wp-tests-v3-${{ steps.wp-version.outputs.version }}-${{ hashFiles('tools/phpunit-install-config-github.json', 'tools/phpunit-install.php', 'tools/install-wp-tests.sh') }}
 
             - name: Install SVN
-              if: steps.wp-cache.outputs.cache-hit != 'true'
+              if: env.RUN_PHPUNIT == 'true' && steps.wp-cache.outputs.cache-hit != 'true'
               run: sudo apt-get update && sudo apt-get install -y subversion
 
             - name: Check versions
+              if: env.RUN_PHPUNIT == 'true'
               run: |
                   curl --version;
                   mysqladmin --version;
                   php --version;
 
             - name: Install WordPress test environment
+              if: env.RUN_PHPUNIT == 'true'
               env:
                   TEST_WORDPRESS_VERSION: ${{ steps.wp-version.outputs.version }}
               run: |
@@ -268,7 +293,9 @@ jobs:
                   composer phpunit-install -- --keep-cache
 
             - name: Run PHPUnit tests
+              if: env.RUN_PHPUNIT == 'true'
               run: composer phpunit
 
             - name: Run multisite controller tests
+              if: env.RUN_PHPUNIT == 'true'
               run: composer phpunit:multisite
