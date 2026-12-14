@@ -22,7 +22,7 @@
 	const GRID_ATTACHMENT_SELECTOR = '.foldsnap-folder-browser .attachment';
 	const LIST_ROW_SELECTOR = '.wp-list-table.media tbody tr[id^="post-"]';
 	const FOLDER_TARGET_SELECTOR =
-		'.foldsnap-folder-item, .foldsnap-content-folder';
+		'.foldsnap-folder-item, .foldsnap-content-folder, .foldsnap-quick-access__folder';
 
 	/**
 	 * Parse media IDs from a jQuery collection.

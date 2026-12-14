@@ -88,6 +88,11 @@ export default function initSidebarLayout( host ) {
 	};
 	const observer = new window.ResizeObserver( schedule );
 	observer.observe( content );
+	// Dismissing the notice moves the toolbar even when the grid keeps its height.
+	const feedback = content.querySelector( '.foldsnap-feedback' );
+	if ( feedback ) {
+		observer.observe( feedback );
+	}
 	// The grid toolbar is mounted asynchronously inside the native frame.
 	const mounting = new window.MutationObserver( () => {
 		const toolbar = getAnchor();

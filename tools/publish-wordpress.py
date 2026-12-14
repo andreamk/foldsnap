@@ -72,10 +72,19 @@ def download(version, work):
     assets = source / "wordpress-org"
     if not assets.is_dir() or assets.is_symlink():
         raise ValueError(f"Missing wordpress-org directory in {tag}.")
-    for asset in assets.iterdir():
-        if asset.is_symlink() or not asset.is_file():
-            raise ValueError(f"Unexpected WordPress.org asset: {asset.name!r}")
     return plugin, assets
+
+
+def directory_asset_files(source):
+    for asset in source.iterdir():
+        if asset.name == "blueprints" and asset.is_dir() and not asset.is_symlink():
+            blueprint = asset / "blueprint.json"
+            if set(asset.iterdir()) != {blueprint}:
+                raise ValueError("Expected only blueprints/blueprint.json in WordPress.org assets.")
+            asset = blueprint
+        if asset.is_symlink() or not asset.is_file():
+            raise ValueError(f"Unexpected WordPress.org asset: {asset.relative_to(source)}")
+        yield asset.relative_to(source)
 
 
 def stable_tag(directory):
@@ -121,7 +130,8 @@ def prepare(version, work, svn):
         if requested <= version_key(latest):
             raise ValueError(f"Requested {version}. WordPress.org already contains {latest}.")
 
-    plugin, images = download(version, work)
+    plugin, directory_assets = download(version, work)
+    asset_files = list(directory_asset_files(directory_assets))
     run("rsync", "-a", "--checksum", "--delete", "--exclude=.svn", "--exclude=/readme.txt",
         f"{plugin}/", f"{trunk}/")
     stage_tree(svn, trunk)
@@ -134,13 +144,14 @@ def prepare(version, work, svn):
         svn("mkdir", assets)
     # Other directory artwork may be maintained separately on WordPress.org.
     for old in assets.glob("screenshot-*"):
-        if old.is_file() and not (images / old.name).exists():
+        if old.is_file() and not (directory_assets / old.name).exists():
             svn("delete", "--", str(old) + "@")
-    for image in images.iterdir():
-        destination = assets / image.name
-        if destination.is_symlink():
-            raise ValueError(f"Unexpected SVN asset symlink: {image.name!r}")
-        shutil.copyfile(image, destination)
+    for relative in asset_files:
+        destination = assets / relative
+        if assets.is_symlink() or destination.parent.is_symlink() or destination.is_symlink():
+            raise ValueError(f"Unexpected SVN asset symlink: {relative}")
+        destination.parent.mkdir(exist_ok=True)
+        shutil.copyfile(directory_assets / relative, destination)
     stage_tree(svn, assets)
     return wc
 

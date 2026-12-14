@@ -12,12 +12,12 @@ window.foldsnap_data = {
 		'/wp-admin/admin-post.php?action=foldsnap_download_folder',
 	folderDownloadNonce: 'download-nonce',
 	preferences: {
-		sidebarWidth: 280,
+		sidebarWidth: 300,
 		showMediaCount: true,
-		showSize: false,
-		includeSubfolders: false,
+		showSize: true,
+		includeSubfolders: true,
 		useDiskSize: false,
-		showFoldersInContent: false,
+		showFoldersInContent: true,
 	},
 
 	sidebarWidthMin: 200,

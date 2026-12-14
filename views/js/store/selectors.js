@@ -1,6 +1,10 @@
 import { ROOT_PARENT_ID } from './constants';
 import { __ } from '@wordpress/i18n';
 
+export const getPinnedIds = ( state ) => state.pinnedIds;
+export const getPinnedName = ( state, id ) =>
+	state.foldersById[ id ]?.name ?? window.foldsnap_data.pinnedNames?.[ id ];
+
 const EMPTY_ARRAY = Object.freeze( [] );
 
 /**
@@ -34,6 +38,38 @@ export const getRootFolders = ( state ) =>
  */
 export const getFolderById = ( state, folderId ) =>
 	state.foldersById[ folderId ];
+
+// A path response can include ancestors already visible in a paginated tree.
+export const getMissingPathParents = ( state, path ) =>
+	path
+		.slice( 0, -1 )
+		.filter(
+			( parent, index ) =>
+				! getChildrenOf( state, parent.id ).some(
+					( row ) => row.id === path[ index + 1 ].id
+				)
+		)
+		.map( ( parent ) => parent.id );
+
+// Path metadata alone cannot reveal a row missing from a paginated branch.
+export const getLoadedFolderPath = ( state, folderId ) => {
+	const path = [];
+	const visited = new Set();
+	let folder = state.foldersById[ folderId ];
+	while ( folder && ! visited.has( folder.id ) ) {
+		path.push( folder );
+		if ( folder.id === ROOT_PARENT_ID ) {
+			return path.reverse();
+		}
+		visited.add( folder.id );
+		const siblings = getChildrenOf( state, folder.parent_id );
+		if ( ! siblings.some( ( row ) => row.id === folder.id ) ) {
+			break;
+		}
+		folder = state.foldersById[ folder.parent_id ];
+	}
+	return null;
+};
 
 // A hidden branch can have cached children before its own row is loaded.
 export const isKnownFolder = ( state, folderId ) =>

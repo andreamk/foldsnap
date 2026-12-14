@@ -56,12 +56,13 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
         $all = $this->service->getAll($this->userId);
 
         $this->assertSame([0], $all['expandedFolders']);
+        $this->assertSame(300, $all['sidebarWidth']);
         $this->assertFalse($all['allMedia']);
         $this->assertTrue($all['showMediaCount']);
-        $this->assertFalse($all['showSize']);
-        $this->assertFalse($all['includeSubfolders']);
+        $this->assertTrue($all['showSize']);
+        $this->assertTrue($all['includeSubfolders']);
         $this->assertFalse($all['useDiskSize']);
-        $this->assertFalse($all['showFoldersInContent']);
+        $this->assertTrue($all['showFoldersInContent']);
         $this->assertSame(0, $all['selectedFolderId']);
     }
 
@@ -92,18 +93,16 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
     }
 
     /**
-     * Folder cards are opt-in and isolated between users.
+     * A user can hide folder cards independently of other users.
      *
      * @return void
      */
     public function test_folder_card_preference(): void
     {
         $otherUserId = self::factory()->user->create(['role' => 'administrator']);
-        $this->assertTrue($this->service->set($this->userId, 'showFoldersInContent', true));
-        $this->assertTrue((new UserPreferencesService())->get($this->userId, 'showFoldersInContent'));
-        $this->assertFalse($this->service->get($otherUserId, 'showFoldersInContent'));
         $this->assertTrue($this->service->set($this->userId, 'showFoldersInContent', false));
-        $this->assertFalse($this->service->get($this->userId, 'showFoldersInContent'));
+        $this->assertFalse((new UserPreferencesService())->get($this->userId, 'showFoldersInContent'));
+        $this->assertTrue($this->service->get($otherUserId, 'showFoldersInContent'));
     }
 
     /**
@@ -353,11 +352,25 @@ class UserPreferencesServiceTests extends WP_UnitTestCase
         $otherUserId = self::factory()->user->create(['role' => 'administrator']);
 
         $this->service->set($this->userId, 'expandedFolders', [9, 9, 9]);
-        $this->service->set($this->userId, 'showSize', true);
-        $this->assertTrue($this->service->get($this->userId, 'showSize'));
-        $this->assertFalse($this->service->get($otherUserId, 'showSize'));
+        $this->service->set($this->userId, 'showSize', false);
+        $this->assertFalse($this->service->get($this->userId, 'showSize'));
+        $this->assertTrue($this->service->get($otherUserId, 'showSize'));
 
         $this->assertSame([9], $this->service->get($this->userId, 'expandedFolders'));
         $this->assertSame([0], $this->service->get($otherUserId, 'expandedFolders'));
+    }
+
+    /**
+     * Pins are personal and survive writes to other preferences.
+     *
+     * @return void
+     */
+    public function test_pinned_folders(): void
+    {
+        $other = self::factory()->user->create(['role' => 'editor']);
+        $this->assertTrue($this->service->set($this->userId, 'pinnedFolders', [7, 0, 4, -1, 7]));
+        $this->assertTrue($this->service->set($this->userId, 'allMedia', true));
+        $this->assertSame([7, 4], $this->service->getAll($this->userId)['pinnedFolders']);
+        $this->assertSame([], $this->service->get($other, 'pinnedFolders'));
     }
 }

@@ -71,6 +71,19 @@ describe( 'upload-folder-bridge', () => {
 		expect( window.foldsnap.refreshGrid ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	it( 'refreshes after Core finalizes a REST upload without a FileUploaded event', () => {
+		const { instance, handlers } = makeInstance();
+		const success = jest.fn().mockReturnValue( 'done' );
+		instance.success = success;
+		bindUploadFolder( instance );
+		expect( handlers.FileUploaded ).toBeUndefined();
+		expect( instance.success( { id: 12 } ) ).toBe( 'done' );
+		expect( success ).toHaveBeenCalledWith( { id: 12 } );
+		expect( window.foldsnap.refreshGrid ).not.toHaveBeenCalled();
+		jest.runAllTimers();
+		expect( window.foldsnap.refreshGrid ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	it( 'patches future wp.Uploader instances', () => {
 		const originalInit = jest.fn();
 		function Uploader() {}

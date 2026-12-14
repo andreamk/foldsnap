@@ -74,6 +74,7 @@ const makeStoreState = ( overrides = {} ) => ( {
 const setupSelect = ( storeState ) => {
 	useSelect.mockImplementation( ( fn ) =>
 		fn( () => ( {
+			getPinnedIds: () => [],
 			getFolderById: ( id ) =>
 				id === 0 ? storeState.rootFolder : undefined,
 			isFolderLoaded: () => storeState.loadedRoot,

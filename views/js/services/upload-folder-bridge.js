@@ -37,9 +37,20 @@ export const bindUploadFolder = ( instance ) => {
 	// WordPress 7.2 reads multipart params at FilesAdded, before the classic upload starts.
 	uploader.bind( 'FileFiltered', setFolderParams );
 	uploader.bind( 'BeforeUpload', setFolderParams );
-	uploader.bind( 'FileUploaded', () => {
+	// WordPress 7.2's REST pipeline bypasses plupload's FileUploaded event.
+	// Both Core pipelines call success after finalizing the attachment.
+	const refresh = () =>
 		window.setTimeout( () => window.foldsnap?.refreshGrid?.(), 0 );
-	} );
+	const success = instance.success;
+	if ( typeof success === 'function' ) {
+		instance.success = function ( ...args ) {
+			const result = success.apply( this, args );
+			refresh();
+			return result;
+		};
+	} else {
+		uploader.bind( 'FileUploaded', refresh );
+	}
 
 	return true;
 };

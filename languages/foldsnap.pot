@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: FoldSnap 1.0.0\n"
+"Project-Id-Version: FoldSnap 1.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/foldsnap\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-29T14:23:01+00:00\n"
+"POT-Creation-Date: 2026-12-13T23:22:17+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 3.0.0-alpha-01b1b10\n"
 "X-Domain: foldsnap\n"
@@ -18,7 +18,7 @@ msgstr ""
 #: foldsnap.php:4
 #: src/Controllers/Pages/MainPageController.php:48
 #: src/Controllers/Pages/MainPageController.php:49
-#: src/Core/Integrations/AbilitiesRegistrar.php:29
+#: src/Core/Integrations/AbilitiesRegistrar.php:37
 msgid "FoldSnap"
 msgstr ""
 
@@ -42,31 +42,86 @@ msgstr ""
 msgid "https://amkdeveloper.com/"
 msgstr ""
 
+#: src/Controllers/EntryPoints/AttachmentEditController.php:122
+#: assets/js/foldsnap-admin.js:23
+msgid "Replace media file…"
+msgstr ""
+
 #. translators: %s: registered image size name.
-#: src/Controllers/EntryPoints/AttachmentEditController.php:96
+#: src/Controllers/EntryPoints/AttachmentEditController.php:144
 #, php-format
 msgid "Image %s"
 msgstr ""
 
-#: src/Controllers/EntryPoints/AttachmentEditController.php:116
+#: src/Controllers/EntryPoints/AttachmentEditController.php:164
 msgid "Resized images"
 msgstr ""
 
-#: src/Controllers/EntryPoints/AttachmentEditController.php:123
-#: assets/js/foldsnap-admin.js:6
+#: src/Controllers/EntryPoints/AttachmentEditController.php:171
+#: assets/js/foldsnap-admin.js:7
 msgid "Total size"
 msgstr ""
 
-#: src/Controllers/EntryPoints/AttachmentEditController.php:172
-#: assets/js/foldsnap-admin.js:20
+#: src/Controllers/EntryPoints/AttachmentEditController.php:217
+#: assets/js/foldsnap-admin.js:21
 msgid "Folder:"
 msgstr ""
 
-#: src/Controllers/EntryPoints/AttachmentEditController.php:194
-#: assets/js/foldsnap-admin.js:16
-#: assets/js/foldsnap-admin.js:20
+#: src/Controllers/EntryPoints/AttachmentEditController.php:239
+#: assets/js/foldsnap-admin.js:17
 #: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:24
 msgid "Move to folder…"
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:92
+msgid "Are you enjoying FoldSnap?"
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:93
+msgid "If you like FoldSnap, help us grow!"
+msgstr ""
+
+#. translators: 1: Five decorative stars. 2 and 3: Opening and closing review link.
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:101
+#, php-format
+msgid "Leave us a %1$s %2$sfive‑star review on WordPress.org%3$s."
+msgstr ""
+
+#. translators: 1: Opening bold tag. 2: Closing bold tag.
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:112
+#, php-format
+msgid "Share FoldSnap on %1$sReddit%2$s or in your favorite %1$sWordPress community%2$s."
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:119
+msgid "Need help?"
+msgstr ""
+
+#. translators: 1: Support forum link. 2: GitHub issues link.
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:124
+#, php-format
+msgid "Visit our %1$s or %2$s."
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:126
+msgid "support forum"
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:128
+msgid "report issues and suggest improvements on GitHub"
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:134
+msgid "Review FoldSnap"
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:136
+msgid "Close this message"
+msgstr ""
+
+#: src/Controllers/EntryPoints/FeedbackNoticeController.php:140
+msgid "This is a one-time invitation. Once dismissed, it will never appear again."
 msgstr ""
 
 #: src/Controllers/EntryPoints/FolderDownloadController.php:58
@@ -122,7 +177,7 @@ msgid "media_ids is required and must be a non-empty array."
 msgstr ""
 
 #: src/Controllers/REST/RestFoldersController.php:448
-#: src/Services/Integrations/MediaService.php:42
+#: src/Services/Integrations/MediaService.php:50
 msgid "Attachment not found."
 msgstr ""
 
@@ -130,20 +185,24 @@ msgstr ""
 msgid "Could not resolve the attachment folder."
 msgstr ""
 
-#: src/Controllers/REST/RestMediaZipImportController.php:71
+#: src/Controllers/REST/RestMediaReplaceController.php:69
+msgid "Choose a file within the upload size limit."
+msgstr ""
+
+#: src/Controllers/REST/RestMediaZipImportController.php:73
 msgid "ZIP import requires the PHP ZIP extension."
 msgstr ""
 
-#: src/Controllers/REST/RestMediaZipImportController.php:81
-#: assets/js/foldsnap-admin.js:3
+#: src/Controllers/REST/RestMediaZipImportController.php:83
+#: assets/js/foldsnap-admin.js:4
 msgid "Choose a ZIP archive within the upload size limit."
 msgstr ""
 
-#: src/Controllers/REST/RestMediaZipImportController.php:85
+#: src/Controllers/REST/RestMediaZipImportController.php:87
 msgid "The ZIP archive is empty or exceeds the upload limit."
 msgstr ""
 
-#: src/Controllers/REST/RestTpImportController.php:96
+#: src/Controllers/REST/RestTpImportController.php:100
 msgid "Import failed. Retry to resume from saved progress."
 msgstr ""
 
@@ -159,94 +218,94 @@ msgstr ""
 msgid "No route was found matching the URL and request method."
 msgstr ""
 
-#: src/Core/Controllers/AbstractSinglePageController.php:344
-#: src/Core/Controllers/Ctrl.php:165
+#: src/Core/Controllers/AbstractSinglePageController.php:349
+#: src/Core/Controllers/Ctrl.php:167
 msgid "Page not found."
 msgstr ""
 
-#: src/Core/Controllers/AbstractSinglePageController.php:354
+#: src/Core/Controllers/AbstractSinglePageController.php:359
 msgid "You do not have sufficient permissions to access this page."
 msgstr ""
 
-#: src/Core/Controllers/Ctrl.php:255
+#: src/Core/Controllers/Ctrl.php:267
 msgid "Invalid navigation path."
 msgstr ""
 
-#: src/Core/Integrations/AbilitiesRegistrar.php:30
+#: src/Core/Integrations/AbilitiesRegistrar.php:38
 msgid "Organize media, manage folders and maintain FoldSnap."
 msgstr ""
 
 #. translators: %s: WordPress capability name.
-#: src/Core/Integrations/AbilitiesRegistrar.php:47
+#: src/Core/Integrations/AbilitiesRegistrar.php:59
 #, php-format
 msgid "Requires an authenticated user with the %s capability."
 msgstr ""
 
-#: src/Core/Integrations/AbilitiesRegistrar.php:54
+#: src/Core/Integrations/AbilitiesRegistrar.php:66
 msgid "Sensitive action: ask the user to confirm before calling it."
 msgstr ""
 
-#: src/Core/Integrations/AbilitiesRegistrar.php:55
+#: src/Core/Integrations/AbilitiesRegistrar.php:67
 msgid "An administrator must enable sensitive actions in Media > FoldSnap."
 msgstr ""
 
-#: src/Core/Integrations/AbilitiesRegistrar.php:57
+#: src/Core/Integrations/AbilitiesRegistrar.php:69
 msgid "Sensitive actions are currently enabled."
 msgstr ""
 
-#: src/Core/Integrations/AbilitiesRegistrar.php:58
+#: src/Core/Integrations/AbilitiesRegistrar.php:70
 msgid "Sensitive actions are currently disabled."
 msgstr ""
 
-#: src/Core/Integrations/AbilityPermission.php:55
+#: src/Core/Integrations/AbilityPermission.php:69
 msgid "FoldSnap abilities are disabled. An administrator can enable them in Media > FoldSnap."
 msgstr ""
 
-#: src/Core/Integrations/AbilityPermission.php:64
+#: src/Core/Integrations/AbilityPermission.php:78
 msgid "You cannot perform this operation."
 msgstr ""
 
-#: src/Core/Integrations/AbilityPermission.php:71
+#: src/Core/Integrations/AbilityPermission.php:85
 msgid "Sensitive abilities are disabled. An administrator can enable them in Media > FoldSnap."
 msgstr ""
 
-#: src/Core/Integrations/ApiRegistry.php:67
+#: src/Core/Integrations/ApiRegistry.php:75
 msgid "Unknown API group."
 msgstr ""
 
-#: src/Core/Integrations/ApiRegistry.php:86
+#: src/Core/Integrations/ApiRegistry.php:94
 msgid "Unknown API command."
 msgstr ""
 
-#: src/Core/Integrations/ApiRegistry.php:96
+#: src/Core/Integrations/ApiRegistry.php:104
 msgid "Permission denied."
 msgstr ""
 
-#: src/Core/Integrations/ApiRegistry.php:125
+#: src/Core/Integrations/ApiRegistry.php:133
 msgid "The operation could not be completed."
 msgstr ""
 
-#: src/Core/Integrations/ApiRegistry.php:144
+#: src/Core/Integrations/ApiRegistry.php:152
 msgid "Input must be an object."
 msgstr ""
 
-#: src/Core/Integrations/ApiRegistry.php:149
+#: src/Core/Integrations/ApiRegistry.php:157
 msgid "Input keys must be field names."
 msgstr ""
 
-#: src/Core/Integrations/CliRegistrar.php:83
+#: src/Core/Integrations/CliRegistrar.php:91
 msgid "CLI options must have names."
 msgstr ""
 
-#: src/Core/Integrations/CliRegistrar.php:88
+#: src/Core/Integrations/CliRegistrar.php:96
 msgid "Incorrect number of positional arguments."
 msgstr ""
 
-#: src/Core/Integrations/CliRegistrar.php:92
+#: src/Core/Integrations/CliRegistrar.php:100
 msgid "Invalid positional argument."
 msgstr ""
 
-#: src/Core/Integrations/CliRegistrar.php:95
+#: src/Core/Integrations/CliRegistrar.php:103
 msgid "Pass each argument only once."
 msgstr ""
 
@@ -259,188 +318,196 @@ msgstr ""
 msgid "The source organization could not be read."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:85
+#: src/Integrations/FolderApi.php:95
 msgid "Read folder metadata, path and direct and recursive statistics."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:93
+#: src/Integrations/FolderApi.php:103
 msgid "List the direct child folders of a parent."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:100
+#: src/Integrations/FolderApi.php:110
 msgid "Find folders by name and return their paths."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:123
+#: src/Integrations/FolderApi.php:133
 msgid "Read a bounded folder tree with parent IDs on each node."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:151
+#: src/Integrations/FolderApi.php:161
 msgid "Create a folder under the chosen parent."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:162
+#: src/Integrations/FolderApi.php:172
 msgid "Change a folder name or color; omitted fields are preserved."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:169
+#: src/Integrations/FolderApi.php:179
 msgid "Move a folder and its subtree under another parent; zero means the top level."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:180
+#: src/Integrations/FolderApi.php:190
 msgid "Place a folder before or after a sibling."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:199
+#: src/Integrations/FolderApi.php:209
 msgid "Preview the descendant folder and media counts affected by deletion."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:216
+#: src/Integrations/FolderApi.php:226
 msgid "Delete a folder subtree; preserve media in Root or permanently delete permitted media."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:233
+#: src/Integrations/FolderApi.php:243
 msgid "Requires edit_post for every affected attachment. Permanent deletion also requires delete_post for each file deleted."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:239
-#: src/Integrations/FolderApi.php:248
+#: src/Integrations/FolderApi.php:249
+#: src/Integrations/FolderApi.php:258
 msgid "Only attachments the caller can read are included."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:241
+#: src/Integrations/FolderApi.php:251
 msgid "Preview the readable files and bytes in a folder archive."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:250
+#: src/Integrations/FolderApi.php:260
 msgid "Build a folder ZIP and return a temporary authenticated download URL."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:393
+#: src/Integrations/FolderApi.php:415
 msgid "Pass a name or color to update."
 msgstr ""
 
-#: src/Integrations/FolderApi.php:503
-#: src/Integrations/MediaApi.php:267
-#: src/Services/Integrations/MediaService.php:134
+#: src/Integrations/FolderApi.php:539
+#: src/Integrations/MediaApi.php:309
+#: src/Services/Integrations/MediaService.php:148
 msgid "Folder not found."
 msgstr ""
 
-#: src/Integrations/MaintenanceApi.php:50
+#: src/Integrations/MaintenanceApi.php:62
 msgid "Process a counter rebuild chunk; repeat until done. CLI can wait for completion."
 msgstr ""
 
-#: src/Integrations/MaintenanceApi.php:62
+#: src/Integrations/MaintenanceApi.php:74
 msgid "Read counter initialization, rebuild progress and scheduled runs."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:73
+#: src/Integrations/MediaApi.php:83
 msgid "Destination folder ID. Zero leaves the media unassigned in Root."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:80
-msgid "Public HTTP or HTTPS URL. Use this instead of content_base64."
-msgstr ""
-
-#: src/Integrations/MediaApi.php:86
-msgid "Base64-encoded file contents. Requires filename; use this instead of source_url."
-msgstr ""
-
-#: src/Integrations/MediaApi.php:92
-msgid "Filename including its extension. Required for base64; optional for URL uploads."
-msgstr ""
-
-#: src/Integrations/MediaApi.php:105
+#: src/Integrations/MediaApi.php:90
 msgid "List media globally or in a folder, optionally including descendants."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:108
+#: src/Integrations/MediaApi.php:93
 msgid "Omit for the entire library. Zero selects unassigned media in Root. A positive ID selects one folder."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:116
+#: src/Integrations/MediaApi.php:101
 msgid "Include descendants. With folder_id=0, include all media. Ignored when folder_id is omitted."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:123
+#: src/Integrations/MediaApi.php:108
 msgid "Requires read_post per returned attachment. Pagination totals count the underlying query."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:127
+#: src/Integrations/MediaApi.php:112
 msgid "Read attachment metadata, folder path and available physical files."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:132
+#: src/Integrations/MediaApi.php:117
 msgid "Requires read_post. Missing, trashed or unreadable attachments return 404."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:136
+#: src/Integrations/MediaApi.php:121
 msgid "Upload one file: provide source_url, or content_base64 with filename. Assign it to a folder."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:144
+#: src/Integrations/MediaApi.php:129
+msgid "Replace a same-format file sitewide and remove previous image edits. Keep its ID and URL."
+msgstr ""
+
+#: src/Integrations/MediaApi.php:138
+msgid "Requires read_post and edit_post for this attachment."
+msgstr ""
+
+#: src/Integrations/MediaApi.php:142
 msgid "Update attachment title, alternative text, caption or description."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:148
+#: src/Integrations/MediaApi.php:146
 msgid "Requires edit_post for this attachment."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:152
+#: src/Integrations/MediaApi.php:150
 msgid "Move media to a folder; destination zero removes the folder assignment."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:160
+#: src/Integrations/MediaApi.php:158
 msgid "Requires edit_post for every attachment being moved."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:164
+#: src/Integrations/MediaApi.php:162
 msgid "Permanently delete media and their files, returning a result for each ID."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:179
+#: src/Integrations/MediaApi.php:177
 msgid "Requires delete_post per existing attachment. Refusals are reported per item; absent attachments count as deleted."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:186
+#: src/Integrations/MediaApi.php:184
 msgid "Get an authenticated download URL for an attachment file or image variant."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:192
+#: src/Integrations/MediaApi.php:190
 msgid "Requires read_post for this attachment, including when the returned download URL is used."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:311
+#: src/Integrations/MediaApi.php:210
+msgid "Public HTTP or HTTPS URL. Use this instead of content_base64."
+msgstr ""
+
+#: src/Integrations/MediaApi.php:216
+msgid "Base64-encoded file contents. Requires filename; use this instead of source_url."
+msgstr ""
+
+#: src/Integrations/MediaApi.php:222
+msgid "Filename including its extension. Required for base64; optional for URL uploads."
+msgstr ""
+
+#: src/Integrations/MediaApi.php:386
 msgid "Pass at least one metadata field to update."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:369
+#: src/Integrations/MediaApi.php:448
 msgid "Attachment deletion is not permitted."
 msgstr ""
 
-#: src/Integrations/MediaApi.php:380
+#: src/Integrations/MediaApi.php:459
 msgid "Attachment deletion failed."
 msgstr ""
 
-#: src/Integrations/PluginApi.php:35
+#: src/Integrations/PluginApi.php:43
 msgid "Read FoldSnap and WordPress versions, media and folder counts."
 msgstr ""
 
-#: src/Integrations/SettingsApi.php:63
+#: src/Integrations/SettingsApi.php:75
 msgid "Read the site resync schedule, timezone and next run."
 msgstr ""
 
-#: src/Integrations/SettingsApi.php:71
+#: src/Integrations/SettingsApi.php:83
 msgid "Update the site resync schedule, preserving omitted fields."
 msgstr ""
 
-#: src/Integrations/SettingsApi.php:101
+#: src/Integrations/SettingsApi.php:117
 msgid "Pass at least one schedule setting to update."
 msgstr ""
 
-#: src/Models/FolderModel.php:247
-#: assets/js/foldsnap-admin.js:10
-#: assets/js/foldsnap-admin.js:21
+#: src/Models/FolderModel.php:249
+#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:23
 msgid "Root"
 msgstr ""
 
@@ -458,7 +525,7 @@ msgstr ""
 msgid "Editor backup: %s"
 msgstr ""
 
-#: src/Services/CountersRecalculator.php:72
+#: src/Services/CountersRecalculator.php:74
 msgid "Not recorded yet"
 msgstr ""
 
@@ -486,57 +553,57 @@ msgstr ""
 msgid "Unable to load the attachments in this folder."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:55
+#: src/Services/FolderDeletionService.php:57
 msgid "Choose how to handle the media files."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:63
+#: src/Services/FolderDeletionService.php:65
 msgid "You cannot edit one or more of the selected attachments."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:84
+#: src/Services/FolderDeletionService.php:86
 msgid "Some folders could not be deleted. Reload the Media Library before trying again."
 msgstr ""
 
-#: src/Services/FolderDeletionService.php:106
+#: src/Services/FolderDeletionService.php:108
 msgid "Select an existing folder to delete."
 msgstr ""
 
-#: src/Services/FolderRepository.php:123
+#: src/Services/FolderRepository.php:125
 msgid "Existing folders could not be read."
 msgstr ""
 
-#: src/Services/FolderRepository.php:258
+#: src/Services/FolderRepository.php:260
 msgid "The folder hierarchy could not be loaded."
 msgstr ""
 
-#: src/Services/FolderRepository.php:546
+#: src/Services/FolderRepository.php:548
 msgid "Parent folder ID must not be negative."
 msgstr ""
 
-#: src/Services/FolderRepository.php:552
+#: src/Services/FolderRepository.php:554
 msgid "A folder cannot be moved into itself or one of its descendants."
 msgstr ""
 
-#: src/Services/FolderRepository.php:651
+#: src/Services/FolderRepository.php:653
 msgid "Folders must share a parent to be reordered."
 msgstr ""
 
-#: src/Services/FolderRepository.php:662
-#: src/Services/FolderRepository.php:675
+#: src/Services/FolderRepository.php:664
+#: src/Services/FolderRepository.php:677
 msgid "Folder order could not be resolved."
 msgstr ""
 
-#: src/Services/FolderRepository.php:667
+#: src/Services/FolderRepository.php:669
 msgid "Invalid folder insertion position."
 msgstr ""
 
-#: src/Services/FolderRepository.php:776
-#: src/Services/MediaFolderAssignmentService.php:191
+#: src/Services/FolderRepository.php:778
+#: src/Services/MediaFolderAssignmentService.php:194
 msgid "Root folder cannot be modified."
 msgstr ""
 
-#: src/Services/FolderRepository.php:794
+#: src/Services/FolderRepository.php:796
 msgid "Folder name cannot be empty."
 msgstr ""
 
@@ -556,83 +623,111 @@ msgstr ""
 msgid "This download belongs to another user or is no longer permitted."
 msgstr ""
 
-#: src/Services/Integrations/MediaService.php:185
+#: src/Services/Integrations/MediaService.php:201
 msgid "This attachment file is unavailable locally."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:32
+#: src/Services/Integrations/UploadService.php:40
 msgid "Provide exactly one upload source."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:38
+#: src/Services/Integrations/UploadService.php:46
 msgid "Uploads are disabled on this site."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:47
+#: src/Services/Integrations/UploadService.php:55
 msgid "Provide a publicly reachable HTTP or HTTPS upload URL."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:56
+#: src/Services/Integrations/UploadService.php:64
 msgid "The upload URL could not be downloaded."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:62
+#: src/Services/Integrations/UploadService.php:70
 msgid "The upload file is unreadable or exceeds the upload limit."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:70
+#: src/Services/Integrations/UploadService.php:78
 msgid "Provide a filename and contents within the upload limit."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:75
+#: src/Services/Integrations/UploadService.php:83
 msgid "Invalid base64 upload contents."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:104
+#: src/Services/Integrations/UploadService.php:90
 msgid "The file is empty or exceeds the upload limit."
 msgstr ""
 
-#: src/Services/Integrations/UploadService.php:108
+#: src/Services/Integrations/UploadService.php:121
 msgid "This upload file type is not allowed."
 msgstr ""
 
-#: src/Services/MediaFolderAssignmentService.php:109
+#: src/Services/MediaFolderAssignmentService.php:112
 msgid "Some media could not be assigned to the folder."
 msgstr ""
 
-#: src/Services/MediaFolderAssignmentService.php:265
+#: src/Services/MediaFolderAssignmentService.php:268
 msgid "No valid media IDs provided."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:63
+#: src/Services/MediaReplacementService.php:33
+msgid "Restore this attachment from the trash before replacing it."
+msgstr ""
+
+#: src/Services/MediaReplacementService.php:42
+msgid "Only local files in the uploads directory can be replaced."
+msgstr ""
+
+#: src/Services/MediaReplacementService.php:47
+msgid "The file is empty or exceeds the upload size limit."
+msgstr ""
+
+#: src/Services/MediaReplacementService.php:55
+msgid "Choose a file in the same format as the original."
+msgstr ""
+
+#: src/Services/MediaReplacementService.php:67
+msgid "Another replacement is in progress for this file."
+msgstr ""
+
+#: src/Services/MediaReplacementService.php:85
+msgid "WordPress changed the image format during processing."
+msgstr ""
+
+#: src/Services/MediaReplacementService.php:146
+msgid "A previous image size could not be preserved. The original files are unchanged."
+msgstr ""
+
+#: src/Services/MediaZipImportService.php:69
 msgid "The destination folder no longer exists."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:67
+#: src/Services/MediaZipImportService.php:73
 msgid "The file could not be opened as a valid ZIP archive."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:94
+#: src/Services/MediaZipImportService.php:100
 msgid "The ZIP archive contains an unreadable or encrypted entry."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:105
+#: src/Services/MediaZipImportService.php:111
 msgid "The ZIP archive contains an unsafe file or folder path."
 msgstr ""
 
 #. translators: %d: Maximum number of files allowed in one ZIP import.
-#: src/Services/MediaZipImportService.php:115
+#: src/Services/MediaZipImportService.php:121
 #, php-format
 msgid "The ZIP archive can contain at most %d file."
 msgid_plural "The ZIP archive can contain at most %d files."
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/Services/MediaZipImportService.php:126
+#: src/Services/MediaZipImportService.php:132
 msgid "The ZIP archive contains too many folders or levels of nesting."
 msgstr ""
 
-#: src/Services/MediaZipImportService.php:138
+#: src/Services/MediaZipImportService.php:144
 msgid "The ZIP archive contains no files or folders to import."
 msgstr ""
 
@@ -640,9 +735,17 @@ msgstr ""
 msgid "Choose a valid resync frequency, time and weekday."
 msgstr ""
 
+#: src/Services/ReplacementMetadata.php:52
+msgid "The media file could not be read."
+msgstr ""
+
+#: src/Services/ReplacementMetadata.php:73
+msgid "WordPress could not process the replacement image."
+msgstr ""
+
 #: src/Services/TaxonomyService.php:81
-#: assets/js/foldsnap-admin.js:10
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:23
 msgid "Folders"
 msgstr ""
 
@@ -651,9 +754,9 @@ msgid "Folder"
 msgstr ""
 
 #: src/Services/TaxonomyService.php:83
-#: assets/js/foldsnap-admin.js:16
-#: assets/js/foldsnap-admin.js:19
+#: assets/js/foldsnap-admin.js:17
 #: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Add folder"
 msgstr ""
 
@@ -669,78 +772,78 @@ msgstr ""
 msgid "No folders found"
 msgstr ""
 
-#: src/Services/TpImport/FolderResolver.php:52
+#: src/Services/TpImport/FolderResolver.php:54
 msgid "Imported folder identities could not be read."
 msgstr ""
 
-#: src/Services/TpImport/FolderResolver.php:66
+#: src/Services/TpImport/FolderResolver.php:68
 msgid "The imported folder identity could not be saved. Retry the import."
 msgstr ""
 
-#: src/Services/TpImport/ImportProgress.php:123
+#: src/Services/TpImport/ImportProgress.php:131
 msgid "Import progress could not be saved. Retry the import."
 msgstr ""
 
-#: src/Services/TpImport/ImportProgress.php:138
-#: src/Services/TpImport/ImportProgress.php:143
-#: src/Services/TpImport/ImportProgress.php:158
+#: src/Services/TpImport/ImportProgress.php:148
+#: src/Services/TpImport/ImportProgress.php:153
+#: src/Services/TpImport/ImportProgress.php:168
 msgid "Saved import progress is invalid."
 msgstr ""
 
-#: src/Services/TpImport/SourceFolder.php:30
+#: src/Services/TpImport/SourceFolder.php:32
 msgid "The source contains an invalid folder."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:42
+#: src/Services/TpImport/TpImportService.php:44
 msgid "Import source identifiers must be unique."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:120
+#: src/Services/TpImport/TpImportService.php:122
 msgid "An import is already in progress. Reload the page to resume it."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:127
+#: src/Services/TpImport/TpImportService.php:129
 msgid "This import is no longer current. Reload the page to continue."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:175
+#: src/Services/TpImport/TpImportService.php:179
 msgid "The selected import source is unavailable or unsupported."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:191
+#: src/Services/TpImport/TpImportService.php:195
 msgid "The source contains duplicate folder identities."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:208
+#: src/Services/TpImport/TpImportService.php:212
 msgid "The source folder hierarchy contains a cycle or a missing parent."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:233
+#: src/Services/TpImport/TpImportService.php:239
 msgid "Existing media assignments could not be read."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:239
+#: src/Services/TpImport/TpImportService.php:245
 msgid "The import source returned an invalid attachment page."
 msgstr ""
 
-#: src/Services/TpImport/TpImportService.php:278
+#: src/Services/TpImport/TpImportService.php:284
 msgid "Another import request is running, or the import lock could not be acquired. Retry shortly."
 msgstr ""
 
-#: src/TpSupport/FileBird/FileBirdImportAdapter.php:41
+#: src/TpSupport/FileBird/FileBirdImportAdapter.php:47
 msgid "FileBird imports the shared tree, or your own tree when per-user folders are enabled."
 msgstr ""
 
-#: src/TpSupport/RealMediaLibrary/RealMediaLibraryImportAdapter.php:41
+#: src/TpSupport/RealMediaLibrary/RealMediaLibraryImportAdapter.php:47
 msgid "Shortcuts, which show the same file in additional folders, are not imported. Only original media assignments are imported."
 msgstr ""
 
-#: src/TpSupport/RealMediaLibrary/RealMediaLibraryImportAdapter.php:42
+#: src/TpSupport/RealMediaLibrary/RealMediaLibraryImportAdapter.php:48
 msgid "Collections and galleries become ordinary folders."
 msgstr ""
 
 #: views/page/settings.php:25
-#: views/page/settings.php:120
+#: views/page/settings.php:122
 msgid "Disabled"
 msgstr ""
 
@@ -822,331 +925,343 @@ msgstr ""
 msgid "Maximum files per ZIP import"
 msgstr ""
 
-#: views/page/settings.php:110
+#: views/page/settings.php:111
 msgid "Increase this limit to import more files at once. Large imports may time out depending on your server."
 msgstr ""
 
-#: views/page/settings.php:115
+#: views/page/settings.php:117
 msgid "Abilities"
 msgstr ""
 
-#: views/page/settings.php:123
+#: views/page/settings.php:125
 msgid "Enabled"
 msgstr ""
 
-#: views/page/settings.php:126
+#: views/page/settings.php:128
 msgid "Enabled — including sensitive actions"
 msgstr ""
 
-#: views/page/settings.php:130
-msgid "Sensitive actions include deleting folders and media or changing the resync schedule. User permissions still apply."
+#: views/page/settings.php:132
+msgid "Sensitive actions include replacing files, deleting folders or media and changing the resync schedule."
 msgstr ""
 
-#: views/page/settings.php:138
+#: views/page/settings.php:140
 msgid "Save settings"
 msgstr ""
 
-#: views/page/settings.php:143
+#: views/page/settings.php:145
 msgid "Maintenance"
 msgstr ""
 
-#: views/page/settings.php:145
+#: views/page/settings.php:147
 msgid "Recalculate folder counts and storage totals if the numbers look incorrect. Your files and folders will not be changed."
 msgstr ""
 
-#: views/page/settings.php:150
+#: views/page/settings.php:152
 msgid "Recount folders"
 msgstr ""
 
-#: views/page/settings.php:153
+#: views/page/settings.php:155
 msgid "Import from other plugins"
 msgstr ""
 
-#: views/page/settings.php:155
+#: views/page/settings.php:157
 msgid "Choose a plugin to import its folder structure and place media in the corresponding FoldSnap folders."
 msgstr ""
 
-#: views/page/settings.php:156
+#: views/page/settings.php:158
 msgid "FoldSnap reuses matching folders and skips media that already have a FoldSnap folder."
 msgstr ""
 
-#: views/page/settings.php:159
+#: views/page/settings.php:161
 msgid "You can resume an interrupted import. Your files and their URLs stay the same."
 msgstr ""
 
-#: views/page/settings.php:160
+#: views/page/settings.php:162
 msgid "Wait until the import finishes before reorganizing folders or media in the source plugin."
 msgstr ""
 
-#: views/page/settings.php:173
+#: views/page/settings.php:175
 msgid "Import source"
-msgstr ""
-
-#. translators: %s: source plugin name.
-#: views/page/settings.php:178
-#, php-format
-msgid "Import data from %s is available on this site."
 msgstr ""
 
 #. translators: %s: source plugin name.
 #: views/page/settings.php:180
 #, php-format
+msgid "Import data from %s is available on this site."
+msgstr ""
+
+#. translators: %s: source plugin name.
+#: views/page/settings.php:182
+#, php-format
 msgid "No importable data from %s was found on this site."
 msgstr ""
 
-#: views/page/settings.php:199
+#: views/page/settings.php:201
 #: assets/js/foldsnap-settings.js:2
 msgid "Import folders"
 msgstr ""
 
-#: views/page/settings.php:199
+#: views/page/settings.php:201
 #: assets/js/foldsnap-settings.js:2
 msgid "Resume import"
 msgstr ""
 
-#: views/page/settings.php:203
+#: views/page/settings.php:205
 msgid "JavaScript is required to run the import in batches."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:1
+#. translators: %s: folder name.
+#: assets/js/foldsnap-admin.js:2
+#, js-format
+msgid "Unpin %s from Quick Access"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:2
+msgid "Quick Access"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:2
 msgid "Import media from ZIP"
 msgstr ""
 
 #. translators: %s: chosen folder path.
-#: assets/js/foldsnap-admin.js:2
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:3
+#: assets/js/foldsnap-admin.js:11
 #, js-format
 msgid "Destination: %s"
 msgstr ""
 
 #. translators: 1: files imported, 2: folders created, 3: entries skipped.
-#: assets/js/foldsnap-admin.js:3
+#: assets/js/foldsnap-admin.js:4
 #, js-format
 msgid "Files imported: %1$d. Folders created: %2$d. Entries skipped: %3$d."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:3
+#: assets/js/foldsnap-admin.js:4
 msgid "Done"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:3
+#: assets/js/foldsnap-admin.js:4
 msgid "The ZIP import failed."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:3
+#: assets/js/foldsnap-admin.js:4
 msgid "ZIP archive"
 msgstr ""
 
 #. translators: %s: maximum archive upload size.
-#: assets/js/foldsnap-admin.js:4
+#: assets/js/foldsnap-admin.js:5
 #, js-format
 msgid "Folder structure is preserved. Maximum ZIP size: %s."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:4
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:5
 #: assets/js/foldsnap-admin.js:11
-#: assets/js/foldsnap-admin.js:16
-#: assets/js/foldsnap-admin.js:18
+#: assets/js/foldsnap-admin.js:12
+#: assets/js/foldsnap-admin.js:17
 #: assets/js/foldsnap-admin.js:19
+#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:22
+#: assets/js/foldsnap-admin.js:23
 msgid "Cancel"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:4
+#: assets/js/foldsnap-admin.js:5
 msgid "Importing…"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:4
+#: assets/js/foldsnap-admin.js:5
 msgid "Import ZIP"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:4
+#: assets/js/foldsnap-admin.js:5
 msgid "Choose the upload folder in the sidebar."
 msgstr ""
 
 #. translators: %s: destination folder path.
-#: assets/js/foldsnap-admin.js:5
+#: assets/js/foldsnap-admin.js:6
 #, js-format
 msgid "Drop files to upload to %s"
 msgstr ""
 
 #. translators: %s: destination folder path.
-#: assets/js/foldsnap-admin.js:6
+#: assets/js/foldsnap-admin.js:7
 #, js-format
 msgid "Upload files to %s"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:6
+#: assets/js/foldsnap-admin.js:7
 msgid "Direct media"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:6
+#: assets/js/foldsnap-admin.js:7
 msgid "Total media"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:6
+#: assets/js/foldsnap-admin.js:7
 msgid "Original uploads"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:6
+#: assets/js/foldsnap-admin.js:7
 msgid "Physical files"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:6
+#: assets/js/foldsnap-admin.js:7
 msgid "Totals include subfolders."
 msgstr ""
 
 #. translators: %d: recursive media count.
-#: assets/js/foldsnap-admin.js:7
+#: assets/js/foldsnap-admin.js:8
 #, js-format
 msgid "%d media including subfolders"
 msgstr ""
 
 #. translators: %d: direct media count.
-#: assets/js/foldsnap-admin.js:8
+#: assets/js/foldsnap-admin.js:9
 #, js-format
 msgid "%d direct media"
 msgstr ""
 
 #. translators: %s: formatted physical size.
-#: assets/js/foldsnap-admin.js:9
+#: assets/js/foldsnap-admin.js:10
 #, js-format
 msgid "Total size: %s"
 msgstr ""
 
 #. translators: %s: formatted original size.
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 #, js-format
 msgid "Original uploads: %s"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Folders could not be loaded."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Selected destination"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Destination folder path"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Find destination folder"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Search results"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:23
 msgid "Up one level"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Open a folder to select it as the destination."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "No folders found here."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Previous page"
 msgstr ""
 
 #. translators: 1: current page, 2: total pages.
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 #, js-format
 msgid "Page %1$d of %2$d"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Next page"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Move failed. Please try again."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Move here"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:10
+#: assets/js/foldsnap-admin.js:11
 msgid "Download details could not be loaded."
 msgstr ""
 
 #. translators: <folder/>: folder name.
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Download folder <folder/>"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Include all variants"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Original uploads, resized images and editor backups."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Only the original upload for each media item."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:12
+#: assets/js/foldsnap-admin.js:21
 msgid "Include subfolders"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Download the entire folder tree, preserving its structure."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Download only files directly in this folder."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Calculating download…"
 msgstr ""
 
 #. translators: 1: number of files, 2: formatted file size.
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 #, js-format
 msgid "Files: %1$d · Total size: %2$s"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Size before ZIP compression."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Files unavailable on this site are excluded."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Download ZIP"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:11
+#: assets/js/foldsnap-admin.js:12
 msgid "Folder contents could not be loaded."
 msgstr ""
 
 #. translators: <folder/>: folder name.
-#: assets/js/foldsnap-admin.js:12
+#: assets/js/foldsnap-admin.js:13
 msgid "Delete folder <folder/>"
 msgstr ""
 
 #. translators: <folders/>: subfolder count; <media/>: media file count.
-#: assets/js/foldsnap-admin.js:13
+#: assets/js/foldsnap-admin.js:14
 msgid "This folder contains <folders/> and <media/>."
 msgstr ""
 
 #. translators: %d: number of descendant folders.
-#: assets/js/foldsnap-admin.js:14
+#: assets/js/foldsnap-admin.js:15
 #, js-format
 msgid "%d subfolder"
 msgid_plural "%d subfolders"
@@ -1154,221 +1269,294 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. translators: %d: number of media files in the complete folder tree.
-#: assets/js/foldsnap-admin.js:15
+#: assets/js/foldsnap-admin.js:16
 #, js-format
 msgid "%d media file"
 msgid_plural "%d media files"
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/foldsnap-admin.js:15
+#: assets/js/foldsnap-admin.js:16
 msgid "Loading folder contents…"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:15
+#: assets/js/foldsnap-admin.js:16
 msgid "Move media files to Root"
 msgstr ""
 
 #. translators: <strong> highlights the action label.
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "<strong>Delete media files permanently.</strong> All media files in this folder and its subfolders will be permanently lost. This action cannot be undone."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Folder could not be deleted."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Delete folder and media permanently"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Delete folder"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Folder actions"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Upload images"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
-#: assets/js/foldsnap-admin.js:18
+#: assets/js/foldsnap-admin.js:17
+#: assets/js/foldsnap-admin.js:19
 msgid "Rename"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
+msgid "Unpin from Quick Access"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:17
+msgid "Pin to Quick Access"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:17
 msgid "Download…"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Delete"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Folder could not be renamed."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Drag to reorder"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Collapse"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Expand"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
+#: assets/js/foldsnap-admin.js:17
 msgid "Root folder"
 msgstr ""
 
 #. translators: %s: folder name.
-#: assets/js/foldsnap-admin.js:16
+#. translators: %s: media filename.
+#: assets/js/foldsnap-admin.js:17
+#: assets/js/foldsnap-admin.js:24
 #, js-format
 msgid "Actions for %s"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:16
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:17
+#: assets/js/foldsnap-admin.js:23
 msgid "Load more folders"
 msgstr ""
 
 #. translators: <folder/>: folder name.
-#: assets/js/foldsnap-admin.js:17
+#: assets/js/foldsnap-admin.js:18
 msgid "Move folder <folder/>"
 msgstr ""
 
 #. translators: <folder/>: folder name.
-#: assets/js/foldsnap-admin.js:18
+#: assets/js/foldsnap-admin.js:19
 msgid "Rename folder <folder/>"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:18
 #: assets/js/foldsnap-admin.js:19
+#: assets/js/foldsnap-admin.js:20
 msgid "Folder name"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:18
+#: assets/js/foldsnap-admin.js:19
 msgid "Folder could not be created. Please try again."
 msgstr ""
 
 #. translators: <folder/>: parent folder name.
-#: assets/js/foldsnap-admin.js:19
+#: assets/js/foldsnap-admin.js:20
 msgid "Add folder in <folder/>"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:19
+#: assets/js/foldsnap-admin.js:20
 msgid "Enter folder name…"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:19
+#: assets/js/foldsnap-admin.js:20
 msgid "No folders match your search."
 msgstr ""
 
 #. translators: %d: total number of matching folders.
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 #, js-format
 msgid "%d folders found"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Load more"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Search folders"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Search folders…"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Show folders in media area"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Show media count"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Show size"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Include subfolders in the media counts and sizes shown next to each folder."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Use disk space"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Includes generated images and editor backups. Turn off to show original upload sizes."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Settings: All Media active"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Settings"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "All Media"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Show all media, regardless of folder."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Use the folder actions menu to move or reorder folders without dragging."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
 msgid "Folder could not be moved. Please try again."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:22
+msgid "Replace file"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:21
+msgid "The file could not be replaced."
+msgstr ""
+
+#. translators: %s: current filename.
+#: assets/js/foldsnap-admin.js:22
+#, js-format
+msgid "Current file: %s"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:22
+msgid "Choose a new file in the same format. The filename, URL and folder will stay the same."
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:22
+msgid "New file"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:22
+msgid "This replaces the file everywhere it is used on this site and removes previous image edits."
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:22
+msgid "The page will reload. Save any unsaved changes first."
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:22
 msgid "Folder changed. Reload to view its path."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:22
 msgid "Select media first using Bulk select or the list checkboxes."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:20
+#: assets/js/foldsnap-admin.js:22
 msgid "Move media to folder"
 msgstr ""
 
 #. translators: 1: media count, 2: destination folder path.
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:23
 #, js-format
 msgid "%1$d item moved to %2$s."
 msgid_plural "%1$d items moved to %2$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:23
+msgid "Restore from Trash"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "Move to Trash"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "Delete permanently"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "Deleting this file from your site cannot be undone."
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "Media actions"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "View media file"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "Edit more details"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
+msgid "Download file"
+msgstr ""
+
+#: assets/js/foldsnap-admin.js:23
 msgid "Retry"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:23
 msgid "Loading folder…"
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:24
 msgid "You can also drag selected media onto a folder."
 msgstr ""
 
-#: assets/js/foldsnap-admin.js:21
+#: assets/js/foldsnap-admin.js:24
 msgid "Move selected media…"
 msgstr ""
 

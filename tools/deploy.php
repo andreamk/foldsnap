@@ -44,6 +44,8 @@ final class Deploy
     private const REQUIRED_SCRIPTS = [
         'assets/js/foldsnap-admin.js',
         'assets/js/foldsnap-admin.asset.php',
+        'assets/js/foldsnap-feedback.js',
+        'assets/js/foldsnap-feedback.asset.php',
         'assets/js/foldsnap-settings.js',
         'assets/js/foldsnap-settings.asset.php',
         'assets/js/foldsnap-dragdrop.js',

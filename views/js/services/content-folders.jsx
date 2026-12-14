@@ -1,4 +1,5 @@
 import { createRoot } from '@wordpress/element';
+import withMediaActions from './media-actions';
 import ContentFolders from '../components/ContentFolders';
 
 const PATCH_FLAG = '__foldsnapContentFoldersPatched';
@@ -23,14 +24,17 @@ export default function initContentFolders() {
 	}
 	const createAttachments = Browser.prototype.createAttachments;
 	Browser.prototype.createAttachments = function ( ...args ) {
-		const result = createAttachments.apply( this, args );
 		if (
 			! this.collection?.props ||
 			this.collection instanceof media.model.Selection
 		) {
-			return result;
+			return createAttachments.apply( this, args );
 		}
-		// Only queryable libraries participate in media-to-folder dragging.
+		// Extend this browser's tile class only. Selection and ordering views stay native.
+		this.options.AttachmentView = withMediaActions(
+			this.options.AttachmentView || media.view.Attachment.Library
+		);
+		const result = createAttachments.apply( this, args );
 		this.el.classList.add( 'foldsnap-folder-browser' );
 		const browser = this;
 		const wrapper = this.attachmentsWrapper.el;

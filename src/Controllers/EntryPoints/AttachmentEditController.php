@@ -39,6 +39,7 @@ final class AttachmentEditController extends AbstractController
      */
     protected function registerHooks(): void
     {
+        add_filter('media_row_actions', [$this, 'addReplaceAction'], 10, 2);
         add_action('attachment_submitbox_misc_actions', [$this, 'renderFolderPath']);
         add_filter('wp_prepare_attachment_for_js', [$this, 'addStorageDetails'], 10, 2);
         add_action('attachment_submitbox_misc_actions', [$this, 'renderStorageDetails']);
@@ -74,6 +75,52 @@ final class AttachmentEditController extends AbstractController
     public function renderStorageDetails(WP_Post $post): void
     {
         echo wp_kses_post($this->getStorageDetailsHtml($post));
+        $button = $this->getReplaceButton($post);
+        if ('' !== $button) {
+            echo '<div class="misc-pub-section foldsnap-replace-action">' . wp_kses_post($button) . '</div>';
+        }
+    }
+
+    /**
+     * Add the replacement link to the native Media Library list actions.
+     *
+     * @param array<string,string> $actions Existing links.
+     * @param WP_Post              $post    Attachment post.
+     *
+     * @return array<string,string>
+     */
+    public function addReplaceAction(array $actions, WP_Post $post): array
+    {
+        $button = $this->getReplaceButton($post);
+        if ('' !== $button) {
+            $actions['foldsnap_replace'] = $button;
+        }
+        return $actions;
+    }
+
+    /**
+     * Build the shared control for list rows and Edit Media.
+     *
+     * @param WP_Post $post Attachment post.
+     *
+     * @return string
+     */
+    private function getReplaceButton(WP_Post $post): string
+    {
+        if (
+            'attachment' !== $post->post_type || 'trash' === $post->post_status ||
+            !current_user_can('upload_files') || !current_user_can('edit_post', $post->ID)
+        ) {
+            return '';
+        }
+
+        return sprintf(
+            '<button type="button" class="button-link foldsnap-replace-file" data-media-id="%d" data-filename="%s" data-mime="%s">%s</button>',
+            absint($post->ID),
+            esc_attr(wp_basename((string) get_attached_file($post->ID))),
+            esc_attr($post->post_mime_type),
+            esc_html__('Replace media file…', 'foldsnap')
+        );
     }
 
     /**

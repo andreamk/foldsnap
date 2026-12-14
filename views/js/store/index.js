@@ -39,6 +39,7 @@ if ( typeof window !== 'undefined' ) {
 
 	const initial = getInitialPreferences();
 	dispatch( STORE_NAME ).hydrate( {
+		pinnedIds: initial[ PREF_KEYS.PINNED_FOLDERS ],
 		expandedIds: restoreExpandedFolders(
 			initial[ PREF_KEYS.EXPANDED_FOLDERS ]
 		),
@@ -49,6 +50,7 @@ if ( typeof window !== 'undefined' ) {
 		),
 	} );
 
+	let lastPins = select( STORE_NAME ).getPinnedIds();
 	let lastExpandedIds = select( STORE_NAME ).getExpandedIds?.() ?? [];
 	let lastAllMediaActive = select( STORE_NAME ).isAllMediaActive?.() ?? false;
 	let lastSelectedFolderId =
@@ -67,6 +69,11 @@ if ( typeof window !== 'undefined' ) {
 				}
 			}
 			lastDisplayPreferences = displayPreferences;
+		}
+		const pinned = select( STORE_NAME ).getPinnedIds();
+		if ( pinned !== lastPins ) {
+			lastPins = pinned;
+			savePreference( PREF_KEYS.PINNED_FOLDERS, pinned );
 		}
 		const expandedIds = select( STORE_NAME ).getExpandedIds?.();
 		if ( Array.isArray( expandedIds ) && expandedIds !== lastExpandedIds ) {

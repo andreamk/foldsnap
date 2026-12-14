@@ -11,11 +11,13 @@ declare(strict_types=1);
 namespace FoldSnap\Core\Controllers;
 
 use FoldSnap\Controllers\EntryPoints\AttachmentEditController;
+use FoldSnap\Controllers\EntryPoints\FeedbackNoticeController;
 use FoldSnap\Controllers\EntryPoints\FolderDownloadController;
 use FoldSnap\Controllers\EntryPoints\MediaLibraryController;
 use FoldSnap\Controllers\Pages\MainPageController;
 use FoldSnap\Controllers\REST\RestFolderMutationsController;
 use FoldSnap\Controllers\REST\RestFoldersController;
+use FoldSnap\Controllers\REST\RestMediaReplaceController;
 use FoldSnap\Controllers\REST\RestMediaZipImportController;
 use FoldSnap\Controllers\REST\RestUserPreferencesController;
 use FoldSnap\Controllers\REST\RestTpImportController;
@@ -373,6 +375,7 @@ final class Ctrl extends AbstractSingleton
         $controllers = [
             RestFoldersController::class,
             RestFolderMutationsController::class,
+            RestMediaReplaceController::class,
             RestMediaZipImportController::class,
             RestUserPreferencesController::class,
             RestTpImportController::class,
@@ -391,6 +394,10 @@ final class Ctrl extends AbstractSingleton
      */
     public function registerScreenControllers(WP_Screen $screen): void
     {
+        FeedbackNoticeController::getInstance()->register();
+        if ('upload' === $screen->id) {
+            $this->registerAttachmentController();
+        }
         if (in_array($screen->id, ['upload', 'media'], true) || 'post' === $screen->base) {
             MediaLibraryController::getInstance()->register();
         }

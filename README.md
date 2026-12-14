@@ -7,13 +7,19 @@
 
 FoldSnap adds folders to the WordPress Media Library while keeping attachments in their normal WordPress storage. Folder management operates within each site, including sites in a multisite network.
 
-[FoldSnap on WordPress.org](https://wordpress.org/plugins/foldsnap/)
+[FoldSnap on WordPress.org](https://wordpress.org/plugins/foldsnap/) · [Try the live demo](https://playground.wordpress.net/?storage=temp&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Ffoldsnap%2Fblueprint.json)
 
 ![Photography Archive folders in the WordPress Media Library](wordpress-org/screenshot-1.png)
 
-This is an actively maintained WordPress plugin with a PHP backend and a React interface.
+## Working with media
 
-WordPress Abilities and WP-CLI expose folder and media management, uploads, downloads, scheduling and maintenance to integrations.
+- **Quick Access** — Choose **Pin to Quick Access** from a folder’s menu. Open a pinned folder or drag files onto its shortcut below the tree. Each user has their own shortcuts.
+- **Media actions** — Right-click a thumbnail, use the three dots or press Shift+F10 in the Media Library grid or a WordPress media picker. The menu offers view, edit, download, replace and delete actions according to your permissions.
+- **Replace media file** — Upload a file of the same format while keeping its attachment ID, main URL, folder and alt text. FoldSnap also preserves the filenames of local image sizes tracked by WordPress. Replacing an image removes its previous edits.
+
+In the Playground demo, open **Gardens** from Quick Access to jump straight to **Landscapes → Gardens**. To try filing a photo, drag **Daffodils** from **Root** onto the **Gardens** shortcut.
+
+WordPress Abilities and WP-CLI expose folder and media management, uploads, file replacement, downloads, scheduling and maintenance to integrations.
 
 ## Development
 

@@ -4,15 +4,15 @@ Tags: media library folders, media folders, media library, folders, file manager
 Requires at least: 7.1
 Tested up to: 7.2
 Requires PHP: 8.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Organize the Media Library into folders, move files in bulk, and see how much space each folder uses. Keep the same media URLs throughout your site.
+Organize your Media Library into folders, pin favorites to Quick Access, move files in bulk and replace media without changing URLs.
 
 == Description ==
 
-FoldSnap adds virtual folders to the WordPress Media Library. File your uploads by client, project, or campaign, then open the same folder when choosing an image in the editor. Moving a file between folders keeps its location on disk and its URL, so images already in use stay where you published them.
+FoldSnap adds virtual folders to the WordPress Media Library. Group uploads by client, project, or campaign. Pin your most used folders to Quick Access and open the same shortcuts when choosing an image in the editor. Moving a file between folders keeps its location on disk and its URL, so images already in use stay where you published them.
 
 All features are free. You can create as many folders and levels as you need. FoldSnap runs on your WordPress site without an account, ads, or usage tracking.
 
@@ -20,9 +20,15 @@ All features are free. You can create as many folders and levels as you need. Fo
 
 * Create, rename, and move folders in the sidebar. Drag a folder between its neighbors to reorder it, or onto another folder to nest it there.
 * Move files individually or in bulk. Drag a selection from the grid, use the checkboxes in list view, or choose a destination by name. You can also move a file while viewing its attachment details.
+* Choose **Pin to Quick Access** from a folder’s menu. Click the shortcut below the tree to reveal a nested folder, or drag files onto it to move them there. Each editor has their own shortcuts.
 * Search folders by name and see the full path for every match. If two clients each have a folder called Logos, the search results show which one belongs to whom.
 * Browse subfolders as tiles above the media, or use the sidebar to switch branches. Drop files onto a tile to move them. **Root** shows the media still waiting to be filed. **All Media** shows the whole library.
 * Set up your own view. FoldSnap remembers your selected folder, expanded branches, sidebar width, and choice of counts and sizes. The folder tree is shared with other editors on the site, and each editor keeps their own display preferences.
+
+= Work with individual files =
+
+* **Media actions menu.** In the Media Library grid or a WordPress media picker, right-click a thumbnail, click its three dots or focus it and press Shift+F10. Depending on your permissions, you can view the file, edit its details, download it, replace it or delete it. Before permanent deletion, FoldSnap asks you to confirm the filename.
+* **Replace media file…** Choose a new file of the same format. You can also start from a row in list view, attachment details or the Edit Media screen. In the editor, the media picker stays open and your unsaved changes are preserved.
 
 = See what takes up space =
 
@@ -71,6 +77,7 @@ Run `wp foldsnap folder search Logos` to find a folder and its ID. These example
 
 * `wp foldsnap media list --folder_id=42 --include_subfolders --format=json` lists media throughout that branch for a script to process.
 * `wp foldsnap media upload ./brand-guide.pdf --folder_id=42` imports a local PDF straight into the folder.
+* `wp foldsnap media replace 123 ./new-guide.pdf` replaces the file for attachment 123 and keeps its URL.
 * `wp foldsnap folder download 42 --output=logos.zip` writes a ZIP of the folder's original uploads and its subfolders.
 
 = Connect applications through WordPress Abilities =
@@ -83,7 +90,7 @@ An application can look up Logos through the WordPress Abilities REST API with t
 
 The response lists matching folders with IDs and paths so the application can choose the right destination. An installed Model Context Protocol (MCP) adapter can expose the same abilities to an MCP client.
 
-Administrators choose the access mode under **Media > FoldSnap > Integrations**. By default integrations can organize and transfer media. Deleting folders or attachments and changing the maintenance schedule require the sensitive-actions mode. WordPress user permissions still apply, and administrators can switch Abilities off entirely.
+Administrators choose the access mode under **Media > FoldSnap > Integrations**. By default integrations can organize and transfer media. Replacing a file with `foldsnap/media-replace`, deleting folders or attachments and changing the maintenance schedule require the sensitive-actions mode. WordPress user permissions still apply, and administrators can switch Abilities off entirely.
 
 = Source code =
 
@@ -95,6 +102,16 @@ The [FoldSnap repository](https://github.com/andreamk/foldsnap) contains the ori
 2. Open **Media > Library**, choose **Add folder** in the sidebar, and give the folder a name. Drag in an existing item or select the folder before uploading a new file.
 
 == Frequently Asked Questions ==
+
+= What happens to existing posts when I replace a file? =
+
+The attachment keeps its ID, main URL, folder and alt text. WordPress regenerates image sizes. FoldSnap also tries to recreate older sizes still listed in the attachment metadata, even if your theme no longer uses them. If it cannot keep an existing local thumbnail URL, the replacement stops before changing the live files.
+
+FoldSnap does not rewrite post content or update copies stored elsewhere. Previous image edits and their backups are removed. Download a copy first if you want to keep the old file.
+
+= Does unpinning a folder delete its files? =
+
+No. **Unpin from Quick Access** removes only your shortcut. The folder, its files and other users’ shortcuts stay in place.
 
 = Can the same file appear in two folders? =
 
@@ -131,9 +148,14 @@ Yes. Each site organizes its own Media Library and manages its own folder tree a
 
 == Changelog ==
 
+= 1.1.0 =
+* [NEW] Replace a media file with another of the same format while keeping its URL, attachment ID, folder and alt text. File replacement is also available through WP-CLI and the WordPress Abilities API.
+* [NEW] Open the media actions menu from a thumbnail in the Media Library or media picker to view, edit, download, replace or delete a file.
+* [NEW] Pin folders to Quick Access below the folder tree. Open a favorite folder with one click or drag files onto its shortcut to move them.
+
 = 1.0.0 =
-* Organize the Media Library into searchable, nested folders. Move files in bulk without changing their URLs, and choose an upload folder in the Media Library or media picker.
-* See how many attachments and generated image files each folder contains and how much disk space they use. Recalculate totals on demand or on a schedule.
-* Download a folder and its subfolders as a ZIP, or import a ZIP to recreate its folders and add the files to the Media Library.
-* Import existing folders and media assignments from FileBird, Folders by Premio, and Real Media Library.
-* Manage folders, move media, and transfer files from WP-CLI or through the WordPress Abilities API.
+* [NEW] Organize the Media Library into searchable, nested folders. Move files in bulk without changing their URLs, and choose an upload folder in the Media Library or media picker.
+* [NEW] See how many attachments and generated image files each folder contains and how much disk space they use. Recalculate totals on demand or on a schedule.
+* [NEW] Download a folder and its subfolders as a ZIP, or import a ZIP to recreate its folders and add the files to the Media Library.
+* [NEW] Import existing folders and media assignments from FileBird, Folders by Premio, and Real Media Library.
+* [NEW] Manage folders, move media, and transfer files from WP-CLI or through the WordPress Abilities API.

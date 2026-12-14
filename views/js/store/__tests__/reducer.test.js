@@ -4,6 +4,34 @@ import reducer from '../reducer';
 const baseState = () => reducer( undefined, { type: '@@INIT' } );
 
 describe( 'reducer', () => {
+	it( 'keeps personal pins across rename and removes only deleted descendants', () => {
+		const pin = ( folderId ) => ( {
+			type: ACTION_TYPES.TOGGLE_PIN,
+			folderId,
+		} );
+		let state = reducer( baseState(), pin( 0 ) );
+		expect( state.pinnedIds ).toEqual( [] );
+		state = reducer( state, pin( 2 ) );
+		state = reducer( state, pin( 3 ) );
+		const unchanged = reducer( state, {
+			type: ACTION_TYPES.REMOVE_FOLDERS,
+			folderIds: [ 4 ],
+		} );
+		expect( unchanged.pinnedIds ).toBe( state.pinnedIds );
+		state = reducer( state, {
+			type: ACTION_TYPES.APPLY_PATH_TOTALS,
+			path: [ { id: 2, parent_id: 1, name: 'New name' } ],
+		} );
+		expect( state.pinnedIds ).toEqual( [ 2, 3 ] );
+		expect( state.foldersById[ 2 ].name ).toBe( 'New name' );
+		state = reducer( state, {
+			type: ACTION_TYPES.REMOVE_FOLDERS,
+			folderIds: [ 1, 2 ],
+		} );
+		expect( state.pinnedIds ).toEqual( [ 3 ] );
+		expect( reducer( state, pin( 3 ) ).pinnedIds ).toEqual( [] );
+	} );
+
 	it( 'has the default flat-state shape with empty persisted slices', () => {
 		const state = baseState();
 		expect( state.foldersByParent ).toEqual( {} );

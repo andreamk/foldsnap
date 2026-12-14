@@ -130,7 +130,7 @@ $foldsnapDays          = [
                         </select>
                         <p class="description" id="foldsnap-abilities-description">
                             <?php esc_html_e(
-                                'Sensitive actions include deleting folders and media or changing the resync schedule. User permissions still apply.',
+                                'Sensitive actions include replacing files, deleting folders or media and changing the resync schedule.',
                                 'foldsnap'
                             ); ?>
                         </p>

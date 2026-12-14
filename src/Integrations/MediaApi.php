@@ -61,9 +61,9 @@ final class MediaApi extends AbstractApiGroup
      */
     public function getCommands(): array
     {
-        $text         = ['type' => 'string'];
-        $id           = ['media_id' => ApiSchemas::id(1)];
-        $ids          = [
+        $text     = ['type' => 'string'];
+        $id       = ['media_id' => ApiSchemas::id(1)];
+        $ids      = [
             'media_ids' => [
                 'type'     => 'array',
                 'minItems' => 1,
@@ -71,44 +71,19 @@ final class MediaApi extends AbstractApiGroup
                 'items'    => ApiSchemas::id(1),
             ],
         ];
-        $metadata     = [
+        $metadata = [
             'title'       => $text,
             'alt'         => $text,
             'caption'     => $text,
             'description' => $text,
         ];
-        $upload       = [
+        $upload   = [
             'folder_id' => ApiSchemas::id() + [
                 'default'     => 0,
                 'description' => __('Destination folder ID. Zero leaves the media unassigned in Root.', 'foldsnap'),
             ],
         ] + $metadata;
-        $urlSource    = [
-            'source_url' => $text + [
-                'format'      => 'uri',
-                'minLength'   => 1,
-                'description' => __('Public HTTP or HTTPS URL. Use this instead of content_base64.', 'foldsnap'),
-            ],
-        ];
-        $base64Source = [
-            'content_base64' => $text + [
-                'minLength'   => 1,
-                'description' => __('Base64-encoded file contents. Requires filename; use this instead of source_url.', 'foldsnap'),
-            ],
-        ];
-        $filename     = [
-            'filename' => $text + [
-                'minLength'   => 1,
-                'description' => __('Filename including its extension. Required for base64; optional for URL uploads.', 'foldsnap'),
-            ],
-        ];
-        $uploadSchema = ApiSchemas::object($upload + $urlSource + $base64Source + $filename);
-        unset($uploadSchema['default']);
-        $uploadSchema['oneOf'] = [
-            ApiSchemas::object($upload + $urlSource + $filename, ['source_url']),
-            ApiSchemas::object($upload + $base64Source + $filename, ['content_base64', 'filename']),
-        ];
-        $download              = $id + ['file_key' => $text + ['default' => 'original']];
+        $download = $id + ['file_key' => $text + ['default' => 'original']];
         return [
             'list'     => [
                 'method'                 => 'listMedia',
@@ -144,10 +119,23 @@ final class MediaApi extends AbstractApiGroup
             'upload'   => [
                 'method'         => 'upload',
                 'description'    => __('Upload one file: provide source_url, or content_base64 with filename. Assign it to a folder.', 'foldsnap'),
-                'input'          => $uploadSchema,
+                'input'          => self::sourceSchema($upload),
                 'cli_input'      => ApiSchemas::object($upload + ['source' => $text + ['minLength' => 1]], ['source']),
                 'cli_positional' => ['source'],
                 'output'         => ApiSchemas::media(),
+            ],
+            'replace'  => [
+                'method'                 => 'replace',
+                'description'            => __('Replace a same-format file sitewide and remove previous image edits. Keep its ID and URL.', 'foldsnap'),
+                'input'                  => self::sourceSchema($id, ['media_id']),
+                'cli_input'              => ApiSchemas::object($id + ['source' => $text + ['minLength' => 1]], ['media_id', 'source']),
+                'cli_positional'         => [
+                    'media_id',
+                    'source',
+                ],
+                'output'                 => ApiSchemas::media(),
+                'destructive'            => true,
+                'permission_description' => __('Requires read_post and edit_post for this attachment.', 'foldsnap'),
             ],
             'update'   => [
                 'method'                 => 'update',
@@ -205,6 +193,45 @@ final class MediaApi extends AbstractApiGroup
     }
 
     /**
+     * Require one remote URL or a named base64 payload, never a local path.
+     *
+     * @param array<string,array<string,mixed>> $fields   Command fields.
+     * @param list<string>                      $required Required command fields.
+     *
+     * @return array<string,mixed>
+     */
+    private static function sourceSchema(array $fields, array $required = []): array
+    {
+        $text         = ['type' => 'string'];
+        $urlSource    = [
+            'source_url' => $text + [
+                'format'      => 'uri',
+                'minLength'   => 1,
+                'description' => __('Public HTTP or HTTPS URL. Use this instead of content_base64.', 'foldsnap'),
+            ],
+        ];
+        $base64Source = [
+            'content_base64' => $text + [
+                'minLength'   => 1,
+                'description' => __('Base64-encoded file contents. Requires filename; use this instead of source_url.', 'foldsnap'),
+            ],
+        ];
+        $filename     = [
+            'filename' => $text + [
+                'minLength'   => 1,
+                'description' => __('Filename including its extension. Required for base64; optional for URL uploads.', 'foldsnap'),
+            ],
+        ];
+        $uploadSchema = ApiSchemas::object($fields + $urlSource + $base64Source + $filename, $required);
+        unset($uploadSchema['default']);
+        $uploadSchema['oneOf'] = [
+            ApiSchemas::object($fields + $urlSource + $filename, [...$required, 'source_url']),
+            ApiSchemas::object($fields + $base64Source + $filename, [...$required, 'content_base64', 'filename']),
+        ];
+        return $uploadSchema;
+    }
+
+    /**
      * Check the command capability and access to the selected attachments.
      *
      * @param string              $command Command name.
@@ -217,7 +244,7 @@ final class MediaApi extends AbstractApiGroup
         if (true !== parent::checkPermission($command, $input)) {
             return false;
         }
-        if (in_array($command, ['info', 'download', 'update'], true)) {
+        if (in_array($command, ['info', 'download', 'update', 'replace'], true)) {
             $ids = [Sanitize::toInt($input['media_id'] ?? null)];
         } elseif ('move' === $command) {
             $ids = wp_parse_id_list(rest_sanitize_array($input['media_ids']));
@@ -281,6 +308,43 @@ final class MediaApi extends AbstractApiGroup
         if (null === $this->folders->getById($folder)) {
             throw new InvalidArgumentException(esc_html__('Folder not found.', 'foldsnap'));
         }
+        $id = $this->transfer($input, $cli);
+        try {
+            $this->assignments->assign($folder, [$id]);
+        } catch (Throwable $error) {
+            wp_delete_attachment($id, true);
+            throw $error;
+        }
+        return $this->media->info($id);
+    }
+
+    /**
+     * Replace one media file without changing its attachment or assignment.
+     *
+     * @param array<string,mixed> $input Input values.
+     * @param bool                $cli   Trusted shell context.
+     *
+     * @return array<string,mixed>
+     */
+    public function replace(array $input, bool $cli = false): array
+    {
+        $id = Sanitize::toInt($input['media_id'] ?? null);
+        $this->media->requireAttachment($id);
+        $this->transfer($input, $cli, $id);
+        return $this->media->info($id);
+    }
+
+    /**
+     * Select the source allowed by the current transport.
+     *
+     * @param array<string,mixed> $input     Input values.
+     * @param bool                $cli       Trusted shell context.
+     * @param int|null            $replaceId Existing attachment for a replacement.
+     *
+     * @return int Attachment ID.
+     */
+    private function transfer(array $input, bool $cli, ?int $replaceId = null): int
+    {
         $url   = isset($input['source_url']) ? Sanitize::str($input['source_url'] ?? null) : null;
         $local = null;
         if ($cli) {
@@ -297,20 +361,14 @@ final class MediaApi extends AbstractApiGroup
                 $metadata[$field] = Sanitize::str($input[$field] ?? null);
             }
         }
-        $id = $this->uploads->upload(
+        return $this->uploads->upload(
             $url,
             isset($input['content_base64']) ? Sanitize::str($input['content_base64'] ?? null) : null,
             isset($input['filename']) ? Sanitize::str($input['filename'] ?? null) : null,
             $local,
-            $metadata
+            $metadata,
+            $replaceId
         );
-        try {
-            $this->assignments->assign($folder, [$id]);
-        } catch (Throwable $error) {
-            wp_delete_attachment($id, true);
-            throw $error;
-        }
-        return $this->media->info($id);
     }
 
     /**
