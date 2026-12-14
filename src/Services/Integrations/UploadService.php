@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace FoldSnap\Services\Integrations;
 
+use FoldSnap\Services\MediaReplacementService;
 use InvalidArgumentException;
 use RuntimeException;
 
@@ -18,16 +19,23 @@ final class UploadService
     /**
      * Import a remote, encoded or CLI-local file. The source file is never moved.
      *
-     * @param string|null          $url      Remote HTTP(S) URL.
-     * @param string|null          $base64   Encoded file contents.
-     * @param string|null          $filename Filename for encoded contents.
-     * @param string|null          $local    Trusted CLI-local source.
-     * @param array<string,string> $metadata Post metadata.
+     * @param string|null          $url       Remote HTTP(S) URL.
+     * @param string|null          $base64    Encoded file contents.
+     * @param string|null          $filename  Filename for encoded contents.
+     * @param string|null          $local     Trusted CLI-local source.
+     * @param array<string,string> $metadata  Post metadata for a new attachment.
+     * @param int|null             $replaceId Replace this attachment instead of creating one.
      *
-     * @return int Created attachment ID.
+     * @return int Attachment ID.
      */
-    public function upload(?string $url, ?string $base64, ?string $filename, ?string $local, array $metadata): int
-    {
+    public function upload(
+        ?string $url,
+        ?string $base64,
+        ?string $filename,
+        ?string $local,
+        array $metadata,
+        ?int $replaceId = null
+    ): int {
         if (1 !== count(array_filter([$url, $base64, $local], static fn(?string $value): bool => null !== $value))) {
             throw new InvalidArgumentException(esc_html__('Provide exactly one upload source.', 'foldsnap'));
         }
@@ -74,11 +82,16 @@ final class UploadService
                 if (false === $contents || !DownloadService::filesystem()->put_contents($path, $contents, 0600)) {
                     throw new InvalidArgumentException(esc_html__('Invalid base64 upload contents.', 'foldsnap'));
                 }
+                unset($contents);
             }
             clearstatcache(true, $path);
             $size = filesize($path);
             if (false === $size || $size < 1 || $size > wp_max_upload_size()) {
                 throw new InvalidArgumentException(esc_html__('The file is empty or exceeds the upload limit.', 'foldsnap'));
+            }
+            if (null !== $replaceId) {
+                (new MediaReplacementService())->replace($replaceId, $path, sanitize_file_name($filename ?? ''));
+                return $replaceId;
             }
             return $this->sideload($path, $filename ?? '', $metadata);
         } finally {

@@ -18,9 +18,14 @@ class UserPreferencesService
     /** @var string Single user_meta key holding the whole preferences map */
     public const META_KEY = 'foldsnap_opt_preferences';
 
+    private const SITE_KEYS = [
+        'pinnedFolders',
+        'feedbackDismissed',
+    ];
+
     public const SIDEBAR_WIDTH_MIN     = 200;
     public const SIDEBAR_WIDTH_MAX     = 600;
-    public const SIDEBAR_WIDTH_DEFAULT = 280;
+    public const SIDEBAR_WIDTH_DEFAULT = 300;
 
     /**
      * Closed schema: every preference must be declared here.
@@ -28,6 +33,14 @@ class UserPreferencesService
      * @var array<string, array{type: string, default: mixed, min?: int, max?: int}>
      */
     private const SCHEMA = [
+        'feedbackDismissed'    => [
+            'type'    => 'bool',
+            'default' => false,
+        ],
+        'pinnedFolders'        => [
+            'type'    => 'int_array',
+            'default' => [],
+        ],
         'expandedFolders'      => [
             'type'    => 'int_array',
             // Root (id 0) is expanded by default so the user sees the
@@ -50,15 +63,15 @@ class UserPreferencesService
         ],
         'showSize'             => [
             'type'    => 'bool',
-            'default' => false,
+            'default' => true,
         ],
         'showFoldersInContent' => [
             'type'    => 'bool',
-            'default' => false,
+            'default' => true,
         ],
         'includeSubfolders'    => [
             'type'    => 'bool',
-            'default' => false,
+            'default' => true,
         ],
         'useDiskSize'          => [
             'type'    => 'bool',
@@ -158,9 +171,14 @@ class UserPreferencesService
             return false;
         }
 
-        $stored       = $this->readStoredMap($userId);
+        $stored = $this->readStoredMap($userId);
+        if (in_array($key, self::SITE_KEYS, true)) {
+            $key .= '_' . get_current_blog_id();
+        }
         $stored[$key] = $coerced;
-
+        foreach (self::SITE_KEYS as $siteKey) {
+            unset($stored[$siteKey]);
+        }
         update_user_meta($userId, self::META_KEY, $stored);
 
         return true;
@@ -181,7 +199,12 @@ class UserPreferencesService
             return [];
         }
 
+        foreach (self::SITE_KEYS as $key) {
+            $raw[$key] = $raw[$key . '_' . get_current_blog_id()] ?? self::SCHEMA[$key]['default'];
+        }
         /** @var array<string, mixed> $raw */
+        $pins                 = $raw['pinnedFolders'];
+        $raw['pinnedFolders'] = is_array($pins) ? array_values(array_filter($pins, static fn (mixed $id): bool => is_int($id) && $id > 0)) : [];
         return $raw;
     }
 

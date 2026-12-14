@@ -15,6 +15,7 @@ use FoldSnap\Core\Integrations\Integrations;
 use FoldSnap\Core\TpSupport\TpSupportRegistry;
 use FoldSnap\Services\AttachmentLifecycleService;
 use FoldSnap\Services\CountersRecalculator;
+use FoldSnap\Services\FeedbackNotice;
 use FoldSnap\Services\FolderCounterService;
 use FoldSnap\Services\FolderRepository;
 use FoldSnap\Services\Integrations\DownloadService;
@@ -32,6 +33,7 @@ final class Bootstrap
      */
     public static function init(): void
     {
+        register_activation_hook(FOLDSNAP_FILE, [FeedbackNotice::class, 'recordInstallation']);
         register_deactivation_hook(FOLDSNAP_FILE, [self::class, 'deactivate']);
         add_action('init', [self::class, 'onInit']);
         Ctrl::getInstance()->register();
@@ -48,6 +50,7 @@ final class Bootstrap
     {
         wp_cache_add_non_persistent_groups(['foldsnap']);
 
+        FeedbackNotice::recordInstallation();
         TaxonomyService::register();
         // Folder counter incremental updates: hook attachment lifecycle.
         $counters    = new FolderCounterService();

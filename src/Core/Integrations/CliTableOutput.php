@@ -35,6 +35,7 @@ final class CliTableOutput
             'folder/move'    => sprintf('Moved folder %d to parent %d.', $id, Sanitize::toInt($data['parent_id'] ?? null)),
             'folder/reorder' => sprintf('Reordered folder %d.', $id),
             'media/upload'   => sprintf('Uploaded media %d.', $id),
+            'media/replace'  => sprintf('Replaced the file for media %d.', $id),
             'media/update'   => sprintf('Updated media %d.', $id),
             default          => null,
         };

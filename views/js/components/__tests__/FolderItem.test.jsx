@@ -123,11 +123,13 @@ const setupSelect = ( {
 	isFetching = false,
 	children = [],
 	childrenById = {},
+	displayPreferences = window.foldsnap_data.preferences,
 } ) => {
 	useSelect.mockImplementation( ( fn ) =>
 		fn( () => ( {
-			getDisplayPreferences: () => window.foldsnap_data.preferences,
+			getDisplayPreferences: () => displayPreferences,
 			getParentPagination: () => ( { page: 1, totalPages: 1 } ),
+			getPinnedIds: () => [],
 			getFolderById: ( id ) =>
 				id === folder?.id ? folder : childrenById[ id ],
 			isFolderExpanded: () => isExpanded,
@@ -302,6 +304,7 @@ describe( 'FolderItem', () => {
 			fn( () => ( {
 				getDisplayPreferences: () => window.foldsnap_data.preferences,
 				getParentPagination: () => ( { page: 1, totalPages: 1 } ),
+				getPinnedIds: () => [],
 				getFolderById: ( id ) => {
 					if ( id === 1 ) {
 						return makeFolder( { id: 1, has_children: true } );
@@ -343,7 +346,13 @@ describe( 'FolderItem', () => {
 	} );
 
 	it( 'keeps the direct count visible and shows recursive statistics on hover', async () => {
-		setupSelect( { folder: makeFolder( { total_media_count: 12 } ) } );
+		setupSelect( {
+			folder: makeFolder( { total_media_count: 12 } ),
+			displayPreferences: {
+				...window.foldsnap_data.preferences,
+				includeSubfolders: false,
+			},
+		} );
 		render(
 			<FolderItem
 				folderId={ 1 }
@@ -371,10 +380,11 @@ describe( 'FolderItem', () => {
 		).toBeInTheDocument();
 	} );
 
-	it( 'shows enabled storage statistics only inside the hover tooltip', async () => {
+	it( 'shows storage in the tooltip when row sizes are disabled', async () => {
 		const previous = window.foldsnap_data.preferences;
 		window.foldsnap_data.preferences = {
 			...previous,
+			showSize: false,
 		};
 		setupSelect( { folder: makeFolder( { total_size: 2048 } ) } );
 		render(
@@ -528,8 +538,17 @@ describe( 'FolderItem', () => {
 			keys: '[MouseRight]',
 		} );
 		expect( screen.getByRole( 'menu' ) ).toBeInTheDocument();
-		await user.keyboard( '{Escape}' );
-		expect( screen.queryByRole( 'menu' ) ).not.toBeInTheDocument();
+		const hostEscape = jest.fn();
+		window.addEventListener( 'keyup', hostEscape );
+		try {
+			await user.keyboard( '{Escape}' );
+			expect( screen.queryByRole( 'menu' ) ).not.toBeInTheDocument();
+			expect( hostEscape ).not.toHaveBeenCalled();
+			await user.keyboard( '{Escape}' );
+			expect( hostEscape ).toHaveBeenCalledTimes( 1 );
+		} finally {
+			window.removeEventListener( 'keyup', hostEscape );
+		}
 	} );
 
 	it( 'closes the menu on an outside click while allowing the clicked action', async () => {

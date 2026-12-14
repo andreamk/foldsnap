@@ -5,6 +5,7 @@ import apiFetch from '@wordpress/api-fetch';
  */
 
 export const PREF_KEYS = Object.freeze( {
+	PINNED_FOLDERS: 'pinnedFolders',
 	EXPANDED_FOLDERS: 'expandedFolders',
 	ALL_MEDIA: 'allMedia',
 	SIDEBAR_WIDTH: 'sidebarWidth',
@@ -36,7 +37,6 @@ export const getInitialPreferences = () => window.foldsnap_data.preferences;
 
 const pendingTimers = new Map();
 const pendingValues = new Map();
-let saving = Promise.resolve();
 let latestExpansion;
 
 const expansionStorageKey = () =>
@@ -59,6 +59,23 @@ const rememberExpansion = ( value ) => {
 	}
 };
 
+// Both entry bundles write the same user-meta map. Share the queue across bundles.
+export const writePreference = ( key, value, keepalive = false ) => {
+	window.foldsnap = window.foldsnap || {};
+	const previous = window.foldsnap.preferenceSave ?? Promise.resolve();
+	const request = previous.then( () =>
+		apiFetch( {
+			path: `${ PREF_REST_PATH }/${ encodeURIComponent( key ) }`,
+			method: 'PUT',
+			data: { value },
+			...( keepalive ? { keepalive: true } : {} ),
+		} )
+	);
+	// Keep the queue usable after an error while letting the caller handle it.
+	window.foldsnap.preferenceSave = request.catch( () => undefined );
+	return request;
+};
+
 const flushKey = async ( key ) => {
 	if ( ! pendingValues.has( key ) ) {
 		return;
@@ -66,16 +83,7 @@ const flushKey = async ( key ) => {
 	const value = pendingValues.get( key );
 	pendingValues.delete( key );
 	pendingTimers.delete( key );
-	// Each endpoint rewrites the same user-meta map. Serialize writes so
-	// selection and expansion cannot overwrite one another during navigation.
-	saving = saving
-		.then( () =>
-			apiFetch( {
-				path: `${ PREF_REST_PATH }/${ encodeURIComponent( key ) }`,
-				method: 'PUT',
-				data: { value },
-			} )
-		)
+	await writePreference( key, value )
 		.then( () => {
 			if (
 				key === PREF_KEYS.EXPANDED_FOLDERS &&
@@ -87,7 +95,6 @@ const flushKey = async ( key ) => {
 		.catch( () => {
 			// A failed save must not block subsequent preference updates.
 		} );
-	await saving;
 };
 
 /**
@@ -139,5 +146,5 @@ export const flushPendingSaves = async () => {
 		}
 	}
 	await Promise.all( keys.map( ( key ) => flushKey( key ) ) );
-	await saving;
+	await window.foldsnap?.preferenceSave;
 };

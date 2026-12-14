@@ -6,6 +6,7 @@ import { Icon, plus, search } from '@wordpress/icons';
 import { __ } from '@wordpress/i18n';
 import { STORE_NAME, ROOT_PARENT_ID } from '../store/constants';
 import { useDebounce } from '@wordpress/compose';
+import QuickAccess from './QuickAccess';
 import FolderItem from './FolderItem';
 import CreateFolderModal from './CreateFolderModal';
 import SearchResultsList from './SearchResultsList';
@@ -156,6 +157,9 @@ const FolderTree = ( { toolbarActions } ) => {
 				) }
 			</div>
 
+			{ ! isSearching && (
+				<QuickAccess selectedFolderId={ selectedFolderId } />
+			) }
 			{ isModalOpen && (
 				<CreateFolderModal
 					parentId={ modalParentId }

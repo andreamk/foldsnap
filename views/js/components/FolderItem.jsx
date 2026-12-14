@@ -31,29 +31,7 @@ import FolderDestinationModal from './FolderDestinationModal';
 import FolderDownloadModal from './FolderDownloadModal';
 import FolderDeleteModal from './FolderDeleteModal';
 import FolderContextMenu from './FolderContextMenu';
-
-/**
- * Create a virtual Popover anchor at viewport coordinates.
- *
- * @param {Document} ownerDocument Anchor document.
- * @param {number}   x             Horizontal viewport coordinate.
- * @param {number}   y             Vertical viewport coordinate.
- * @return {Object} Popover virtual anchor.
- */
-const createContextMenuAnchor = ( ownerDocument, x, y ) => ( {
-	ownerDocument,
-	getBoundingClientRect: () => ( {
-		x,
-		y,
-		top: y,
-		right: x,
-		bottom: y,
-		left: x,
-		width: 0,
-		height: 0,
-		toJSON: () => ( {} ),
-	} ),
-} );
+import { createContextMenuAnchor } from './ActionMenu';
 
 /**
  * Renders a single folder node in the lazy-loaded tree.
@@ -437,6 +415,7 @@ const FolderItem = ( {
 
 			{ contextMenuAnchor && (
 				<FolderContextMenu
+					folderId={ folderId }
 					anchor={ contextMenuAnchor }
 					openedWithKeyboard={ menuKeyboardFocus }
 					isRoot={ isRoot }

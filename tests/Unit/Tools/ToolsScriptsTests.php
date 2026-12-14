@@ -329,7 +329,7 @@ class ToolsScriptsTests extends TestCase
             . "== Changelog ==\n\n= 1.2.3 =\n* Old notes.\n\n== Screenshots ==\n\nScreenshot.\n"
         );
         $notes   = $this->workspace . '/notes.txt';
-        $section = "== Changelog ==\n\n= 2.3.4 =\n* First change.\n* Second change.\n";
+        $section = "== Changelog ==\n\n= 2.3.4 =\n* [NEW] First change.\n* [UPD] Second change.\n* [FIX] Third change.\n";
         file_put_contents($notes, $section);
         [
             $status,
@@ -337,10 +337,17 @@ class ToolsScriptsTests extends TestCase
         ] = $this->runTool('release.php', ['--prepare', '2.3.4', $notes]);
 
         $this->assertSame(0, $status, $output);
-        $this->assertSame(
-            "Stable tag: 2.3.4\n\n== Description ==\n\nDescription.\n\n" . $section . "\n== Screenshots ==\n\nScreenshot.\n",
-            file_get_contents($source . '/readme.txt')
-        );
+        $expected = "Stable tag: 2.3.4\n\n== Description ==\n\nDescription.\n\n" . $section
+            . "\n= 1.2.3 =\n* Old notes.\n\n== Screenshots ==\n\nScreenshot.\n";
+        $this->assertSame($expected, file_get_contents($source . '/readme.txt'));
+
+        // Preparing the same release again must not duplicate either version.
+        [
+            $status,
+            $output,
+        ] = $this->runTool('release.php', ['--prepare', '2.3.4', $notes]);
+        $this->assertSame(0, $status, $output);
+        $this->assertSame($expected, file_get_contents($source . '/readme.txt'));
         foreach (['foldsnap.php', 'src/constants.php', 'tools/phpstan/constants.php', 'languages/foldsnap.pot'] as $file) {
             $this->assertStringContainsString('2.3.4', (string) file_get_contents($source . '/' . $file), $file);
         }
@@ -368,7 +375,7 @@ class ToolsScriptsTests extends TestCase
             'NOTES_CAPTURE' => $this->workspace . '/published-notes',
         ]);
         $this->assertSame(0, $status, $output);
-        $this->assertSame("* First change.\n* Second change.\n", file_get_contents($this->workspace . '/published-notes'));
+        $this->assertSame("* [NEW] First change.\n* [UPD] Second change.\n* [FIX] Third change.\n", file_get_contents($this->workspace . '/published-notes'));
     }
 
     /**
@@ -473,7 +480,16 @@ class ToolsScriptsTests extends TestCase
         file_put_contents($source . '/foldsnap.php', "<?php\n/**\n * Version: 1.2.3\n */\n");
         file_put_contents($source . '/src/Runtime.php', '<?php // fixture');
         file_put_contents($source . '/views/js/development.js', 'development source');
-        foreach (['foldsnap-admin.js', 'foldsnap-admin.asset.php', 'foldsnap-settings.js', 'foldsnap-settings.asset.php', 'foldsnap-dragdrop.js'] as $file) {
+        $scripts = [
+            'foldsnap-admin.js',
+            'foldsnap-admin.asset.php',
+            'foldsnap-feedback.js',
+            'foldsnap-feedback.asset.php',
+            'foldsnap-settings.js',
+            'foldsnap-settings.asset.php',
+            'foldsnap-dragdrop.js',
+        ];
+        foreach ($scripts as $file) {
             file_put_contents($source . '/assets/js/' . $file, 'compiled fixture');
         }
     }
@@ -496,7 +512,7 @@ class ToolsScriptsTests extends TestCase
         foreach (['src/constants.php', 'tools/phpstan/constants.php'] as $file) {
             file_put_contents($source . '/' . $file, "<?php\ndefine('FOLDSNAP_VERSION', '1.2.3');\n");
         }
-        file_put_contents($source . '/readme.txt', "Stable tag: 1.2.3\n\n== Changelog ==\n\n= 1.2.3 =\n* Existing notes.\n");
+        file_put_contents($source . '/readme.txt', "Stable tag: 1.2.3\n\n== Changelog ==\n\n= 1.2.3 =\n* [NEW] Existing notes.\n");
         file_put_contents($source . '/languages/foldsnap.pot', '"Project-Id-Version: FoldSnap 1.2.3\\n"' . "\n");
         file_put_contents($source . '/package.json', '{"version":"1.2.3"}');
         file_put_contents($source . '/package-lock.json', '{"version":"1.2.3","packages":{"":{"version":"1.2.3"}}}');

@@ -1,7 +1,7 @@
 /* FoldSnap Admin Styles */
 
 .foldsnap-folder-item,
-.foldsnap-folder-context-menu,
+.foldsnap-context-menu,
 .foldsnap-modal-overlay .components-modal__frame,
 .foldsnap-storage-details,
 .foldsnap-attachment-folder-path,
@@ -210,7 +210,7 @@ body.foldsnap-modal-open {
 /* wp.media modal integration. The Backbone content view remains native; its
  * left edge follows the React sidebar width through a CSS custom property. */
 .media-modal .media-frame-content.foldsnap-modal-content--with-sidebar {
-	--foldsnap-modal-sidebar-width: 280px;
+	--foldsnap-modal-sidebar-width: 300px;
 	--foldsnap-modal-sidebar-used-width: var(--foldsnap-modal-sidebar-width);
 }
 
@@ -885,40 +885,61 @@ body.foldsnap-modal-open {
 
 /* ===== Folder Item ===== */
 
-.foldsnap-folder-item {
+.foldsnap-folder-item,
+.foldsnap-quick-access__item {
 	display: flex;
 	align-items: center;
-	gap: 4px;
-	padding: 5px 8px;
 	border-radius: 4px;
-	cursor: pointer;
 	font-size: var(--foldsnap-font-size);
 	color: var(--foldsnap-text-color);
-	position: relative;
 	transition: background 0.1s ease;
 	user-select: none;
 }
 
-.foldsnap-folder-item:hover {
+.foldsnap-folder-item {
+	gap: 4px;
+	padding: 5px 8px;
+	cursor: pointer;
+	position: relative;
+}
+
+.foldsnap-quick-access__item {
+	margin: 0;
+}
+
+.foldsnap-quick-access__item + .foldsnap-quick-access__item {
+	margin-top: 2px;
+}
+
+.foldsnap-folder-item:hover,
+.foldsnap-quick-access__item:hover {
 	background: #e0e0e0;
 }
 
-.foldsnap-folder-item--selected {
+.foldsnap-folder-item--selected,
+.foldsnap-quick-access__item:has(> [aria-current]) {
 	background: #2271b1;
 	color: #fff;
 }
 
-.foldsnap-folder-item--selected:hover {
+.foldsnap-folder-item--selected:hover,
+.foldsnap-quick-access__item:has(> [aria-current]):hover {
 	background: #135e96;
 }
 
-.foldsnap-folder-item--drag-over {
+.foldsnap-folder-item--drag-over,
+.foldsnap-quick-access__item:has(
+	> .foldsnap-quick-access__folder.foldsnap-folder-item--drag-over
+) {
 	background: #b8d8f8;
 	outline: 2px solid #2271b1;
 	outline-offset: -2px;
 }
 
-.foldsnap-folder-item--selected.foldsnap-folder-item--drag-over {
+.foldsnap-folder-item--selected.foldsnap-folder-item--drag-over,
+.foldsnap-quick-access__item:has(
+	> .foldsnap-folder-item--drag-over[aria-current]
+) {
 	background: #135e96;
 	outline-color: #fff;
 }
@@ -1107,17 +1128,60 @@ body.foldsnap-modal-open {
 	box-shadow: inset 0 0 0 1px #fff;
 }
 
-.foldsnap-folder-context-menu .components-popover__content {
+.foldsnap-folder-browser .attachment .foldsnap-media-actions {
+	position: absolute;
+	top: 10px;
+	inset-inline-end: 10px;
+	z-index: 2;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	color: #1d2327;
+	background: #fff;
+	cursor: pointer;
+}
+
+.foldsnap-folder-browser:has(.media-toolbar-mode-select)
+	.foldsnap-media-actions {
+	display: none;
+}
+
+.foldsnap-folder-browser
+	.attachment
+	.foldsnap-media-actions:is(:hover, :focus-visible, [aria-expanded="true"]) {
+	color: #2271b1;
+	border-color: currentcolor;
+}
+
+@media (hover: hover) {
+	.foldsnap-folder-browser
+		.attachment:not(:hover, :focus-within)
+		.foldsnap-media-actions[aria-expanded="false"] {
+		visibility: hidden;
+	}
+}
+
+.media-modal .foldsnap-folder-browser .attachment .foldsnap-media-actions {
+	inset-inline: 10px auto;
+}
+
+.media-modal .attachment-info .details .foldsnap-replace-file {
+	display: block;
+}
+
+.foldsnap-context-menu .components-popover__content {
 	min-width: 180px;
 	padding: 4px;
 }
 
-.foldsnap-folder-context-menu__items {
+.foldsnap-context-menu__items {
 	display: flex;
 	flex-direction: column;
 }
 
-.foldsnap-folder-context-menu__items .components-menu-item__button {
+.foldsnap-context-menu__items .components-menu-item__button {
 	width: 100%;
 	border-radius: 4px;
 	color: #1d2327;
@@ -1126,23 +1190,22 @@ body.foldsnap-modal-open {
 	font-weight: 400;
 }
 
-.foldsnap-folder-context-menu__items
-	.components-menu-item__button:focus-visible {
+.foldsnap-context-menu__items .components-menu-item__button:focus-visible {
 	box-shadow: inset 0 0 0 1px #2271b1;
 }
 
-.foldsnap-folder-context-menu__items
+.foldsnap-context-menu__items
 	.components-menu-item__button.is-destructive:not(:disabled) {
 	color: #b32d2e;
 }
 
-.foldsnap-folder-context-menu__items .components-menu-item__button:disabled {
+.foldsnap-context-menu__items .components-menu-item__button:disabled {
 	color: #8c8f94;
 }
 
-.foldsnap-folder-context-menu__items
+.foldsnap-context-menu__items
 	.components-menu-item__button:not(:disabled):hover,
-.foldsnap-folder-context-menu__items
+.foldsnap-context-menu__items
 	.components-menu-item__button:not(:disabled):focus-visible {
 	background: #f0f6fc;
 	color: #1d2327;
@@ -1222,7 +1285,7 @@ body.foldsnap-modal-open {
 
 /* Keep folder dialogs and menus above the native wp.media overlay. */
 .foldsnap-modal-overlay,
-.foldsnap-folder-context-menu {
+.foldsnap-context-menu {
 	z-index: 160200;
 }
 
@@ -1445,10 +1508,11 @@ body.foldsnap-modal-open {
 }
 
 :is(
-		.foldsnap-folder-context-menu,
+		.foldsnap-context-menu,
 		.foldsnap-modal-overlay,
 		.foldsnap-tooltip,
-		.foldsnap-folder-tree__toolbar
+		.foldsnap-folder-tree__toolbar,
+		.foldsnap-quick-access
 	)
 	.components-button:focus:not(:focus-visible) {
 	box-shadow: none;
@@ -1469,4 +1533,81 @@ body.foldsnap-modal-open {
 .foldsnap-modal-folder-name,
 .foldsnap-tooltip__folder-name {
 	color: var(--wp-admin-theme-color, #2271b1);
+}
+
+/* Personal folder shortcuts stay within reach when the tree scrolls. */
+.foldsnap-quick-access {
+	border-top: 1px solid #c3c4c7;
+	max-height: 35%;
+	display: flex;
+	flex-direction: column;
+	padding: 4px 8px;
+}
+
+.foldsnap-quick-access .foldsnap-quick-access__toggle {
+	justify-content: flex-start;
+	font-weight: 600;
+	flex-shrink: 0;
+}
+
+.foldsnap-quick-access ul {
+	margin: 6px 0 0;
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+
+.foldsnap-quick-access .foldsnap-quick-access__item > button,
+.foldsnap-quick-access .foldsnap-quick-access__item > button:hover {
+	color: inherit;
+	font: inherit;
+}
+
+.foldsnap-quick-access .foldsnap-quick-access__item > button:focus-visible {
+	outline: 2px solid currentColor;
+	outline-offset: -3px;
+}
+
+.foldsnap-quick-access .foldsnap-quick-access__folder {
+	gap: 6px;
+	min-width: 0;
+	flex: 1;
+	border-radius: 4px;
+	padding: 6px 10px;
+}
+
+.foldsnap-quick-access__folder svg {
+	flex-shrink: 0;
+}
+
+.foldsnap-quick-access__folder span {
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.wp_attachment_image .button.foldsnap-replace-file {
+	margin-inline-start: 6px;
+}
+
+.wp-core-ui .button-link.foldsnap-replace-file {
+	vertical-align: baseline;
+	white-space: nowrap;
+	text-decoration: none;
+}
+
+.foldsnap-modal-overlay .components-modal__frame.foldsnap-replace-modal {
+	width: min(520px, calc(100vw - 32px));
+}
+
+.foldsnap-replace-modal__filename {
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+.foldsnap-replace-modal input {
+	max-width: 100%;
+}
+
+.foldsnap-replace-modal .components-notice {
+	margin: 12px 0;
 }

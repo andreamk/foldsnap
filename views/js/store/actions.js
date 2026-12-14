@@ -20,6 +20,7 @@ function* yieldBetweenParentBatches( index ) {
  * Seed the store with persisted UI state.
  *
  * @param {Object}   payload                      Hydration payload.
+ * @param {number[]} [payload.pinnedIds]          Personal shortcuts.
  * @param {number[]} [payload.expandedIds]        Persisted expanded folder IDs.
  * @param {boolean}  [payload.allMediaActive]     Persisted "All Media" toggle.
  * @param {number}   [payload.selectedFolderId]   Persisted selected folder.
@@ -27,16 +28,23 @@ function* yieldBetweenParentBatches( index ) {
  * @return {Object} Action.
  */
 export const hydrate = ( {
+	pinnedIds,
 	expandedIds,
 	allMediaActive,
 	selectedFolderId,
 	displayPreferences,
 } = {} ) => ( {
 	type: ACTION_TYPES.HYDRATE,
+	pinnedIds,
 	expandedIds,
 	allMediaActive,
 	selectedFolderId,
 	displayPreferences,
+} );
+
+export const togglePin = ( folderId ) => ( {
+	type: ACTION_TYPES.TOGGLE_PIN,
+	folderId,
 } );
 
 const buildChildrenPath = ( parentIds, page, perPage, checkParents ) => {
@@ -148,10 +156,11 @@ export function* loadMoreChildren(
  * Fetch all pages of children in requests of BATCH_PARENTS_PER_REQUEST
  * parents, then publish the complete result in one store update.
  *
- * @param {number[]} parentIds            Parent IDs to fetch.
- * @param {Object}   options              Options.
- * @param {number}   options.perPage      Page size.
- * @param {boolean}  options.checkParents Request confirmation of missing parents.
+ * @param {number[]}    parentIds            Parent IDs to fetch.
+ * @param {Object}      options              Options.
+ * @param {number}      options.perPage      Page size.
+ * @param {boolean}     options.checkParents Request confirmation of missing parents.
+ * @param {AbortSignal} [options.signal]     Cancel obsolete shortcut navigation.
  * @return {Iterable} Action generator returning confirmed missing parents.
  */
 export function* fetchChildrenBatch(
@@ -159,6 +168,7 @@ export function* fetchChildrenBatch(
 	{
 		perPage = window.foldsnap_data.foldersMaxPerPage,
 		checkParents = false,
+		signal,
 	} = {}
 ) {
 	if ( parentIds.length === 0 ) {
@@ -190,7 +200,11 @@ export function* fetchChildrenBatch(
 						checkParents && page === 1
 					),
 					method: 'GET',
+					signal,
 				} );
+				if ( signal?.aborted ) {
+					throw signal.reason;
+				}
 				for ( const folder of response.folders ) {
 					const pid = folder.parent_id ?? ROOT_PARENT_ID;
 					if ( accumulated[ pid ] ) {
@@ -220,7 +234,7 @@ export function* fetchChildrenBatch(
 		yield {
 			type: ACTION_TYPES.FETCH_CHILDREN_BATCH_ERROR,
 			parentIds,
-			error: error.message,
+			error: signal?.aborted ? null : error.message,
 		};
 	}
 }
@@ -256,26 +270,46 @@ export const collapseFolder = ( folderId ) => ( {
 /**
  * Cache a folder and its ancestors without changing the visible tree.
  *
- * @param {number} folderId Folder to look up.
+ * @param {number}      folderId Folder to look up.
+ * @param {AbortSignal} [signal] Cancel obsolete shortcut navigation.
  * @return {Iterable} Returns the path, an empty array for a missing folder,
  *                    or undefined if the request failed.
  */
-export function* fetchFolderPath( folderId ) {
+export function* fetchFolderPath( folderId, signal ) {
 	try {
 		const { path } = yield apiFetch( {
 			path: `/foldsnap/v1/folders/${ folderId }/path`,
 			method: 'GET',
+			signal,
 		} );
+		if ( signal?.aborted ) {
+			return;
+		}
 		if ( path.length ) {
 			yield { type: ACTION_TYPES.APPLY_PATH_TOTALS, path };
 		}
 		return path;
 	} catch ( error ) {
+		if ( signal?.aborted ) {
+			return;
+		}
 		yield {
 			type: ACTION_TYPES.FETCH_CHILDREN_ERROR,
 			parentId: ROOT_PARENT_ID,
 			error: error.message,
 		};
+	}
+}
+
+function* expandAncestors( ancestorIds ) {
+	const expanded = yield {
+		type: 'SELECT',
+		selector: 'getExpandedIds',
+		args: [],
+	};
+	const ids = Array.from( new Set( [ ...expanded, ...ancestorIds ] ) );
+	if ( ids.length !== expanded.length ) {
+		yield { type: ACTION_TYPES.SET_EXPANDED_IDS, ids };
 	}
 }
 
@@ -292,18 +326,50 @@ export function* expandPathTo( folderId ) {
 	const path = yield* fetchFolderPath( folderId );
 	if ( path?.length ) {
 		const ancestorIds = path.slice( 0, -1 ).map( ( folder ) => folder.id );
-		const expanded = yield {
-			type: 'SELECT',
-			selector: 'getExpandedIds',
-			args: [],
-		};
-		const ids = Array.from( new Set( [ ...expanded, ...ancestorIds ] ) );
-		if ( ids.length !== expanded.length ) {
-			yield { type: ACTION_TYPES.SET_EXPANDED_IDS, ids };
-		}
+		yield* expandAncestors( ancestorIds );
 		yield* fetchChildrenBatch( ancestorIds );
 	}
 	return path;
+}
+
+/**
+ * Load only missing branch rows and keep the selection on failure or cancellation.
+ *
+ * @param {number}      folderId Pinned folder.
+ * @param {AbortSignal} signal   Cancelled on subsequent navigation.
+ */
+export function* openShortcut( folderId, signal ) {
+	const loaded = yield {
+		type: 'SELECT',
+		selector: 'getLoadedFolderPath',
+		args: [ folderId ],
+	};
+	const path = loaded ?? ( yield* fetchFolderPath( folderId, signal ) );
+	if ( ! path || signal.aborted ) {
+		return;
+	}
+	if ( ! path.length ) {
+		yield togglePin( folderId );
+		return;
+	}
+	if ( ! loaded ) {
+		const missing = yield {
+			type: 'SELECT',
+			selector: 'getMissingPathParents',
+			args: [ path ],
+		};
+		if ( missing.length ) {
+			const result = yield* fetchChildrenBatch( missing, { signal } );
+			if ( ! result ) {
+				return;
+			}
+		}
+	}
+	if ( ! signal.aborted ) {
+		const ancestorIds = path.slice( 0, -1 ).map( ( folder ) => folder.id );
+		yield* expandAncestors( ancestorIds );
+		yield selectFolder( folderId );
+	}
 }
 
 export const setSearchQuery = ( query ) => ( {

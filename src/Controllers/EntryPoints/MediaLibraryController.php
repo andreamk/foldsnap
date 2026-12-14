@@ -201,6 +201,25 @@ final class MediaLibraryController extends AbstractController
 
         wp_set_script_translations('foldsnap-admin', 'foldsnap', FOLDSNAP_PATH . '/languages');
 
+        $preferences = (new UserPreferencesService())->getAll(get_current_user_id());
+        $pins        = is_array($preferences['pinnedFolders']) ? array_filter($preferences['pinnedFolders'], is_int(...)) : [];
+        $names       = [];
+        if ([] !== $pins) {
+            $terms = get_terms([
+                'taxonomy'   => TaxonomyService::TAXONOMY_NAME,
+                'include'    => $pins,
+                'hide_empty' => false,
+                'fields'     => 'id=>name',
+            ]);
+            if (is_array($terms)) {
+                foreach ($terms as $id => $name) {
+                    if (is_string($name)) {
+                        $names[$id] = wp_specialchars_decode($name, ENT_QUOTES);
+                    }
+                }
+                $preferences['pinnedFolders'] = array_values(array_intersect($pins, array_keys($names)));
+            }
+        }
         $foldsnapData = [
             'restUrl'             => rest_url('foldsnap/v1/'),
             'userId'              => get_current_user_id(),
@@ -216,7 +235,8 @@ final class MediaLibraryController extends AbstractController
             'zipImportMaxSize'    => class_exists(ZipArchive::class) ? wp_max_upload_size() : 0,
             'folderDownloadUrl'   => admin_url('admin-post.php?action=' . FolderDownloadController::ACTION),
             'folderDownloadNonce' => wp_create_nonce(FolderDownloadController::NONCE_ACTION),
-            'preferences'         => (new UserPreferencesService())->getAll(get_current_user_id()),
+            'preferences'         => $preferences,
+            'pinnedNames'         => $names,
             'sidebarWidthMin'     => UserPreferencesService::SIDEBAR_WIDTH_MIN,
             'sidebarWidthMax'     => UserPreferencesService::SIDEBAR_WIDTH_MAX,
             'foldersPerPage'      => RestFoldersController::FOLDERS_PER_PAGE,

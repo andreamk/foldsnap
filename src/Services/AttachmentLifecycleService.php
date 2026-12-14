@@ -92,7 +92,7 @@ class AttachmentLifecycleService
     }
 
     /**
-     * Persist the physical snapshot and update incremental counters.
+     * Ignore staged variants. Persist the live snapshot and update counters after installation or rollback.
      *
      * Create context queues all storage metrics plus one media item and applies
      * the requested upload folder. Update context applies metric differences
@@ -106,6 +106,10 @@ class AttachmentLifecycleService
      */
     public function onMetadataGenerated(mixed $metadata, int $attachmentId, string $context = 'create'): mixed
     {
+        if (ReplacementMetadata::isStaging($attachmentId)) {
+            return $metadata;
+        }
+
         $oldMetrics = 'create' === $context
             ? [
                 'original_size'   => 0,

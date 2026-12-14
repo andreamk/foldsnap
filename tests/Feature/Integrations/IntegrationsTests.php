@@ -244,6 +244,64 @@ class IntegrationsTests extends WP_UnitTestCase
     }
 
     /**
+     * An authorized replacement preserves the attachment, while CLI-only inputs stay private.
+     *
+     * @return void
+     */
+    public function test_replace_media(): void
+    {
+        $folder  = $this->runCommand('folder', 'create', ['name' => 'Brand']);
+        $media   = $this->upload($folder['id']);
+        $id      = $media['id'];
+        $source  = FOLDSNAP_PATH . '/tests/assets/foldsnap-variants.png';
+        $input   = [
+            'media_id'       => $id,
+            'filename'       => 'new.png',
+            'content_base64' => base64_encode(file_get_contents($source)),
+        ];
+        $ability = wp_get_ability('foldsnap/media-replace');
+        $this->assertNotNull($ability);
+        $this->assertTrue($ability->get_meta()['foldsnap']['requires_sensitive_actions']);
+        $this->assertTrue($ability->get_meta()['annotations']['destructive']);
+        $permissions = $ability->get_meta()['foldsnap']['permission_description'];
+        $this->assertStringContainsString('read_post', $permissions);
+        $this->assertStringContainsString('edit_post', $permissions);
+        $blocked = $ability->execute($input);
+        $this->assertWPError($blocked);
+        $this->assertSame('foldsnap_unsafe_disabled', $blocked->get_error_code());
+        update_option(AbilityPermission::OPTION, AbilityPermission::UNSAFE);
+        $this->assertWPError($ability->execute(['media_id' => $id, 'source' => $source]));
+        $this->assertWPError($ability->execute($input + ['folder_id' => 0]));
+        $this->assertWPError($ability->execute($input + ['source_url' => 'https://example.com/photo.png']));
+        $this->assertWPError($ability->execute(['filename' => 'wrong.jpg'] + $input));
+        $this->assertSame($media['file_size'], filesize(get_attached_file($id)));
+
+        $request = new WP_REST_Request('POST', '/wp-abilities/v1/abilities/foldsnap/media-replace/run');
+        $request->set_header('Content-Type', 'application/json');
+        $request->set_body(wp_json_encode(['input' => $input]));
+        $response = rest_do_request($request);
+        $this->assertSame(200, $response->get_status(), wp_json_encode($response->get_data()));
+        $data = $response->get_data();
+        foreach (['id', 'url', 'title', 'filename', 'folder_id'] as $key) {
+            $this->assertSame($media[$key], $data[$key]);
+        }
+        $this->assertSame(filesize($source), $data['file_size']);
+        $this->assertSame(hash_file('sha256', $source), hash_file('sha256', get_attached_file($id)));
+
+        wp_set_current_user(0);
+        update_option(AbilityPermission::OPTION, AbilityPermission::DISABLED);
+        $local = FOLDSNAP_PATH . '/tests/assets/foldsnap-media.png';
+        $hash  = hash_file('sha256', $local);
+        $cli   = $this->cli->execute('media', 'replace', [(string) $id, $local], []);
+        $this->assertIsArray($cli);
+        $this->assertSame($media['url'], $cli['url']);
+        $this->assertSame($media['folder_id'], $cli['folder_id']);
+        $this->assertSame($hash, hash_file('sha256', $local));
+        $this->assertSame($hash, hash_file('sha256', get_attached_file($id)));
+        $this->assertWPError($this->cli->execute('media', 'replace', [(string) $id, $local . '.missing'], []));
+    }
+
+    /**
      * Folder deletion preserves media by default and supports explicit deletion from the CLI.
      *
      * @return void
@@ -446,7 +504,7 @@ class IntegrationsTests extends WP_UnitTestCase
         $contents  = file_get_contents(FOLDSNAP_PATH . '/tests/assets/foldsnap-media.png');
         $temporary = '';
         $url       = 'https://8.8.8.8/photo.png';
-        $transport = function ($response, array $args, string $requestedUrl) use ($contents, &$temporary, $url) {
+        $transport = function ($response, array $args, string $requestedUrl) use (&$contents, &$temporary, $url) {
             $this->assertSame($url, $requestedUrl);
             $this->assertTrue($args['stream']);
             $this->assertSame(wp_max_upload_size() + 1, $args['limit_response_size']);
@@ -468,6 +526,15 @@ class IntegrationsTests extends WP_UnitTestCase
             $this->assertSame($contents, file_get_contents(get_attached_file($media['id'])));
             $this->assertSame('C:\\Photos', $media['alt']);
             $this->assertNotSame('', $temporary);
+            $this->assertFileDoesNotExist($temporary);
+
+            update_option(AbilityPermission::OPTION, AbilityPermission::UNSAFE);
+            $contents = file_get_contents(FOLDSNAP_PATH . '/tests/assets/foldsnap-variants.png');
+            $replaced = $this->registry->execute('media', 'replace', ['media_id' => $media['id'], 'source_url' => $url]);
+            $this->assertIsArray($replaced);
+            $this->assertSame($media['url'], $replaced['url']);
+            $this->assertSame($media['alt'], $replaced['alt']);
+            $this->assertSame($contents, file_get_contents(get_attached_file($media['id'])));
             $this->assertFileDoesNotExist($temporary);
         } finally {
             remove_filter('pre_http_request', $transport, 10);
@@ -685,6 +752,7 @@ class IntegrationsTests extends WP_UnitTestCase
      * @testWith ["GET", "info"]
      *           ["GET", "download"]
      *           ["POST", "update"]
+     *           ["POST", "replace"]
      *           ["POST", "move"]
      *
      * @param string $method  HTTP method.
@@ -702,6 +770,10 @@ class IntegrationsTests extends WP_UnitTestCase
                 'media_ids' => [$id],
                 'folder_id' => 0
             ],
+            'replace' => [
+                'media_id'   => $id,
+                'source_url' => 'https://example.com/photo.png',
+            ],
             'update' => [
                 'media_id' => $id,
                 'title'    => 'New title'
@@ -717,7 +789,8 @@ class IntegrationsTests extends WP_UnitTestCase
         }
 
         $author = self::factory()->user->create(['role' => 'author']);
-        if (in_array($command, ['move', 'update'], true)) {
+        if (in_array($command, ['move', 'update', 'replace'], true)) {
+            update_option(AbilityPermission::OPTION, AbilityPermission::UNSAFE);
             wp_set_current_user($author);
             $this->assertTrue(current_user_can('read_post', $id));
             $this->assertSame(403, rest_do_request($request)->get_status());

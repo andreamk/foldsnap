@@ -88,24 +88,36 @@ final class Release
         [
             $section,
             $offset,
-        ]      = $sections[0][0] ?? [
+        ] = $sections[0][0] ?? [
             '',
             strlen($readme),
         ];
-        $lines = preg_split('/\R(?:[ \t]*\R)*/', trim($notes ?? $section), -1, PREG_SPLIT_NO_EMPTY);
+
+        // Keep historical entries in the readme and publish only the newest one.
+        $entries = preg_split('/(?=^= [^=\r\n]+ =[ \t]*\r?$)/m', trim(substr($section, strlen($header))), -1, PREG_SPLIT_NO_EMPTY);
+        if ($entries === false) {
+            throw new RuntimeException('Cannot read the changelog entries.');
+        }
+        $current = $entries[0] ?? '';
+        if (str_starts_with($current, "= $version =")) {
+            array_shift($entries);
+        }
+        $lines = preg_split('/\R(?:[ \t]*\R)*/', trim($notes ?? "$header\n\n$current"), -1, PREG_SPLIT_NO_EMPTY);
         if ($lines === false || array_shift($lines) !== $header || array_shift($lines) !== "= $version =" || $lines === []) {
             throw new RuntimeException('Expected one WordPress Changelog entry for ' . $version);
         }
         foreach ($lines as $line) {
-            if (!preg_match('/^\* \S/', $line)) {
-                throw new RuntimeException('Expected a changelog bullet: ' . $line);
+            if (!preg_match('/^\* \[(?:NEW|UPD|FIX)\] \S/', $line)) {
+                throw new RuntimeException('Expected a [NEW], [UPD] or [FIX] changelog bullet: ' . $line);
             }
         }
         $bullets = implode("\n", $lines);
         if ($notes !== null) {
+            $history               = rtrim(implode('', $entries));
             $before                = rtrim(substr($readme, 0, $offset));
             $after                 = ltrim(substr($readme, $offset + strlen($section)));
             $updated['readme.txt'] = ($before === '' ? '' : $before . "\n\n") . "$header\n\n= $version =\n$bullets\n"
+                . ($history === '' ? '' : "\n" . $history . "\n")
                 . ($after === '' ? '' : "\n" . $after);
         }
 

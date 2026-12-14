@@ -30,16 +30,17 @@ const DEFAULT_STATE = {
 	loadedParents: [],
 	fetchingParents: [],
 	parentsPagination: {},
+	pinnedIds: [],
 	expandedIds: [],
 
 	selectedFolderId: null,
 	allMediaActive: false,
 	displayPreferences: {
 		showMediaCount: true,
-		showSize: false,
-		includeSubfolders: false,
+		showSize: true,
+		includeSubfolders: true,
 		useDiskSize: false,
-		showFoldersInContent: false,
+		showFoldersInContent: true,
 	},
 
 	searchQuery: '',
@@ -61,12 +62,25 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 					...state.displayPreferences,
 					...action.displayPreferences,
 				},
+				pinnedIds: action.pinnedIds ?? state.pinnedIds,
 				expandedIds: action.expandedIds ?? state.expandedIds,
 				allMediaActive: action.allMediaActive ?? state.allMediaActive,
 				selectedFolderId:
 					action.selectedFolderId ?? state.selectedFolderId,
 			};
 
+		case ACTION_TYPES.TOGGLE_PIN: {
+			const { folderId } = action;
+			if ( folderId <= ROOT_PARENT_ID ) {
+				return state;
+			}
+			return {
+				...state,
+				pinnedIds: state.pinnedIds.includes( folderId )
+					? without( state.pinnedIds, folderId )
+					: [ ...state.pinnedIds, folderId ],
+			};
+		}
 		case ACTION_TYPES.FETCH_CHILDREN_BATCH_START:
 			return {
 				...state,
@@ -327,6 +341,7 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 		case ACTION_TYPES.REMOVE_FOLDERS: {
 			const removed = new Set( action.folderIds );
 			const keep = ( id ) => ! removed.has( id );
+			const pins = state.pinnedIds.filter( keep );
 			const pruneKeys = ( map ) =>
 				Object.fromEntries(
 					Object.entries( map ).filter( ( [ id ] ) =>
@@ -345,6 +360,10 @@ const reducer = ( state = DEFAULT_STATE, action ) => {
 					)
 				),
 				parentsPagination: pruneKeys( state.parentsPagination ),
+				pinnedIds:
+					pins.length === state.pinnedIds.length
+						? state.pinnedIds
+						: pins,
 				expandedIds: state.expandedIds.filter( keep ),
 				loadedParents: state.loadedParents.filter( keep ),
 				fetchingParents: state.fetchingParents.filter( keep ),

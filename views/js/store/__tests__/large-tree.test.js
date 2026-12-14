@@ -54,6 +54,98 @@ describe( 'large expanded trees through the WordPress action runtime', () => {
 		jest.resetAllMocks();
 	} );
 
+	it( 'keeps ordered shortcuts when moving a pinned folder to a new parent', async () => {
+		const folder = { id: 3, name: 'Gardens', parent_id: 1 };
+		const moved = { ...folder, parent_id: 2 };
+		apiFetch
+			.mockResolvedValueOnce( { folders: [ folder ] } )
+			.mockResolvedValueOnce( { folder: moved } )
+			.mockResolvedValueOnce( { folders: [ moved ] } );
+		await dispatch.fetchChildrenBatch( [ 1, 2 ] );
+		await dispatch.hydrate( { pinnedIds: [ 3, 2 ] } );
+		const pins = state.getPinnedIds();
+		await dispatch.updateFolder( 3, { parentId: 2 } );
+		expect( state.getChildrenOf( 1 ) ).toEqual( [] );
+		expect( state.getChildrenOf( 2 ) ).toEqual( [ moved ] );
+		expect( state.getPinnedName( 3 ) ).toBe( 'Gardens' );
+		expect( state.getPinnedIds() ).toBe( pins );
+		expect( pins ).toEqual( [ 3, 2 ] );
+	} );
+
+	it( 'loads only the missing branch and keeps the current selection on failure', async () => {
+		const path = [
+			{ id: 0, is_root: true },
+			{ id: 1, parent_id: 0 },
+			{ id: 2, parent_id: 1 },
+		];
+		apiFetch
+			.mockResolvedValueOnce( {
+				folders: [ path[ 1 ] ],
+				root: path[ 0 ],
+			} )
+			.mockResolvedValueOnce( { path } )
+			.mockRejectedValueOnce( new Error( 'Unavailable' ) )
+			.mockResolvedValueOnce( { path } )
+			.mockResolvedValueOnce( { folders: [ path[ 2 ] ] } );
+		await dispatch.fetchChildrenBatch( [ 0 ] );
+		await dispatch.selectFolder( 1 );
+		await dispatch.openShortcut( 2, new AbortController().signal );
+		expect( state.getSelectedFolderId() ).toBe( 1 );
+		expect( state.getExpandedIds() ).toEqual( [] );
+		await dispatch.openShortcut( 2, new AbortController().signal );
+		expect( state.getSelectedFolderId() ).toBe( 2 );
+		const request = new URL(
+			apiFetch.mock.calls[ 4 ][ 0 ].path,
+			'https://example.test'
+		);
+		expect( request.searchParams.getAll( 'parent_ids[]' ) ).toEqual( [
+			'1',
+		] );
+	} );
+
+	it( 'ignores a late shortcut path even if the request resolves after cancellation', async () => {
+		const controller = new AbortController();
+		let respond;
+		apiFetch.mockImplementationOnce(
+			() =>
+				new Promise( ( resolve ) => {
+					respond = resolve;
+				} )
+		);
+		const pending = dispatch.openShortcut( 2, controller.signal );
+		expect( apiFetch ).toHaveBeenCalledWith(
+			expect.objectContaining( {
+				signal: controller.signal,
+			} )
+		);
+		controller.abort();
+		await dispatch.selectFolder( 7 );
+		respond( { path: [ { id: 0 }, { id: 2, parent_id: 0 } ] } );
+		await pending;
+		expect( state.getSelectedFolderId() ).toBe( 7 );
+		expect( state.getFolderById( 2 ) ).toBeUndefined();
+		expect( state.getError() ).toBeNull();
+		expect( apiFetch ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'cancels a partial branch without opening it or fetching more pages', async () => {
+		const controller = new AbortController();
+		const path = [ { id: 0 }, { id: 2, parent_id: 0 } ];
+		apiFetch
+			.mockResolvedValueOnce( { path } )
+			.mockImplementationOnce( async () => {
+				controller.abort();
+				return { folders: [ path[ 1 ] ], total_pages: 2 };
+			} );
+		await dispatch.openShortcut( 2, controller.signal );
+		expect( apiFetch ).toHaveBeenCalledTimes( 2 );
+		expect( state.getLoadedFolderPath( 2 ) ).toBeNull();
+		expect( state.isFolderFetching( 0 ) ).toBe( false );
+		expect( state.getExpandedIds() ).toEqual( [] );
+		expect( state.getSelectedFolderId() ).toBeNull();
+		expect( state.getError() ).toBeNull();
+	} );
+
 	it( 'restores 1000 expanded parents and all 10000 folders without overflowing', async () => {
 		const folders = Array.from( { length: 10000 }, ( _, index ) => {
 			let parentId = 0;

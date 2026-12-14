@@ -50,6 +50,33 @@ class AttachmentEditControllerTests extends WP_UnitTestCase
     }
 
     /**
+     * Only editable attachments outside the trash gain the list action.
+     *
+     * @return void
+     */
+    public function test_replace_row_action(): void
+    {
+        $previous = get_current_user_id();
+        $admin    = self::factory()->user->create(['role' => 'administrator']);
+        $id       = self::factory()->attachment->create(['post_author' => $admin]);
+        $post     = get_post($id);
+        $this->assertInstanceOf(WP_Post::class, $post);
+        $actions = ['download' => 'Download'];
+        try {
+            wp_set_current_user(self::factory()->user->create(['role' => 'author']));
+            $this->assertSame($actions, $this->controller->addReplaceAction($actions, $post));
+            wp_set_current_user($admin);
+            $result = $this->controller->addReplaceAction($actions, $post);
+            $this->assertSame(['download', 'foldsnap_replace'], array_keys($result));
+            $this->assertStringContainsString('data-media-id="' . $id . '"', $result['foldsnap_replace']);
+            $post->post_status = 'trash';
+            $this->assertSame($actions, $this->controller->addReplaceAction($actions, $post));
+        } finally {
+            wp_set_current_user($previous);
+        }
+    }
+
+    /**
      * Test assigned attachments render a linked root-to-folder path.
      *
      * @return void

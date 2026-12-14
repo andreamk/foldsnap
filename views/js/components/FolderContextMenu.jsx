@@ -1,5 +1,7 @@
-import { useEffect, useRef } from '@wordpress/element';
-import { MenuItem, Popover } from '@wordpress/components';
+import ActionMenu from './ActionMenu';
+import { MenuItem } from '@wordpress/components';
+import { useDispatch, useSelect } from '@wordpress/data';
+import { STORE_NAME } from '../store/constants';
 import { __ } from '@wordpress/i18n';
 
 /**
@@ -8,6 +10,7 @@ import { __ } from '@wordpress/i18n';
  * Real folders expose additional mutations and recursive archive download.
  *
  * @param {Object}                                      props                    Component props.
+ * @param {number}                                      props.folderId           Target folder.
  * @param {Object}                                      props.anchor             Popover virtual anchor.
  * @param {boolean}                                     props.openedWithKeyboard Whether to focus the first item.
  * @param {boolean}                                     props.isRoot             Whether the target is Root.
@@ -21,6 +24,7 @@ import { __ } from '@wordpress/i18n';
  * @return {JSX.Element} Folder context menu.
  */
 const FolderContextMenu = ( {
+	folderId,
 	anchor,
 	openedWithKeyboard = false,
 	isRoot,
@@ -32,102 +36,76 @@ const FolderContextMenu = ( {
 	onDelete,
 	onMove,
 } ) => {
-	const menuRef = useRef( null );
-	useEffect( () => {
-		const ownerDocument = anchor.ownerDocument;
-		const dismissOutside = ( event ) => {
-			if ( ! menuRef.current?.contains( event.target ) ) {
-				onClose();
-			}
-		};
-		const dismissOnEscape = ( event ) => {
-			if ( event.key === 'Escape' ) {
-				event.preventDefault();
-				event.stopPropagation();
-				onClose();
-			}
-		};
-		ownerDocument.addEventListener( 'pointerdown', dismissOutside, true );
-		ownerDocument.addEventListener( 'keydown', dismissOnEscape, true );
-		return () => {
-			ownerDocument.removeEventListener(
-				'pointerdown',
-				dismissOutside,
-				true
-			);
-			ownerDocument.removeEventListener(
-				'keydown',
-				dismissOnEscape,
-				true
-			);
-		};
-	}, [ anchor, onClose ] );
-
+	const pinned = useSelect(
+		( select ) => select( STORE_NAME ).getPinnedIds().includes( folderId ),
+		[ folderId ]
+	);
+	const { togglePin } = useDispatch( STORE_NAME );
 	const invoke = ( callback ) => {
 		onClose();
 		callback();
 	};
 
 	return (
-		<Popover
+		<ActionMenu
+			type="folder"
+			label={ __( 'Folder actions', 'foldsnap' ) }
 			anchor={ anchor }
-			focusOnMount={ openedWithKeyboard ? 'firstElement' : false }
-			placement="bottom-start"
-			noArrow
+			openedWithKeyboard={ openedWithKeyboard }
 			onClose={ onClose }
-			className="foldsnap-folder-context-menu"
 		>
-			<div
-				ref={ menuRef }
-				className="foldsnap-folder-context-menu__items"
-				role="menu"
-				aria-label={ __( 'Folder actions', 'foldsnap' ) }
+			<MenuItem
+				data-action="create"
+				onClick={ () => invoke( onAddSubfolder ) }
 			>
+				{ __( 'Add folder', 'foldsnap' ) }
+			</MenuItem>
+			{ onUpload && (
 				<MenuItem
-					data-action="create"
-					onClick={ () => invoke( onAddSubfolder ) }
+					data-action="upload"
+					onClick={ () => invoke( onUpload ) }
 				>
-					{ __( 'Add folder', 'foldsnap' ) }
+					{ __( 'Upload images', 'foldsnap' ) }
 				</MenuItem>
-				{ onUpload && (
+			) }
+			{ ! isRoot && (
+				<>
 					<MenuItem
-						data-action="upload"
-						onClick={ () => invoke( onUpload ) }
+						data-action="rename"
+						onClick={ () => invoke( onRename ) }
 					>
-						{ __( 'Upload images', 'foldsnap' ) }
+						{ __( 'Rename', 'foldsnap' ) }
 					</MenuItem>
-				) }
-				{ ! isRoot && (
-					<>
-						<MenuItem
-							data-action="rename"
-							onClick={ () => invoke( onRename ) }
-						>
-							{ __( 'Rename', 'foldsnap' ) }
-						</MenuItem>
-						<MenuItem
-							data-action="move"
-							onClick={ () => invoke( onMove ) }
-						>
-							{ __( 'Move to folder…', 'foldsnap' ) }
-						</MenuItem>
-						<MenuItem
-							data-action="download"
-							onClick={ () => invoke( onDownload ) }
-						>
-							{ __( 'Download…', 'foldsnap' ) }
-						</MenuItem>
-						<MenuItem
-							data-action="delete"
-							isDestructive
-							onClick={ () => invoke( onDelete ) }
-						>
-							{ __( 'Delete', 'foldsnap' ) }
-						</MenuItem>
-					</>
-				) }
-			</div>
-		</Popover>
+					<MenuItem
+						data-action="move"
+						onClick={ () => invoke( onMove ) }
+					>
+						{ __( 'Move to folder…', 'foldsnap' ) }
+					</MenuItem>
+					<MenuItem
+						data-action="pin"
+						onClick={ () => invoke( () => togglePin( folderId ) ) }
+					>
+						{ pinned
+							? __( 'Unpin from Quick Access', 'foldsnap' )
+							: __( 'Pin to Quick Access', 'foldsnap' ) }
+					</MenuItem>
+					<MenuItem
+						data-action="download"
+						onClick={ () => invoke( onDownload ) }
+					>
+						{ __( 'Download…', 'foldsnap' ) }
+					</MenuItem>
+					<MenuItem
+						data-action="delete"
+						isDestructive
+						onClick={ () => invoke( onDelete ) }
+					>
+						{ __( 'Delete', 'foldsnap' ) }
+					</MenuItem>
+				</>
+			) }
+		</ActionMenu>
 	);
 };
 

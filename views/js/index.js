@@ -9,6 +9,7 @@ import initModalSidebar from './services/modal-sidebar';
 import initUploadFolderBridge from './services/upload-folder-bridge';
 import initUploadDestination from './services/upload-destination';
 import initMediaZipImport from './services/media-zip-import';
+import initMediaReplace from './services/media-replace';
 import initMediaMove from './services/media-move';
 import initMediaBulkActions from './services/media-bulk-actions';
 import initSidebarLayout from './services/sidebar-layout';
@@ -52,6 +53,7 @@ initMediaZipImport();
 initUploadDestination();
 initAttachmentDetailsBreadcrumb();
 initMediaMove();
+initMediaReplace();
 initContentFolders();
 dispatch( STORE_NAME ).bootFromUrl();
 

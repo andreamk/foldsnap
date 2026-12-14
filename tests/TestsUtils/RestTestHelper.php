@@ -12,6 +12,7 @@ namespace FoldSnap\Tests\TestsUtils;
 
 use FoldSnap\Controllers\REST\RestFolderMutationsController;
 use FoldSnap\Controllers\REST\RestFoldersController;
+use FoldSnap\Controllers\REST\RestMediaReplaceController;
 use FoldSnap\Controllers\REST\RestMediaZipImportController;
 use FoldSnap\Controllers\REST\RestUserPreferencesController;
 use FoldSnap\Controllers\REST\RestTpImportController;
@@ -29,6 +30,7 @@ final class RestTestHelper
         $controllers = [
             RestFoldersController::class,
             RestFolderMutationsController::class,
+            RestMediaReplaceController::class,
             RestMediaZipImportController::class,
             RestUserPreferencesController::class,
             RestTpImportController::class,

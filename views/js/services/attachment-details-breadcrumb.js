@@ -1,3 +1,4 @@
+import { supportsFolderNavigation } from './grid-reflector';
 import apiFetch from '@wordpress/api-fetch';
 import { __ } from '@wordpress/i18n';
 import { dispatch } from '@wordpress/data';
@@ -114,6 +115,21 @@ export const positionEditMediaBreadcrumb = () => {
 	return true;
 };
 
+const insertReplaceAction = ( actions, button ) => {
+	const download = actions.querySelector( 'a[download]' );
+	const separator = document.createElement( 'span' );
+	separator.className = 'links-separator';
+	separator.setAttribute( 'aria-hidden', 'true' );
+	separator.textContent = '|';
+	if ( download ) {
+		download.after( ' ', separator, ' ', button );
+	} else if ( actions.firstElementChild ) {
+		actions.prepend( button, ' ', separator, ' ' );
+	} else {
+		actions.appendChild( button );
+	}
+};
+
 /**
  * Add the current folder path to one native Attachment.Details view.
  *
@@ -127,6 +143,31 @@ export const mountAttachmentDetailsBreadcrumb = async ( view ) => {
 		return false;
 	}
 
+	const actions = view.el.querySelector( '.attachment-info > .actions' );
+	const target = actions || details;
+	if (
+		( actions || supportsFolderNavigation( view.controller ) ) &&
+		! view.model?.get?.( 'uploading' ) &&
+		view.model?.get?.( 'status' ) !== 'trash' &&
+		view.model?.get?.( 'nonces' )?.update &&
+		! target.querySelector( '.foldsnap-replace-file' )
+	) {
+		const button = document.createElement( 'button' );
+		button.className = 'button-link foldsnap-replace-file';
+		button.type = 'button';
+		button.dataset.mediaId = String( attachmentId );
+		button.dataset.filename = view.model.get( 'filename' );
+		button.dataset.mime = view.model.get( 'mime' );
+		button.textContent = __( 'Replace media file…', 'foldsnap' );
+		if ( actions ) {
+			insertReplaceAction( actions, button );
+		} else {
+			const before = details.querySelector(
+				'.delete-attachment, .trash-attachment, .compat-meta'
+			);
+			details.insertBefore( button, before );
+		}
+	}
 	const storage = details.querySelector( '.foldsnap-storage-details' );
 	const dimensions =
 		details.querySelector( '.dimensions' ) ??
@@ -185,6 +226,27 @@ export const mountAttachmentDetailsBreadcrumb = async ( view ) => {
  */
 export default function initAttachmentDetailsBreadcrumb() {
 	positionEditMediaBreadcrumb();
+	const download = document.querySelector(
+		'#misc-publishing-actions .misc-pub-download'
+	);
+	const replacement = document.querySelector(
+		'#misc-publishing-actions .foldsnap-replace-action'
+	);
+	const button = replacement?.querySelector( '.foldsnap-replace-file' );
+	if ( button ) {
+		const editImage = document.getElementById(
+			`imgedit-open-btn-${ button.dataset.mediaId }`
+		);
+		if ( editImage ) {
+			const previewButton = button.cloneNode( true );
+			previewButton.classList.replace( 'button-link', 'button' );
+			editImage.after( previewButton );
+		}
+		if ( download ) {
+			insertReplaceAction( download, button );
+			replacement.remove();
+		}
+	}
 	const storage = document.querySelector(
 		'#misc-publishing-actions .foldsnap-storage-details'
 	);

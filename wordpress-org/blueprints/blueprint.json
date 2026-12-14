@@ -1,0 +1,77 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/wp-admin/upload.php",
+  "preferredVersions": {
+    "php": "8.3",
+    "wp": "latest"
+  },
+  "login": true,
+  "plugins": [
+    "foldsnap"
+  ],
+  "extraLibraries": [
+    "wp-cli"
+  ],
+  "steps": [
+    {
+      "step": "unzip",
+      "zipFile": {
+        "resource": "url",
+        "url": "https://downloads.wordpress.org/theme/twentytwentyone.1.5.zip"
+      },
+      "extractToPath": "/tmp"
+    },
+    {
+      "step": "writeFile",
+      "path": "/tmp/flower-meadow-square.webp",
+      "data": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/WordPress/WordPress/6.7/wp-content/themes/twentytwentyfive/assets/images/flower-meadow-square.webp"
+      }
+    },
+    {
+      "step": "writeFile",
+      "path": "/tmp/foldsnap-demo.php",
+      "data": "<?php\n$folders = [];\nforeach ($args as $command) {\n    $result = WP_CLI::runcommand(strtr($command, $folders) . ' --format=json', ['launch' => false, 'return' => true, 'parse' => 'json']);\n    if (str_starts_with($command, 'foldsnap folder create ')) {\n        $folders['{' . $result['name'] . '}'] = (string) $result['id'];\n    }\n}\n\n$preferences = new \\FoldSnap\\Services\\UserPreferencesService();\nif ($preferences->isKnownKey('pinnedFolders')) {\n    $preferences->set(get_current_user_id(), 'pinnedFolders', [(int) $folders['{Gardens}']]);\n}\n"
+    },
+    {
+      "step": "updateUserMeta",
+      "userId": 1,
+      "meta": {
+        "foldsnap_opt_preferences": {
+          "sidebarWidth": 320,
+          "showFoldersInContent": true,
+          "showMediaCount": true,
+          "showSize": true,
+          "includeSubfolders": true
+        }
+      }
+    },
+    {
+      "step": "wp-cli",
+      "command": [
+        "wp",
+        "eval-file",
+        "/tmp/foldsnap-demo.php",
+        "--user=admin",
+        "foldsnap folder create Landscapes",
+        "foldsnap folder create Portraits",
+        "foldsnap folder create Gardens --parent_id={Landscapes}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/in-the-bois-de-boulogne.jpg --title=\"In the Bois de Boulogne\" --caption=\"Berthe Morisot\" --folder_id={Landscapes}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/villa-with-orange-trees-nice.jpg --title=\"Villa with Orange Trees, Nice\" --caption=\"Berthe Morisot\" --folder_id={Landscapes}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/the-garden-at-bougival-1884.jpg --title=\"The Garden at Bougival\" --caption=\"Berthe Morisot\" --folder_id={Gardens}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/roses-tremieres-hollyhocks-1884.jpg --title=\"Hollyhocks\" --caption=\"Berthe Morisot\" --folder_id={Gardens}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/self-portrait-1885.jpg --title=\"Self-Portrait\" --caption=\"Berthe Morisot\" --folder_id={Portraits}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/Reading.jpg --title=\"Reading\" --caption=\"Berthe Morisot\" --folder_id={Portraits}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/young-woman-in-mauve.jpg --title=\"Young Woman in Mauve\" --caption=\"Berthe Morisot\" --folder_id={Portraits}",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/playing-in-the-sand.jpg --title=\"Playing in the Sand\" --caption=\"Berthe Morisot\"",
+        "foldsnap media upload /tmp/twentytwentyone/assets/images/Daffodils.jpg --title=\"Daffodils\" --caption=\"Berthe Morisot\"",
+        "foldsnap media upload /tmp/flower-meadow-square.webp --title=\"Flower Meadow\" --folder_id={Gardens}"
+      ]
+    },
+    {
+      "step": "wp-cli",
+      "command": "wp foldsnap maintenance recalculate --reset --wait --user=admin"
+    }
+  ]
+}
