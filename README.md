@@ -9,7 +9,7 @@ FoldSnap adds folders to the WordPress Media Library while keeping attachments i
 
 [FoldSnap on WordPress.org](https://wordpress.org/plugins/foldsnap/) · [Try the live demo](https://playground.wordpress.net/?storage=temp&blueprint-url=https%3A%2F%2Fwordpress.org%2Fplugins%2Fwp-json%2Fplugins%2Fv1%2Fplugin%2Ffoldsnap%2Fblueprint.json)
 
-![Photography Archive folders in the WordPress Media Library](wordpress-org/screenshot-1.png)
+![Folder sizes and Quick Access shortcuts in the WordPress Media Library](wordpress-org/screenshot-1.png)
 
 ## Working with media
 
